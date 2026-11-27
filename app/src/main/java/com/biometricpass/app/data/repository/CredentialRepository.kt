@@ -52,48 +52,76 @@ class CredentialRepository(
         return (byPackage + byDomain).distinctBy { it.id }.sortedByDescending { it.updatedAt }
     }
 
-    suspend fun findMatchingForAutofill(
+    data class AutofillLookupResult(
+        val matchedCredentials: List<CredentialEntity>,
+        val hasSignatureBlocked: Boolean,
+        val totalVaultCount: Int
+    )
+
+    /**
+     * Single-pass Autofill lookup consolidating candidate retrieval, single [appSignatureProvider]
+     * check, signature-mismatch detection, and fallback vault count into one IO call.
+     */
+    suspend fun lookupForAutofill(
         packageName: String,
         webDomain: String
-    ): List<CredentialEntity> = withContext(Dispatchers.IO) {
+    ): AutofillLookupResult = withContext(Dispatchers.IO) {
         val cleanPkg = packageName.trim()
         val cleanDomain = webDomain.trim()
         val isBrowser = AssistStructureParser.isBrowserPackage(cleanPkg)
 
-        // Official Android Autofill Browser & WebView Spoofing Isolation (P2-7 / M4):
-        // 1. Inside a recognized browser: match strictly by webDomain (if no webDomain, e.g. New Tab, return empty).
-        // 2. Inside a non-browser App (including an embedded WebView claiming an arbitrary webDomain):
-        //    match strictly by the App's own packageName so an untrusted App embedding a WebView
-        //    can NEVER automatically receive credentials saved for websites in Chrome!
         val queryPkg = if (isBrowser) "" else cleanPkg
         val queryDomain = if (isBrowser) cleanDomain else ""
 
         if (queryPkg.isBlank() && queryDomain.isBlank()) {
-            emptyList()
-        } else {
-            val liveSignatures = if (queryPkg.isNotBlank()) appSignatureProvider(queryPkg) else null
-            val rawList = findCandidates(queryPkg, queryDomain).filter { cred ->
-                queryPkg.isBlank() || AppSignatureVerifier.matchesPinnedSignature(cred.appSignatureSha256, liveSignatures)
-            }
-            // Keep distinct accounts AND distinct blank-username secondary secrets (e.g. "三星錢包 - PIN 碼").
-            // Only drop an untitled/duplicate blank-username leftover when an account with the exact same
-            // normalized title and a non-blank username already exists.
-            val titledAccounts = rawList
-                .filter { it.username.isNotBlank() }
-                .map { it.title.trim().lowercase() }
-                .toSet()
-            rawList
-                .filter { cred ->
-                    cred.username.isNotBlank() ||
-                        CredentialMatchRules.isSecondarySecretTitle(cred.title) ||
-                        cred.hasExtraFields ||
-                        cred.title.trim().lowercase() !in titledAccounts
-                }
-                .distinctBy {
-                    CredentialMatchRules.importKey(it.packageName, it.webDomain, it.username, it.title)
-                }
+            val count = credentialDao.countAll()
+            return@withContext AutofillLookupResult(
+                matchedCredentials = emptyList(),
+                hasSignatureBlocked = false,
+                totalVaultCount = count
+            )
         }
+
+        val liveSignatures = if (queryPkg.isNotBlank()) appSignatureProvider(queryPkg) else null
+        val candidates = findCandidates(queryPkg, queryDomain)
+        val trustedRaw = candidates.filter { cred ->
+            queryPkg.isBlank() || AppSignatureVerifier.matchesPinnedSignature(cred.appSignatureSha256, liveSignatures)
+        }
+
+        val titledAccounts = trustedRaw
+            .filter { it.username.isNotBlank() }
+            .map { it.title.trim().lowercase() }
+            .toSet()
+        val matched = trustedRaw
+            .filter { cred ->
+                cred.username.isNotBlank() ||
+                    CredentialMatchRules.isSecondarySecretTitle(cred.title) ||
+                    cred.hasExtraFields ||
+                    cred.title.trim().lowercase() !in titledAccounts
+            }
+            .distinctBy {
+                CredentialMatchRules.importKey(it.packageName, it.webDomain, it.username, it.title)
+            }
+
+        val signatureBlocked = matched.isEmpty() &&
+            liveSignatures != null &&
+            candidates.any { cred ->
+                cred.packageName == cleanPkg &&
+                    AppSignatureVerifier.hasSignatureMismatch(cred.appSignatureSha256, liveSignatures)
+            }
+
+        val totalCount = if (matched.isEmpty()) credentialDao.countAll() else matched.size
+        AutofillLookupResult(
+            matchedCredentials = matched,
+            hasSignatureBlocked = signatureBlocked,
+            totalVaultCount = totalCount
+        )
     }
+
+    suspend fun findMatchingForAutofill(
+        packageName: String,
+        webDomain: String
+    ): List<CredentialEntity> = lookupForAutofill(packageName, webDomain).matchedCredentials
 
     /**
      * Returns `true` when [packageName] is a non-browser App that has saved credentials in the vault,

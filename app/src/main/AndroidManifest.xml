@@ -16,11 +16,16 @@
         android:name="android.hardware.camera"
         android:required="false" />
 
-    <!-- Allow querying launchable apps so the user can bind credentials to installed App packageNames -->
+    <!-- Allow querying launchable apps and resolving the user's default web browser (zero network permission) -->
     <queries>
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="https" />
         </intent>
     </queries>
 

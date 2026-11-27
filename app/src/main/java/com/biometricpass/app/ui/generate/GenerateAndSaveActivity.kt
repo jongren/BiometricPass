@@ -56,7 +56,7 @@ class GenerateAndSaveActivity : AppCompatActivity() {
         }
 
         val app = application as BiometricPassApp
-        val target = AutofillTargetRequest.fromIntent(intent, packageName)
+        val target = AutofillTargetRequest.fromIntent(intent, packageName, needLiveText = true)
         val initialUsername = target.liveUsernameText.ifBlank {
             intent.getStringExtra(EXTRA_INITIAL_USERNAME).orEmpty()
         }
@@ -273,6 +273,7 @@ class GenerateAndSaveActivity : AppCompatActivity() {
             saveSecretToken: String = "",
             usernameAutofillId: AutofillId? = null,
             passwordAutofillId: AutofillId? = null,
+            allPasswordAutofillIds: ArrayList<AutofillId>? = null,
             focusedAutofillId: AutofillId? = null,
             isAutofillSave: Boolean = false,
             isProcessText: Boolean = false,
@@ -286,6 +287,7 @@ class GenerateAndSaveActivity : AppCompatActivity() {
                     targetWebDomain = targetWebDomain,
                     usernameAutofillId = usernameAutofillId,
                     passwordAutofillId = passwordAutofillId,
+                    allPasswordAutofillIds = allPasswordAutofillIds.orEmpty(),
                     focusedAutofillId = focusedAutofillId,
                     isProcessText = isProcessText,
                     slotSessionToken = slotSessionToken,

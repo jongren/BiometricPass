@@ -1,6 +1,7 @@
 package com.biometricpass.app.autofill
 
 import android.text.InputType
+import java.util.IdentityHashMap
 
 /**
  * Framework-independent view of one node of an Autofill view hierarchy.
@@ -54,13 +55,14 @@ data class CapturedFormField(
 
 /**
  * Pure login-form detection heuristics (Android-framework free):
+ * - Runs in strict `O(N)` linear time via a single bottom-up memoization pass followed by a
+ *   single top-down metadata propagation pass.
  * - Strictly identifies real login / password forms, 3-field Taiwanese bank login forms
  *   (National ID `身分證字號` + User ID `使用者代號` + Password `使用者密碼`, even when the bank
  *   masks National ID or User ID with `TYPE_TEXT_VARIATION_PASSWORD`), and two-step username screens.
- * - Excludes browser address/omnibox bars, search boxes, chat/message inputs, multiline text areas,
- *   and `IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS` subtrees.
- * - Field role classification is 100% deterministic from form structure & labels, never flipping
- *   roles based on which input currently holds cursor focus.
+ * - Distinguishes `[Email, Password, Confirm Password]` sign-up forms from 3-field Bank logins.
+ * - Excludes browser address/omnibox bars, search boxes, stock/promo code inputs, chat/message inputs,
+ *   multiline text areas, and `IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS` subtrees.
  */
 object LoginFormAnalyzer {
 
@@ -74,6 +76,11 @@ object LoginFormAnalyzer {
         val passwordNode: FormNode?,
         /** Primary password node first, then every other true password node (no duplicates). */
         val passwordNodes: List<FormNode>,
+        /**
+         * Password nodes that should receive a GENERATED password: [passwordNodes] minus old/current
+         * password boxes on change-password forms (falls back to [passwordNodes] if all are "current").
+         */
+        val generatorPasswordNodes: List<FormNode> = passwordNodes,
         val focusedNode: FormNode?,
         val editableNodes: List<FormNode>,
         val usernameText: String,
@@ -95,21 +102,33 @@ object LoginFormAnalyzer {
         "id_card", "idno", "id_no", "cust_id", "custid", "roc_id", "national_id"
     )
 
+    // Intentionally excludes bare two-character "代號" so stock codes ("股票代號"), product codes
+    // ("商品代號"), or promo codes ("優惠代號") are never mistaken for login User IDs.
     internal val USER_ID_CODE_KEYWORDS = listOf(
         "使用者代號", "用戶代號", "網銀代號", "網路銀行代號", "登入代號", "會員代號",
-        "使用者代碼", "用戶代碼", "登入代碼", "代號",
+        "客戶代號", "個人代號", "代號/帳號",
+        "使用者代碼", "用戶代碼", "登入代碼", "網銀代碼",
         "userid", "user_id", "usercode", "user_code", "login_code"
     )
+
+    private val EMAIL_KEYWORDS = listOf(
+        "email", "e-mail", "電子郵件", "信箱", "電郵"
+    )
+
+    // Explicit identifier labels allowed to override `TYPE_TEXT_VARIATION_PASSWORD` shoulder-surfing
+    // masks (used by Taiwanese banks on National ID / User ID boxes without breaking overseas apps
+    // whose password EditText happens to have a generic id like `user_secret_input`).
+    private val MASKED_IDENTIFIER_OVERRIDE_KEYWORDS =
+        NATIONAL_ID_KEYWORDS + USER_ID_CODE_KEYWORDS + listOf("登入帳號", "會員帳號", "使用者帳號", "帳號")
 
     // Keyword lists intentionally contain both English and Chinese terms so login forms in either
     // language are recognized regardless of the device's UI locale.
     private val USERNAME_KEYWORDS = listOf(
         "username", "user_name", "user_account",
         "login_id", "login_name", "login_user", "account", "acct",
-        "email", "e-mail",
-        "帳號", "帳戶", "使用者名稱", "用戶名", "電子郵件", "信箱", "電郵",
+        "帳號", "帳戶", "使用者名稱", "用戶名",
         "登入帳號", "會員帳號", "員工編號", "工號"
-    ) + NATIONAL_ID_KEYWORDS + USER_ID_CODE_KEYWORDS
+    ) + EMAIL_KEYWORDS + NATIONAL_ID_KEYWORDS + USER_ID_CODE_KEYWORDS
 
     private val PASSWORD_KEYWORDS = listOf(
         "password", "passwd", "passcode", "pwd", "user_pin", "pin_code", "pincode",
@@ -123,12 +142,24 @@ object LoginFormAnalyzer {
         "確認密碼", "再次輸入", "重輸密碼", "新密碼", "舊密碼", "變更密碼"
     )
 
+    // Old / current password boxes on change-password forms must never receive a generated password.
+    private val OLD_PASSWORD_KEYWORDS = listOf(
+        "old_password", "oldpassword", "old-password", "old_pwd", "oldpwd",
+        "current-password", "current_password", "currentpassword", "cur_pwd",
+        "舊密碼", "原密碼", "目前密碼", "現有密碼", "原始密碼", "目前的密碼"
+    )
+
+    // Upper bound for memoized pure-label text per subtree (keeps Pass 1 strictly O(N)).
+    private const val MAX_PURE_LABEL_LENGTH = 96
+
     private val NON_CREDENTIAL_KEYWORDS = listOf(
         "url_bar", "location_bar", "omnibox", "address_bar", "mozac_browser_toolbar",
         "search", "query", "filter", "find_in_page",
         "chat", "message", "msg_input", "send_msg", "comment", "reply", "post_content",
         "note", "memo", "captcha", "otp", "one-time-code", "sms_code", "verify_code", "verification_code",
-        "搜尋", "查找", "輸入訊息", "傳送訊息", "聊天", "留言", "評論", "備註", "驗證碼"
+        "stock_code", "promo_code", "coupon",
+        "搜尋", "查找", "輸入訊息", "傳送訊息", "聊天", "留言", "評論", "備註", "驗證碼",
+        "股票代號", "商品代號", "優惠代號", "折扣碼", "推薦碼"
     )
 
     private val NON_CREDENTIAL_HTML_TYPES = setOf(
@@ -155,36 +186,54 @@ object LoginFormAnalyzer {
         val visiblePasswordCandidates = mutableListOf<FormNode>()
         var focusedNode: FormNode? = null
         val allEditableNodes = mutableListOf<FormNode>()
-        val nodeInheritedMeta = HashMap<FormNode, String>()
+        val nodeInheritedMeta = IdentityHashMap<FormNode, String>()
 
-        fun countVisibleEditableDescendants(node: FormNode): Int {
-            if (!node.isVisible) return 0
-            var count = if (isEditableInputNode(node)) 1 else 0
+        // Pass 1 (Bottom-Up O(N)): Memoize editable descendant counts (capped at 2: 0, 1, or 2+)
+        // and pure non-editable label texts so Pass 2 never re-walks any subtree.
+        val editableCountMap = IdentityHashMap<FormNode, Int>()
+        val pureLabelMap = IdentityHashMap<FormNode, String>()
+
+        fun precomputeSubtree(node: FormNode, depth: Int): Int {
+            if (!node.isVisible || (!isManualRequest && node.excludesDescendantsFromAutofill)) {
+                editableCountMap[node] = 0
+                return 0
+            }
+            val isEdit = isEditableInputNode(node)
+            var count = if (isEdit) 1 else 0
             for (child in node.children) {
-                count += countVisibleEditableDescendants(child)
-                if (count > 1) return count
+                val c = precomputeSubtree(child, depth + 1)
+                count = (count + c).coerceAtMost(2)
+            }
+            editableCountMap[node] = count
+
+            if (count == 0 && !isEdit) {
+                val ownText = node.text.trim().takeIf { it.length in 1..28 }.orEmpty()
+                if (node.children.isEmpty()) {
+                    if (ownText.isNotEmpty()) pureLabelMap[node] = ownText
+                } else {
+                    val combined = buildString {
+                        if (ownText.isNotEmpty()) append(ownText)
+                        for (child in node.children) {
+                            val sub = pureLabelMap[child].orEmpty()
+                            if (sub.isNotEmpty()) {
+                                if (isNotEmpty()) append(" ")
+                                append(sub)
+                            }
+                        }
+                    }.trim()
+                    // Truncate (never drop) long label groups so a field caption followed by long
+                    // helper text (e.g. "使用者代號" + format rules) still contributes its keyword.
+                    if (combined.isNotEmpty()) {
+                        pureLabelMap[node] = combined.take(MAX_PURE_LABEL_LENGTH)
+                    }
+                }
             }
             return count
         }
 
-        fun collectPureLabelText(node: FormNode, depth: Int = 0): String {
-            if (!node.isVisible || depth > 3 || isEditableInputNode(node)) return ""
-            val ownText = node.text.trim()
-            if (node.children.isEmpty()) {
-                return if (ownText.length in 1..28) ownText else ""
-            }
-            return buildString {
-                if (ownText.length in 1..28) append(ownText)
-                for (c in node.children) {
-                    val sub = collectPureLabelText(c, depth + 1)
-                    if (sub.isNotEmpty()) {
-                        if (isNotEmpty()) append(" ")
-                        append(sub)
-                    }
-                }
-            }.trim()
-        }
+        roots.forEach { precomputeSubtree(it, 0) }
 
+        // Pass 2 (Top-Down O(N)): Propagate container/sibling labels and classify editable inputs.
         fun traverse(node: FormNode, inheritedMeta: String = "", insideWebTree: Boolean = false) {
             if (!node.isVisible) return
             if (!isManualRequest && node.excludesDescendantsFromAutofill) return
@@ -221,7 +270,8 @@ object LoginFormAnalyzer {
                 else -> inheritedMeta
             }
 
-            if (isEditableInputNode(node) &&
+            val isEdit = isEditableInputNode(node)
+            if (isEdit &&
                 !isExcludedNonCredentialInput(
                     node = node,
                     ownMeta = ownMeta,
@@ -249,16 +299,15 @@ object LoginFormAnalyzer {
                 }
             }
 
-            if (isEditableInputNode(node) || node.children.isEmpty()) return
+            if (isEdit || node.children.isEmpty()) return
 
-            val editableDescendantCount = countVisibleEditableDescendants(node)
+            val editableDescendantCount = editableCountMap[node] ?: 0
             if (editableDescendantCount == 1 && node.children.size in 1..6) {
-                // Single-input row/wrapper (e.g. TextInputLayout or LinearLayout row with nested label FrameLayout)
                 val singleInputMeta = buildString {
                     if (effectiveMeta.isNotBlank()) append(effectiveMeta)
                     for (child in node.children) {
-                        if (countVisibleEditableDescendants(child) == 0) {
-                            val lbl = collectPureLabelText(child)
+                        if ((editableCountMap[child] ?: 0) == 0) {
+                            val lbl = pureLabelMap[child].orEmpty()
                             if (lbl.isNotBlank()) {
                                 if (isNotEmpty()) append(" ")
                                 append(lbl)
@@ -269,15 +318,13 @@ object LoginFormAnalyzer {
                 for (child in node.children) {
                     traverse(child, singleInputMeta, currentInsideWeb)
                 }
-            } else {
-                // Multi-input container (e.g. flat ConstraintLayout / LinearLayout with [Label1, Input1, Label2, Input2, Label3, Input3]):
-                // pair each pure label sibling strictly with the immediately following single-input sibling!
+            } else if (editableDescendantCount > 1) {
                 var pendingSiblingLabel = ""
                 for (child in node.children) {
                     if (!child.isVisible) continue
-                    val childEditCount = countVisibleEditableDescendants(child)
+                    val childEditCount = editableCountMap[child] ?: 0
                     if (childEditCount == 0) {
-                        val lbl = collectPureLabelText(child)
+                        val lbl = pureLabelMap[child].orEmpty()
                         if (lbl.isNotBlank()) {
                             pendingSiblingLabel = lbl
                         }
@@ -303,9 +350,6 @@ object LoginFormAnalyzer {
             }
         }
 
-        // Disambiguate multi-masked login forms (common in Taiwanese Bank Apps such as Taishin Bank,
-        // where National ID and/or User ID also use TYPE_TEXT_VARIATION_PASSWORD for shoulder-surfing
-        // protection) vs registration / change-password forms (`Password` + `Confirm Password`):
         val confirmedPasswordNodes = resolveConfirmedPasswordNodes(
             allEditableNodes = allEditableNodes,
             rawPasswordNodes = rawPasswordNodes,
@@ -313,9 +357,10 @@ object LoginFormAnalyzer {
             nodeInheritedMeta = nodeInheritedMeta
         )
         val passwordNode: FormNode? = confirmedPasswordNodes.firstOrNull()
+        val generatorPasswordNodes = confirmedPasswordNodes
+            .filterNot { isOldPasswordNode(it, nodeInheritedMeta[it].orEmpty()) }
+            .ifEmpty { confirmedPasswordNodes }
 
-        // Resolve primary `usernameNode` and optional 3-field Bank `secondaryUsernameNode` (`使用者代號`)
-        // strictly from non-password editable fields in the same layer (web vs native).
         var usernameNode: FormNode? = null
         var secondaryUsernameNode: FormNode? = null
 
@@ -341,7 +386,6 @@ object LoginFormAnalyzer {
                         usernameNode = natId
                         secondaryUsernameNode = userCode
                     } else {
-                        // Standard 3-field Taiwanese bank layout order: [0] 身分證字號, [1] 使用者代號
                         usernameNode = precedingIdentifierNodes[precedingIdentifierNodes.size - 2]
                         secondaryUsernameNode = precedingIdentifierNodes[precedingIdentifierNodes.size - 1]
                     }
@@ -413,6 +457,7 @@ object LoginFormAnalyzer {
             secondaryUsernameLabel = secondaryUsernameLabel,
             passwordNode = passwordNode,
             passwordNodes = confirmedPasswordNodes,
+            generatorPasswordNodes = generatorPasswordNodes,
             focusedNode = focusedNode,
             editableNodes = allEditableNodes,
             usernameText = extractNodeText(usernameNode),
@@ -431,7 +476,6 @@ object LoginFormAnalyzer {
     ): List<FormNode> {
         if (rawPasswordNodes.size <= 1) return rawPasswordNodes
 
-        // Check whether this is an explicit registration / password-change form (Confirm / New Password)
         val hasConfirmOrChangeKeyword = rawPasswordNodes.any { node ->
             val meta = "${ownMetaLower(node)} ${nodeInheritedMeta[node].orEmpty().lowercase()}"
             CONFIRM_OR_CHANGE_PASSWORD_KEYWORDS.any { meta.contains(it) }
@@ -440,8 +484,6 @@ object LoginFormAnalyzer {
             return rawPasswordNodes
         }
 
-        // During onSaveRequest, if two password-masked inputs contain identical non-blank text,
-        // they are [Password, Confirm Password] on a sign-up form.
         val lastTwoTexts = rawPasswordNodes.takeLast(2).map { extractNodeText(it).trim() }
         if (lastTwoTexts.size == 2 &&
             lastTwoTexts[0].isNotEmpty() &&
@@ -450,15 +492,62 @@ object LoginFormAnalyzer {
             return rawPasswordNodes
         }
 
-        // Otherwise, when a form has multiple masked fields with NO confirm/change-password keywords
-        // (e.g. [masked ID, masked User ID, masked Password] or [plain ID, masked User ID, masked Password]
-        // or [masked Account, masked Password]), earlier masked inputs are masked login identifiers
-        // and the LAST masked input is the actual login password!
+        // Distinguish unlabeled `[Email, Password, Confirm Password]` sign-up forms from 3-field
+        // Taiwanese Bank logins (`[National ID, Masked User ID, Password]`): bank 3-field logins
+        // never start with an Email input, whereas `[Email, Pwd1, Pwd2]` is a sign-up form that
+        // wants both password boxes filled when generating a password.
+        if (rawPasswordNodes.size == 2 &&
+            explicitUsernameNodes.size == 1 &&
+            isExplicitEmailNode(explicitUsernameNodes.single(), nodeInheritedMeta[explicitUsernameNodes.single()].orEmpty())
+        ) {
+            val firstPwdHasIdHint = run {
+                val meta = "${ownMetaLower(rawPasswordNodes[0])} ${nodeInheritedMeta[rawPasswordNodes[0]].orEmpty().lowercase()}"
+                NATIONAL_ID_KEYWORDS.any { meta.contains(it) } || USER_ID_CODE_KEYWORDS.any { meta.contains(it) }
+            }
+            if (!firstPwdHasIdHint) {
+                return rawPasswordNodes
+            }
+        }
+
         if (explicitUsernameNodes.isEmpty() || allEditableNodes.size >= 3) {
             return listOf(rawPasswordNodes.last())
         }
 
         return rawPasswordNodes
+    }
+
+    private fun isOldPasswordNode(node: FormNode, inheritedMeta: String): Boolean {
+        val meta = buildString {
+            append(ownMetaLower(node))
+            append(" ")
+            append(inheritedMeta.lowercase())
+            for (h in node.autofillHints) {
+                append(" ")
+                append(h.lowercase())
+            }
+            for ((k, v) in node.htmlAttributes) {
+                if (k == "name" || k == "id" || k == "autocomplete") {
+                    append(" ")
+                    append(v)
+                }
+            }
+        }
+        return OLD_PASSWORD_KEYWORDS.any { meta.contains(it) }
+    }
+
+    private fun isExplicitEmailNode(node: FormNode, inheritedMeta: String): Boolean {
+        if (node.autofillHints.any { it.lowercase().contains(HINT_EMAIL_ADDRESS) }) return true
+        val inputType = node.inputType
+        val variation = inputType and InputType.TYPE_MASK_VARIATION
+        if ((inputType and InputType.TYPE_MASK_CLASS) == InputType.TYPE_CLASS_TEXT &&
+            (variation == InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS ||
+                variation == InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS)
+        ) {
+            return true
+        }
+        if (node.htmlAttributes.any { (k, v) -> k == "type" && v == "email" }) return true
+        val meta = "${ownMetaLower(node)} ${inheritedMeta.lowercase()}"
+        return EMAIL_KEYWORDS.any { meta.contains(it) }
     }
 
     private fun isNumericPinNode(node: FormNode, effectiveMeta: String): Boolean {
@@ -542,6 +631,14 @@ object LoginFormAnalyzer {
             }
         }
 
+        val metaLower = effectiveMeta.lowercase()
+        val ownLower = ownMeta.lowercase()
+        if (PASSWORD_KEYWORDS.none { ownLower.contains(it) } &&
+            NON_CREDENTIAL_KEYWORDS.any { metaLower.contains(it) }
+        ) {
+            return true
+        }
+
         if (hasHiddenPasswordInputType(node)) {
             return false
         }
@@ -556,14 +653,6 @@ object LoginFormAnalyzer {
             if (isMultiLine || isChatMessageVariation) {
                 return true
             }
-        }
-
-        val metaLower = effectiveMeta.lowercase()
-        val ownLower = ownMeta.lowercase()
-        if (PASSWORD_KEYWORDS.none { ownLower.contains(it) } &&
-            NON_CREDENTIAL_KEYWORDS.any { metaLower.contains(it) }
-        ) {
-            return true
         }
 
         return false
@@ -613,11 +702,11 @@ object LoginFormAnalyzer {
             ownLower
         }
 
-        // CRITICAL FOR TAIWANESE BANK APPS:
-        // Fields explicitly labeled as National ID ("身分證字號") or User ID ("使用者代號" / "userid")
-        // often set `inputType = textPassword` solely to mask dots against shoulder surfing.
-        // Never classify an explicitly labeled ID / User ID field as the password field!
-        if (USERNAME_KEYWORDS.any { combinedMeta.contains(it) } &&
+        // Explicitly labeled Taiwanese Bank ID / User ID / Chinese Account fields often set
+        // `inputType = textPassword` solely to mask dots against shoulder surfing. Only override
+        // `hasHiddenPasswordInputType` for explicit ID / User ID / Chinese account labels (not
+        // generic English `user_...` resource IDs that some overseas apps put on password views).
+        if (MASKED_IDENTIFIER_OVERRIDE_KEYWORDS.any { combinedMeta.contains(it) } &&
             PASSWORD_KEYWORDS.none { combinedMeta.contains(it) }
         ) {
             return false
@@ -634,6 +723,12 @@ object LoginFormAnalyzer {
             ) {
                 return true
             }
+        }
+
+        if (USERNAME_KEYWORDS.any { combinedMeta.contains(it) } &&
+            PASSWORD_KEYWORDS.none { combinedMeta.contains(it) }
+        ) {
+            return false
         }
 
         return PASSWORD_KEYWORDS.any { combinedMeta.contains(it) }

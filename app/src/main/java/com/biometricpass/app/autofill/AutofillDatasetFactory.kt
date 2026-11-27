@@ -38,6 +38,8 @@ data class AutofillTargetRequest(
     val usernameAutofillId: AutofillId? = null,
     val secondaryUsernameAutofillId: AutofillId? = null,
     val passwordAutofillId: AutofillId? = null,
+    /** Password fields that should receive a GENERATED password (new + confirm; never old/current). */
+    val allPasswordAutofillIds: List<AutofillId> = emptyList(),
     val focusedAutofillId: AutofillId? = null,
     val allEditableAutofillIds: List<AutofillId> = emptyList(),
     val isProcessText: Boolean = false,
@@ -72,6 +74,12 @@ data class AutofillTargetRequest(
             putExtra(EXTRA_USERNAME_AUTOFILL_ID, usernameAutofillId)
             putExtra(EXTRA_SECONDARY_USERNAME_AUTOFILL_ID, secondaryUsernameAutofillId)
             putExtra(EXTRA_PASSWORD_AUTOFILL_ID, passwordAutofillId)
+            if (allPasswordAutofillIds.isNotEmpty()) {
+                putParcelableArrayListExtra(
+                    EXTRA_ALL_PASSWORD_AUTOFILL_IDS,
+                    ArrayList(allPasswordAutofillIds)
+                )
+            }
             putExtra(EXTRA_FOCUSED_AUTOFILL_ID, focusedAutofillId)
             if (allEditableAutofillIds.isNotEmpty()) {
                 putParcelableArrayListExtra(
@@ -93,6 +101,7 @@ data class AutofillTargetRequest(
         const val EXTRA_USERNAME_AUTOFILL_ID = "extra_username_autofill_id"
         const val EXTRA_SECONDARY_USERNAME_AUTOFILL_ID = "extra_secondary_username_autofill_id"
         const val EXTRA_PASSWORD_AUTOFILL_ID = "extra_password_autofill_id"
+        const val EXTRA_ALL_PASSWORD_AUTOFILL_IDS = "extra_all_password_autofill_ids"
         const val EXTRA_FOCUSED_AUTOFILL_ID = "extra_focused_autofill_id"
         const val EXTRA_ALL_EDITABLE_AUTOFILL_IDS = "extra_all_editable_autofill_ids"
         const val EXTRA_IS_PROCESS_TEXT = "extra_is_process_text"
@@ -108,56 +117,76 @@ data class AutofillTargetRequest(
         fun fromIntent(
             intent: Intent,
             ownPackageName: String,
-            allowActiveAppFallback: Boolean = true
+            allowActiveAppFallback: Boolean = true,
+            needLiveText: Boolean = false
         ): AutofillTargetRequest {
             val credentialId = intent.getLongExtra(EXTRA_CREDENTIAL_ID, 0L)
             val isProcessText = intent.getBooleanExtra(EXTRA_IS_PROCESS_TEXT, false)
             val useFallback = allowActiveAppFallback && !isProcessText && credentialId == 0L
 
-            val liveStructure = IntentCompat.getParcelableExtra(
-                intent,
-                AutofillManager.EXTRA_ASSIST_STRUCTURE,
-                AssistStructure::class.java
-            )
-            val liveParsed = liveStructure?.let { AssistStructureParser.parse(it, ownPackageName) }
-
-            val targetPackage = intent.getStringExtra(EXTRA_TARGET_PACKAGE).orEmpty()
-                .ifBlank { liveParsed?.packageName.orEmpty() }
-                .ifBlank { if (useFallback) ActiveAppContextTracker.lastPackageName else "" }
-            val targetWebDomain = intent.getStringExtra(EXTRA_TARGET_WEB_DOMAIN).orEmpty()
-                .ifBlank { liveParsed?.webDomain.orEmpty() }
-                .ifBlank { if (useFallback) ActiveAppContextTracker.lastWebDomain else "" }
-
-            val usernameId = liveParsed?.usernameId ?: IntentCompat.getParcelableExtra(
+            val extraPkg = intent.getStringExtra(EXTRA_TARGET_PACKAGE).orEmpty()
+            val extraDomain = intent.getStringExtra(EXTRA_TARGET_WEB_DOMAIN).orEmpty()
+            val extraUsernameId = IntentCompat.getParcelableExtra(
                 intent,
                 EXTRA_USERNAME_AUTOFILL_ID,
                 AutofillId::class.java
             )
-            val secondaryUsernameId = liveParsed?.secondaryUsernameId ?: IntentCompat.getParcelableExtra(
+            val extraSecondaryUsernameId = IntentCompat.getParcelableExtra(
                 intent,
                 EXTRA_SECONDARY_USERNAME_AUTOFILL_ID,
                 AutofillId::class.java
             )
-            val passwordId = liveParsed?.passwordId ?: IntentCompat.getParcelableExtra(
+            val extraPasswordId = IntentCompat.getParcelableExtra(
                 intent,
                 EXTRA_PASSWORD_AUTOFILL_ID,
                 AutofillId::class.java
             )
-            // CRITICAL: Android's EXTRA_ASSIST_STRUCTURE carries the initial snapshot from when
-            // onFillRequest first ran, so `liveParsed.focusedInputId` is STALE if the user moved
-            // focus to another box before tapping a per-field Picker/Generator chip! Always honor
-            // EXTRA_FOCUSED_AUTOFILL_ID (set per-field on each Dataset's PendingIntent) first!
-            val focusedId = IntentCompat.getParcelableExtra(
+            val extraAllPasswordIds = IntentCompat.getParcelableArrayListExtra(
+                intent,
+                EXTRA_ALL_PASSWORD_AUTOFILL_IDS,
+                AutofillId::class.java
+            ).orEmpty()
+            val extraFocusedId = IntentCompat.getParcelableExtra(
                 intent,
                 EXTRA_FOCUSED_AUTOFILL_ID,
                 AutofillId::class.java
-            ) ?: liveParsed?.focusedInputId
-            val editableIds = liveParsed?.allEditableIds?.takeIf { it.isNotEmpty() }
-                ?: IntentCompat.getParcelableArrayListExtra(
+            )
+            val extraEditableIds = IntentCompat.getParcelableArrayListExtra(
+                intent,
+                EXTRA_ALL_EDITABLE_AUTOFILL_IDS,
+                AutofillId::class.java
+            ).orEmpty()
+
+            val hasCompleteFieldExtras = extraPkg.isNotBlank() &&
+                (extraUsernameId != null || extraPasswordId != null || extraFocusedId != null || extraEditableIds.isNotEmpty())
+
+            // Skip redundant AssistStructure unparceling & tree parsing when Intent extras already
+            // carry the complete AutofillId mapping and live typed text isn't required (e.g. AuthAndPickActivity).
+            val liveParsed = if (!hasCompleteFieldExtras || needLiveText) {
+                IntentCompat.getParcelableExtra(
                     intent,
-                    EXTRA_ALL_EDITABLE_AUTOFILL_IDS,
-                    AutofillId::class.java
-                ).orEmpty()
+                    AutofillManager.EXTRA_ASSIST_STRUCTURE,
+                    AssistStructure::class.java
+                )?.let { AssistStructureParser.parse(it, ownPackageName) }
+            } else {
+                null
+            }
+
+            val targetPackage = extraPkg
+                .ifBlank { liveParsed?.packageName.orEmpty() }
+                .ifBlank { if (useFallback) ActiveAppContextTracker.lastPackageName else "" }
+            val targetWebDomain = extraDomain
+                .ifBlank { liveParsed?.webDomain.orEmpty() }
+                .ifBlank { if (useFallback) ActiveAppContextTracker.lastWebDomain else "" }
+
+            val usernameId = extraUsernameId ?: liveParsed?.usernameId
+            val secondaryUsernameId = extraSecondaryUsernameId ?: liveParsed?.secondaryUsernameId
+            val passwordId = extraPasswordId ?: liveParsed?.passwordId
+            val allPasswordIds = extraAllPasswordIds.takeIf { it.isNotEmpty() }
+                ?: liveParsed?.generatorPasswordIds.orEmpty()
+            val focusedId = extraFocusedId ?: liveParsed?.focusedInputId
+            val editableIds = extraEditableIds.takeIf { it.isNotEmpty() }
+                ?: liveParsed?.allEditableIds.orEmpty()
 
             return AutofillTargetRequest(
                 credentialId = credentialId,
@@ -167,6 +196,7 @@ data class AutofillTargetRequest(
                 usernameAutofillId = usernameId,
                 secondaryUsernameAutofillId = secondaryUsernameId,
                 passwordAutofillId = passwordId,
+                allPasswordAutofillIds = allPasswordIds,
                 focusedAutofillId = focusedId,
                 allEditableAutofillIds = editableIds,
                 isProcessText = isProcessText,
@@ -360,6 +390,7 @@ object AutofillDatasetFactory {
         val fieldValues = mapGeneratedFillValues(
             usernameId = target.usernameAutofillId,
             passwordId = target.passwordAutofillId,
+            allPasswordIds = target.allPasswordAutofillIds,
             focusedId = target.focusedAutofillId,
             username = username,
             password = plainPassword
@@ -497,11 +528,13 @@ object AutofillDatasetFactory {
     }
 
     /**
-     * Pure field-assignment rules for filling a generated/custom password (and optional username).
+     * Pure field-assignment rules for filling a generated/custom password (and optional username),
+     * populating every confirmed password field (e.g. both Password & Confirm Password on sign-up).
      */
     internal fun <Id : Any> mapGeneratedFillValues(
         usernameId: Id?,
         passwordId: Id?,
+        allPasswordIds: List<Id> = emptyList(),
         focusedId: Id?,
         username: String,
         password: String
@@ -510,15 +543,21 @@ object AutofillDatasetFactory {
         if (usernameId != null && username.isNotBlank()) {
             fieldValues[usernameId] = username
         }
-        if (passwordId != null && password.isNotBlank()) {
-            fieldValues[passwordId] = password
-        }
-        if (focusedId != null &&
-            focusedId != passwordId &&
-            focusedId != usernameId &&
-            password.isNotBlank()
-        ) {
-            fieldValues[focusedId] = password
+        if (password.isNotBlank()) {
+            if (passwordId != null) {
+                fieldValues[passwordId] = password
+            }
+            for (pwdId in allPasswordIds) {
+                if (pwdId != usernameId) {
+                    fieldValues[pwdId] = password
+                }
+            }
+            if (focusedId != null &&
+                focusedId != usernameId &&
+                !fieldValues.containsKey(focusedId)
+            ) {
+                fieldValues[focusedId] = password
+            }
         }
         return fieldValues
     }

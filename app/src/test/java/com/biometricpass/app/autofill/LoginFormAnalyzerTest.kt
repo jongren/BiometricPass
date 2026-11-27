@@ -239,4 +239,98 @@ class LoginFormAnalyzerTest {
         assertSame(pwd1, result.passwordNode)
         assertEquals(listOf(pwd1, pwd2), result.passwordNodes)
     }
+
+    @Test
+    fun `unlabeled email sign-up form with two password boxes keeps both password fields`() {
+        // Common registration layout: [Email input, Password input, Repeat Password input]
+        // without explicit "確認密碼" hint on the second box.
+        val email = Node(idEntry = "reg_email", inputType = textEmail, autofillText = "newuser@example.com")
+        val pwd1 = Node(idEntry = "box_1", inputType = textPassword)
+        val pwd2 = Node(idEntry = "box_2", inputType = textPassword)
+
+        val result = analyze(container(email, pwd1, pwd2))
+        assertSame(email, result.usernameNode)
+        assertNull("Email sign-up must not treat first password box as Bank User ID", result.secondaryUsernameNode)
+        assertSame(pwd1, result.passwordNode)
+        assertEquals(listOf(pwd1, pwd2), result.passwordNodes)
+    }
+
+    @Test
+    fun `stock code and promo code inputs are never mistaken for login User ID`() {
+        val stockBox = Node(hint = "請輸入股票代號", idEntry = "input_code")
+        val promoBox = Node(hint = "輸入優惠代號 / 折扣碼", idEntry = "promo_field")
+
+        val stockRes = analyze(container(stockBox), pkg = "com.trading.app")
+        assertNull(stockRes.usernameNode)
+        assertNull(stockRes.passwordNode)
+        assertTrue(stockRes.editableNodes.isEmpty())
+
+        val promoRes = analyze(container(promoBox), pkg = "com.shop.app")
+        assertNull(promoRes.usernameNode)
+        assertNull(promoRes.passwordNode)
+        assertTrue(promoRes.editableNodes.isEmpty())
+    }
+
+    @Test
+    fun `generic English resource id on masked password field stays passwordNode`() {
+        val user = Node(idEntry = "login_account_input", autofillText = "alice")
+        val pass = Node(idEntry = "login_secret_box", inputType = textPassword, autofillText = "MySecret!1")
+
+        val result = analyze(container(user, pass))
+        assertSame(user, result.usernameNode)
+        assertSame(pass, result.passwordNode)
+    }
+
+    @Test
+    fun `change-password form never targets old password box for generated password`() {
+        val oldPwd = Node(hint = "目前密碼", inputType = textPassword)
+        val newPwd = Node(hint = "新密碼", inputType = textPassword)
+        val confirm = Node(hint = "確認新密碼", inputType = textPassword)
+
+        val result = analyze(container(oldPwd, newPwd, confirm))
+        assertEquals(listOf(oldPwd, newPwd, confirm), result.passwordNodes)
+        assertEquals(listOf(newPwd, confirm), result.generatorPasswordNodes)
+
+        // Plain login whose only password box is autocomplete="current-password" keeps it as generator target
+        val webUser = Node(htmlTag = "input", htmlAttributes = listOf("type" to "email", "name" to "email"))
+        val webPwd = Node(
+            htmlTag = "input",
+            htmlAttributes = listOf("type" to "password", "autocomplete" to "current-password")
+        )
+        val login = analyze(
+            container(webUser, webPwd, className = "android.webkit.WebView", webDomain = "shop.example"),
+            pkg = "com.android.chrome"
+        )
+        assertEquals(listOf(webPwd), login.generatorPasswordNodes)
+    }
+
+    @Test
+    fun `long helper text label group still labels the bank User ID field`() {
+        val userCodeCaption = container(
+            label("使用者代號"),
+            label("6至12位英文字母與數字組合，請勿使用生日"),
+            label("忘記使用者代號請洽本行二十四小時客服"),
+            label("（必填）")
+        )
+        val combinedLength = listOf(
+            "使用者代號", "6至12位英文字母與數字組合，請勿使用生日", "忘記使用者代號請洽本行二十四小時客服", "（必填）"
+        ).joinToString(" ").length
+        assertTrue("Precondition: caption group must exceed the old 48-char cap", combinedLength > 48)
+
+        val natId = Node(idEntry = "et_natid", inputType = textPassword)
+        val userCode = Node(idEntry = "et_box_b", inputType = textPassword)
+        val pwd = Node(idEntry = "et_pwd", inputType = textPassword)
+        val flat = container(
+            label("身分證字號"), natId,
+            userCodeCaption, userCode,
+            label("使用者密碼"), pwd,
+            className = "androidx.constraintlayout.widget.ConstraintLayout"
+        )
+
+        val result = analyze(flat, pkg = "tw.com.taishinbank.mobile")
+        assertSame(natId, result.usernameNode)
+        assertSame(userCode, result.secondaryUsernameNode)
+        assertSame(pwd, result.passwordNode)
+        assertEquals("使用者代號", result.secondaryUsernameLabel)
+    }
 }

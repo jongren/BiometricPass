@@ -25,11 +25,14 @@ import com.biometricpass.app.ui.generate.GenerateAndSaveActivity
 import com.biometricpass.app.util.AppLog
 import com.biometricpass.app.util.MaskedIdentifierHelper
 import com.biometricpass.app.util.PendingIntentBalHelper
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.regex.Pattern
 
@@ -56,6 +59,11 @@ class PassAutofillService : AutofillService() {
         cancellationSignal: CancellationSignal,
         callback: FillCallback
     ) {
+        if (cancellationSignal.isCanceled) {
+            callback.onSuccess(null)
+            return
+        }
+
         val fillContexts = request.fillContexts
         val latestStructure = fillContexts.lastOrNull()?.structure
         if (latestStructure == null) {
@@ -64,44 +72,6 @@ class PassAutofillService : AutofillService() {
         }
 
         val isManualRequest = (request.flags and FillRequest.FLAG_MANUAL_REQUEST) != 0
-        val parsed = AssistStructureParser.parse(
-            structure = latestStructure,
-            ownPackageName = packageName,
-            isManualRequest = isManualRequest
-        )
-
-        if (parsed.packageName.isNotBlank()) {
-            ActiveAppContextTracker.updateActiveApp(
-                packageName = parsed.packageName,
-                webDomain = parsed.webDomain,
-                ownPackageName = packageName
-            )
-        }
-
-        // Cache any unmasked account / User ID text visible before form submission so if the target
-        // App masks the field with '*' inside its Login button click handler, onSaveRequest can recover it.
-        val unmaskedVisibleInputs = buildList {
-            if (parsed.usernameText.isNotBlank()) add(parsed.usernameText)
-            if (parsed.secondaryUsernameText.isNotBlank()) add(parsed.secondaryUsernameText)
-            for (cf in parsed.capturedFields) {
-                if (!cf.isPasswordMask && cf.value.isNotBlank()) add(cf.value)
-            }
-        }
-        if (unmaskedVisibleInputs.isNotEmpty()) {
-            InMemorySecretRelay.recordRecentUnmaskedInputs(
-                packageName = parsed.packageName,
-                webDomain = parsed.webDomain,
-                values = unmaskedVisibleInputs
-            )
-        }
-
-        // Ignore screens that have neither a password field nor an explicit login username field
-        // (unless the user explicitly invoked manual autofill via long-press -> Autofill).
-        if (!parsed.hasCredentialFields && !(isManualRequest && parsed.focusedInputId != null)) {
-            callback.onSuccess(null)
-            return
-        }
-
         val app = application as BiometricPassApp
         val inlineSpecs: List<InlinePresentationSpec> = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             request.inlineSuggestionsRequest?.inlinePresentationSpecs.orEmpty()
@@ -114,52 +84,102 @@ class PassAutofillService : AutofillService() {
             0
         }
 
-        // Bind Autofill datasets ONLY to actual credential fields, never to search bars / chat inputs.
-        // On confirmed password forms (e.g. 3-field Bank logins: ID + User ID + Password), also attach
-        // companion editable inputs (up to 6) so focusing the User ID field shows the Vault Picker chip.
-        val targetIds = buildList {
-            parsed.usernameId?.let { add(it) }
-            parsed.secondaryUsernameId?.let { if (!contains(it)) add(it) }
-            parsed.passwordId?.let { if (!contains(it)) add(it) }
-            for (pwdId in parsed.allPasswordIds) {
-                if (!contains(pwdId)) add(pwdId)
+        val fillJob = serviceScope.launch {
+            var responded = false
+            fun respond(response: FillResponse?) {
+                if (responded) return
+                responded = true
+                callback.onSuccess(response)
             }
-            if (parsed.hasPasswordField || parsed.secondaryUsernameId != null) {
-                for (editId in parsed.allEditableIds.take(6)) {
-                    if (!contains(editId)) add(editId)
-                }
-            }
-            if (isManualRequest) {
-                parsed.focusedInputId?.let { if (!contains(it)) add(it) }
-            }
-        }
 
-        if (targetIds.isEmpty()) {
-            callback.onSuccess(null)
-            return
-        }
-
-        serviceScope.launch {
             try {
-                val rawMatched = app.repository.findMatchingForAutofill(
+                val parsed = withContext(Dispatchers.Default) {
+                    AssistStructureParser.parse(
+                        structure = latestStructure,
+                        ownPackageName = packageName,
+                        isManualRequest = isManualRequest
+                    )
+                }
+
+                if (parsed.packageName.isNotBlank()) {
+                    ActiveAppContextTracker.updateActiveApp(
+                        packageName = parsed.packageName,
+                        webDomain = parsed.webDomain,
+                        ownPackageName = packageName
+                    )
+                }
+
+                // Ignore screens that have neither a password field nor an explicit login username field
+                // (unless the user explicitly invoked manual autofill via long-press -> Autofill).
+                // Checked BEFORE caching any visible text so chat/search/note inputs never enter RAM.
+                if (!parsed.hasCredentialFields && !(isManualRequest && parsed.focusedInputId != null)) {
+                    ensureActive()
+                    respond(null)
+                    return@launch
+                }
+
+                // Cache any unmasked account / User ID text visible on verified credential forms so if
+                // the target App masks the field with '*' on submit, onSaveRequest can recover it.
+                // (Manual requests on non-credential screens are never cached.)
+                val unmaskedVisibleInputs = if (parsed.hasCredentialFields) {
+                    buildList {
+                        if (parsed.usernameText.isNotBlank()) add(parsed.usernameText)
+                        if (parsed.secondaryUsernameText.isNotBlank()) add(parsed.secondaryUsernameText)
+                        for (cf in parsed.capturedFields) {
+                            if (!cf.isPasswordMask && cf.value.isNotBlank()) add(cf.value)
+                        }
+                    }
+                } else {
+                    emptyList()
+                }
+                if (unmaskedVisibleInputs.isNotEmpty()) {
+                    InMemorySecretRelay.recordRecentUnmaskedInputs(
+                        packageName = parsed.packageName,
+                        webDomain = parsed.webDomain,
+                        values = unmaskedVisibleInputs
+                    )
+                }
+
+                // Bind Autofill datasets ONLY to actual credential fields, never to search/chat inputs.
+                // On confirmed password forms (e.g. 3-field Bank logins: ID + User ID + Password), attach
+                // up to 4 companion editable inputs so focusing User ID shows the Vault Picker chip.
+                val targetIds = buildList {
+                    parsed.usernameId?.let { add(it) }
+                    parsed.secondaryUsernameId?.let { if (!contains(it)) add(it) }
+                    parsed.passwordId?.let { if (!contains(it)) add(it) }
+                    for (pwdId in parsed.allPasswordIds) {
+                        if (!contains(pwdId)) add(pwdId)
+                    }
+                    if (parsed.hasPasswordField || parsed.secondaryUsernameId != null) {
+                        for (editId in parsed.allEditableIds.take(4)) {
+                            if (!contains(editId)) add(editId)
+                        }
+                    }
+                    if (isManualRequest) {
+                        parsed.focusedInputId?.let { if (!contains(it)) add(it) }
+                    }
+                }
+
+                if (targetIds.isEmpty()) {
+                    ensureActive()
+                    respond(null)
+                    return@launch
+                }
+
+                val lookup = app.repository.lookupForAutofill(
                     packageName = parsed.packageName,
                     webDomain = parsed.webDomain
                 )
                 val preferPinRecord = parsed.isNumericPasswordFocus && parsed.usernameId == null
                 val matchedCredentials = if (preferPinRecord) {
-                    rawMatched.sortedByDescending {
+                    lookup.matchedCredentials.sortedByDescending {
                         CredentialMatchRules.isSecondarySecretTitle(it.title) || it.username.isBlank()
                     }
                 } else {
-                    rawMatched.sortedByDescending { it.username.isNotBlank() }
+                    lookup.matchedCredentials.sortedByDescending { it.username.isNotBlank() }
                 }
-                val hasSignatureBlocked = matchedCredentials.isEmpty() &&
-                    app.repository.hasSignatureBlockedCredentials(parsed.packageName)
-                val totalVaultCount = if (matchedCredentials.isEmpty()) {
-                    app.repository.countCredentials()
-                } else {
-                    matchedCredentials.size
-                }
+                val hasSignatureBlocked = lookup.hasSignatureBlocked
+                val totalVaultCount = lookup.totalVaultCount
 
                 // On a screen with NO password field (e.g. standalone email box): do not show chips
                 // unless we already have saved credentials for this app/domain (2-step login step 1).
@@ -171,6 +191,7 @@ class PassAutofillService : AutofillService() {
                     matchedCredentials.isEmpty() &&
                     !hasSignatureBlocked
                 ) {
+                    ensureActive()
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && parsed.usernameId != null) {
                         val delaySave = SaveInfo.Builder(
                             SaveInfo.SAVE_DATA_TYPE_USERNAME,
@@ -178,9 +199,9 @@ class PassAutofillService : AutofillService() {
                         )
                             .setFlags(SaveInfo.FLAG_DELAY_SAVE)
                             .build()
-                        callback.onSuccess(FillResponse.Builder().setSaveInfo(delaySave).build())
+                        respond(FillResponse.Builder().setSaveInfo(delaySave).build())
                     } else {
-                        callback.onSuccess(null)
+                        respond(null)
                     }
                     return@launch
                 }
@@ -201,17 +222,61 @@ class PassAutofillService : AutofillService() {
                 val slotCount = if (useApi29Slots) AutofillSlotProvider.MAX_SLOTS_API29 else 1
 
                 /**
+                 * Adds a single shared authenticated Dataset covering all [fieldIds] for full-form
+                 * credential autofill (`🔐`), avoiding N duplicate PendingIntents across form fields.
+                 */
+                fun addSharedSlotDataset(
+                    category: String,
+                    title: String,
+                    subtitle: String,
+                    fieldIds: List<AutofillId>,
+                    filterPattern: Pattern?,
+                    intentBuilder: () -> Intent
+                ) {
+                    val inlineSpec = nextInlineSpec()
+                    for (slotIndex in 0 until slotCount) {
+                        val reqCode = requestCodeGenerator.incrementAndGet()
+                        val pendingIntent = PendingIntentBalHelper.getActivityAllowingBal(
+                            context = this@PassAutofillService,
+                            requestCode = reqCode,
+                            intent = intentBuilder(),
+                            flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
+                        )
+                        val slotUri = if (useApi29Slots) {
+                            AutofillSlotProvider.buildSlotUri(
+                                packageName = packageName,
+                                sessionToken = sessionToken,
+                                category = category,
+                                slotIndex = slotIndex
+                            )
+                        } else {
+                            null
+                        }
+                        val dataset = AutofillDatasetFactory.buildAuthenticatedTriggerDataset(
+                            context = this@PassAutofillService,
+                            title = title,
+                            subtitle = subtitle,
+                            targetIds = fieldIds,
+                            filterPattern = filterPattern,
+                            pendingIntent = pendingIntent,
+                            inlineSpec = if (slotIndex == 0) inlineSpec else null,
+                            reqCode = reqCode,
+                            slotUri = slotUri
+                        )
+                        responseBuilder.addDataset(dataset)
+                        addedAnyDataset = true
+                    }
+                }
+
+                /**
                  * Adds one authenticated Dataset per target [AutofillId] (sharing the category's
                  * single [InlinePresentationSpec]).
                  *
-                 * WHY PER-FIELD DATASETS ARE ESSENTIAL:
+                 * Essential for single-field actions (`🔍 密碼庫選取` -> "填入此欄" and `✨ 產生新密碼`):
                  * Android's `AutofillService` only runs `onFillRequest` ONCE for a multi-field form.
-                 * When the user later moves cursor focus between Field 1 (`身分證字號`), Field 2
-                 * (`使用者代號`), and Field 3 (`使用者密碼`), Android does NOT update `AssistStructure`
-                 * focus; instead it displays whichever `Dataset` in `FillResponse` matches the
-                 * currently focused `AutofillId`. Creating a dedicated `Dataset` per `fieldId`
-                 * guarantees the launched `PendingIntent` always knows the exact `fieldId` the
-                 * user's cursor is currently inside!
+                 * When the user moves cursor focus between Field 1 (`身分證字號`), Field 2 (`使用者代號`),
+                 * and Field 3 (`使用者密碼`), a per-field `Dataset` guarantees the `PendingIntent`
+                 * always receives the exact `fieldId` where the cursor currently sits.
                  */
                 fun addPerFieldSlotDatasets(
                     category: String,
@@ -258,20 +323,32 @@ class PassAutofillService : AutofillService() {
                     }
                 }
 
-                // 1. Most recently updated matched credential (full-form fill across all matched fields)
+                // 1. Most recently updated matched credential (shared full-form fill across all matched fields)
+                // The shared Dataset can be tapped from ANY field, so the fill-request-time focus may be
+                // stale. When a password field exists, all credential slots are mapped explicitly, so
+                // only forward focus that is itself a known credential slot (never an unrelated companion).
+                val knownCredentialIds = buildSet {
+                    parsed.usernameId?.let { add(it) }
+                    parsed.secondaryUsernameId?.let { add(it) }
+                    parsed.passwordId?.let { add(it) }
+                    addAll(parsed.allPasswordIds)
+                }
+                val credentialFocusId = parsed.focusedInputId?.takeIf {
+                    parsed.passwordId == null || it in knownCredentialIds
+                }
                 for (cred in matchedCredentials.take(1)) {
                     val chipTitle = if (cred.username.isNotBlank()) {
                         getString(R.string.autofill_chip_fill_user, cred.username)
                     } else {
                         getString(R.string.autofill_chip_fill_pass, cred.title)
                     }
-                    addPerFieldSlotDatasets(
+                    addSharedSlotDataset(
                         category = AutofillSlotProvider.CATEGORY_CREDENTIAL,
                         title = chipTitle,
                         subtitle = getString(R.string.autofill_chip_fill_subtitle, cred.title),
                         fieldIds = targetIds,
                         filterPattern = AutofillDatasetFactory.MATCH_ALL_PATTERN
-                    ) { activeFieldId ->
+                    ) {
                         AuthAndPickActivity.createIntent(
                             context = this@PassAutofillService,
                             credentialId = cred.id,
@@ -280,7 +357,8 @@ class PassAutofillService : AutofillService() {
                             usernameAutofillId = parsed.usernameId,
                             secondaryUsernameAutofillId = parsed.secondaryUsernameId,
                             passwordAutofillId = parsed.passwordId,
-                            focusedAutofillId = activeFieldId,
+                            allPasswordAutofillIds = ArrayList(parsed.generatorPasswordIds),
+                            focusedAutofillId = credentialFocusId,
                             allEditableAutofillIds = ArrayList(targetIds),
                             slotSessionToken = sessionToken,
                             slotCategory = AutofillSlotProvider.CATEGORY_CREDENTIAL
@@ -321,6 +399,7 @@ class PassAutofillService : AutofillService() {
                             usernameAutofillId = parsed.usernameId,
                             secondaryUsernameAutofillId = parsed.secondaryUsernameId,
                             passwordAutofillId = parsed.passwordId,
+                            allPasswordAutofillIds = ArrayList(parsed.generatorPasswordIds),
                             focusedAutofillId = activeFieldId,
                             allEditableAutofillIds = ArrayList(targetIds),
                             slotSessionToken = sessionToken,
@@ -329,12 +408,15 @@ class PassAutofillService : AutofillService() {
                     }
                 }
 
-                // 3. Password generator chip when a password field exists (or manual request)
+                // 3. Password generator chip when a password field exists (or manual request).
+                //    Generated passwords go ONLY to new/confirm password boxes, never to the old/current
+                //    password box of a change-password form (even if the chip is tapped from there).
                 if (parsed.hasPasswordField || isManualRequest) {
+                    val oldPasswordIds = parsed.allPasswordIds.toSet() - parsed.generatorPasswordIds.toSet()
                     val genTargetIds = if (matchedCredentials.isEmpty()) {
                         targetIds
                     } else {
-                        parsed.allPasswordIds.ifEmpty {
+                        parsed.generatorPasswordIds.ifEmpty {
                             targetIds.filter { it != parsed.usernameId && it != parsed.secondaryUsernameId }
                                 .ifEmpty { targetIds }
                         }
@@ -357,8 +439,9 @@ class PassAutofillService : AutofillService() {
                             targetWebDomain = parsed.webDomain,
                             initialUsername = parsed.usernameText,
                             usernameAutofillId = parsed.usernameId,
-                            passwordAutofillId = parsed.passwordId ?: activeFieldId,
-                            focusedAutofillId = activeFieldId,
+                            passwordAutofillId = parsed.generatorPasswordIds.firstOrNull() ?: activeFieldId,
+                            allPasswordAutofillIds = ArrayList(parsed.generatorPasswordIds),
+                            focusedAutofillId = activeFieldId.takeUnless { it in oldPasswordIds },
                             slotSessionToken = sessionToken,
                             slotCategory = AutofillSlotProvider.CATEGORY_GENERATOR
                         )
@@ -369,8 +452,10 @@ class PassAutofillService : AutofillService() {
                 val pwdId = parsed.passwordId
                 if (pwdId != null) {
                     val previousUsernameId = if (parsed.usernameId == null && fillContexts.size > 1) {
-                        fillContexts.dropLast(1).asReversed().firstNotNullOfOrNull { ctx ->
-                            ctx.structure?.let { AssistStructureParser.parse(it, packageName).usernameId }
+                        withContext(Dispatchers.Default) {
+                            fillContexts.dropLast(1).asReversed().firstNotNullOfOrNull { ctx ->
+                                ctx.structure?.let { AssistStructureParser.parse(it, packageName).usernameId }
+                            }
                         }
                     } else {
                         null
@@ -391,9 +476,24 @@ class PassAutofillService : AutofillService() {
                         if (effectiveUsernameId != null && effectiveUsernameId != pwdId) {
                             add(effectiveUsernameId)
                         }
-                        for (editId in parsed.allEditableIds.take(6)) {
-                            if (editId != pwdId && !contains(editId)) {
-                                add(editId)
+                        val secId = parsed.secondaryUsernameId
+                        if (secId != null && secId != pwdId && !contains(secId)) {
+                            add(secId)
+                        }
+                        for (extraPwdId in parsed.allPasswordIds) {
+                            if (extraPwdId != pwdId && !contains(extraPwdId)) {
+                                add(extraPwdId)
+                            }
+                        }
+                        if (effectiveUsernameId == null) {
+                            val pwdIndex = parsed.allEditableIds.indexOf(pwdId)
+                            val fallbackCompanion = if (pwdIndex > 0) {
+                                parsed.allEditableIds[pwdIndex - 1]
+                            } else {
+                                parsed.allEditableIds.firstOrNull { it != pwdId }
+                            }
+                            if (fallbackCompanion != null && !contains(fallbackCompanion)) {
+                                add(fallbackCompanion)
                             }
                         }
                     }
@@ -411,16 +511,23 @@ class PassAutofillService : AutofillService() {
                         .build()
                     responseBuilder.setSaveInfo(delaySave)
                 } else if (!addedAnyDataset) {
-                    callback.onSuccess(null)
+                    ensureActive()
+                    respond(null)
                     return@launch
                 }
 
-                callback.onSuccess(responseBuilder.build())
+                ensureActive()
+                respond(responseBuilder.build())
+            } catch (ce: CancellationException) {
+                throw ce
             } catch (e: Exception) {
                 AppLog.w("PassAutofillService", "onFillRequest failed unexpectedly", e)
-                callback.onSuccess(null)
+                if (!cancellationSignal.isCanceled) {
+                    runCatching { respond(null) }
+                }
             }
         }
+        cancellationSignal.setOnCancelListener { fillJob.cancel() }
     }
 
     override fun onSaveRequest(request: SaveRequest, callback: SaveCallback) {

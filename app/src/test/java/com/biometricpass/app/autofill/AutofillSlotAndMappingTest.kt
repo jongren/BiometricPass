@@ -95,7 +95,21 @@ class AutofillSlotAndMappingTest {
     }
 
     @Test
-    fun `generated field mapping fills username, password and distinct focused field`() {
+    fun `generated field mapping fills username, all confirmed password boxes and distinct focused field`() {
+        // When focusing p1 on a sign-up form with [u, p1, p2_confirm], BOTH p1 and p2_confirm receive GenPass!23
+        val dualSignUp = AutofillDatasetFactory.mapGeneratedFillValues(
+            usernameId = "u",
+            passwordId = "p1",
+            allPasswordIds = listOf("p1", "p2_confirm"),
+            focusedId = "p1",
+            username = "alice",
+            password = "GenPass!23"
+        )
+        assertEquals(
+            mapOf("u" to "alice", "p1" to "GenPass!23", "p2_confirm" to "GenPass!23"),
+            dualSignUp
+        )
+
         val mapped = AutofillDatasetFactory.mapGeneratedFillValues(
             usernameId = "u",
             passwordId = "p1",

@@ -2,6 +2,7 @@ package com.biometricpass.app
 
 import android.app.Application
 import androidx.room.withTransaction
+import com.biometricpass.app.autofill.AssistStructureParser
 import com.biometricpass.app.crypto.CryptoManager
 import com.biometricpass.app.data.local.CredentialDatabase
 import com.biometricpass.app.data.repository.CredentialRepository
@@ -37,6 +38,7 @@ class BiometricPassApp : Application() {
     override fun onCreate() {
         super.onCreate()
         AppLog.init(this)
+        AssistStructureParser.initBrowserDetector(this)
         cryptoManager = CryptoManager(this)
         database = CredentialDatabase.getInstance(this)
         repository = CredentialRepository(

@@ -1,6 +1,12 @@
 package com.biometricpass.app.autofill
 
 import android.app.assist.AssistStructure
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
+import android.os.SystemClock
 import android.view.View
 import android.view.autofill.AutofillId
 
@@ -19,6 +25,8 @@ object AssistStructureParser {
         val secondaryUsernameLabel: String = "",
         val passwordId: AutofillId?,
         val allPasswordIds: List<AutofillId>,
+        /** Password fields that should receive a GENERATED password (excludes old/current password boxes). */
+        val generatorPasswordIds: List<AutofillId> = allPasswordIds,
         val focusedInputId: AutofillId?,
         val allEditableIds: List<AutofillId>,
         val usernameText: String,
@@ -44,18 +52,104 @@ object AssistStructureParser {
         "org.mozilla.firefox",
         "org.mozilla.firefox_beta",
         "org.mozilla.fenix",
+        "org.mozilla.focus",
+        "org.mozilla.klar",
+        "org.mozilla.fennec_fdroid",
+        "io.github.forkmaintainers.iceraven",
+        "us.spotco.fennec_dos",
+        "org.cromite.cromite",
         "com.microsoft.emmx",
         "com.brave.browser",
+        "com.brave.browser_beta",
         "com.opera.browser",
+        "com.opera.gx",
         "com.opera.mini.native",
         "com.duckduckgo.mobile.android",
         "com.vivaldi.browser",
         "com.kiwibrowser.browser",
+        "com.naver.whale",
+        "com.yandex.browser",
+        "com.alohamobile.browser",
+        "org.torproject.torbrowser",
+        "com.mi.globalbrowser",
         "mark.via.gp"
     )
 
+    private const val DEFAULT_BROWSER_CACHE_MS = 30_000L
+
+    @Volatile
+    private var appContext: Context? = null
+
+    @Volatile
+    private var cachedDefaultBrowser: String = ""
+
+    @Volatile
+    private var defaultBrowserCheckedAtMs: Long = 0L
+
+    fun initBrowserDetector(context: Context) {
+        appContext = context.applicationContext
+        defaultBrowserCheckedAtMs = 0L
+    }
+
+    /**
+     * Treats a package as a web browser (domain-based credential matching + address-bar exclusion)
+     * ONLY when it is either:
+     * 1. a well-known browser in [BROWSER_PACKAGES], or
+     * 2. the browser the USER explicitly selected as the system default browser.
+     *
+     * SECURITY: an App is never trusted merely because it declares a host-less `https` `BROWSABLE`
+     * intent filter. Any malicious App can add such a filter, and being classified as a "browser"
+     * would let its embedded WebView auto-receive website credentials, defeating WebView
+     * anti-phishing isolation. Becoming the default browser requires an explicit user choice.
+     */
     fun isBrowserPackage(packageName: String): Boolean {
-        return BROWSER_PACKAGES.contains(packageName.trim())
+        val cleanPkg = packageName.trim()
+        if (cleanPkg.isEmpty()) return false
+        if (BROWSER_PACKAGES.contains(cleanPkg)) return true
+        return cleanPkg == resolveDefaultBrowserPackage()
+    }
+
+    private fun resolveDefaultBrowserPackage(): String {
+        val ctx = appContext ?: return ""
+        val now = SystemClock.elapsedRealtime()
+        if (defaultBrowserCheckedAtMs != 0L && now - defaultBrowserCheckedAtMs < DEFAULT_BROWSER_CACHE_MS) {
+            return cachedDefaultBrowser
+        }
+        val resolved = try {
+            // RFC 2606 reserved `.invalid` host: only general-purpose browsers (host-less https
+            // filters) can handle it, never domain-specific App Links.
+            val probeIntent = Intent(Intent.ACTION_VIEW, Uri.parse("https://example.invalid/"))
+                .addCategory(Intent.CATEGORY_BROWSABLE)
+            val pm = ctx.packageManager
+            val defaultInfo = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                pm.resolveActivity(
+                    probeIntent,
+                    PackageManager.ResolveInfoFlags.of(PackageManager.MATCH_DEFAULT_ONLY.toLong())
+                )
+            } else {
+                @Suppress("DEPRECATION")
+                pm.resolveActivity(probeIntent, PackageManager.MATCH_DEFAULT_ONLY)
+            }
+            val defaultPkg = defaultInfo?.activityInfo?.packageName.orEmpty()
+            // When no default is chosen, resolveActivity returns the system chooser (ResolverActivity),
+            // which is NOT among the real https handlers below -> rejected.
+            val handlers = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                pm.queryIntentActivities(
+                    probeIntent,
+                    PackageManager.ResolveInfoFlags.of(PackageManager.MATCH_DEFAULT_ONLY.toLong())
+                )
+            } else {
+                @Suppress("DEPRECATION")
+                pm.queryIntentActivities(probeIntent, PackageManager.MATCH_DEFAULT_ONLY)
+            }
+            val isRealHandler = handlers.any { it.activityInfo?.packageName == defaultPkg }
+            if (defaultPkg.isNotBlank() && defaultPkg != ctx.packageName && isRealHandler) defaultPkg else ""
+        } catch (_: Exception) {
+            ""
+        }
+        cachedDefaultBrowser = resolved
+        defaultBrowserCheckedAtMs = now
+        return resolved
     }
 
     fun parse(
@@ -82,6 +176,7 @@ object AssistStructureParser {
             secondaryUsernameLabel = analysis.secondaryUsernameLabel,
             passwordId = analysis.passwordNode.autofillId(),
             allPasswordIds = analysis.passwordNodes.distinctAutofillIds(),
+            generatorPasswordIds = analysis.generatorPasswordNodes.distinctAutofillIds(),
             focusedInputId = analysis.focusedNode.autofillId(),
             allEditableIds = analysis.editableNodes.distinctAutofillIds(),
             usernameText = analysis.usernameText,

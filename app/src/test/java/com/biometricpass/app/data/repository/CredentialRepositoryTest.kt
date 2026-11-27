@@ -543,4 +543,54 @@ class CredentialRepositoryTest {
             restoreRepo.decryptExtraFields(restored, newDek)
         )
     }
+
+    @Test
+    fun `lookupForAutofill queries app signature once per request and reports blocked or vault count`() = runTest {
+        val dek = VaultCrypto.newAesKey()
+        val dao = InMemoryDao()
+        val realCert = AppSignatureVerifier.sha256Hex("official-cert".toByteArray())
+        val fakeCert = AppSignatureVerifier.sha256Hex("counterfeit-cert".toByteArray())
+        var sigQueryCount = 0
+        var activeCert = realCert
+
+        val repo = CredentialRepository(
+            credentialDao = dao,
+            cryptoManager = FakeCipher(),
+            appSignatureProvider = { pkg ->
+                sigQueryCount++
+                if (pkg == "com.bank.app") AppSignatures.ofSingle(activeCert) else null
+            }
+        )
+        repo.saveOrUpdateCredential(
+            title = "Bank",
+            packageName = "com.bank.app",
+            username = "alice",
+            plainPassword = "Secret!1",
+            dek = dek
+        )
+        repo.saveOrUpdateCredential(
+            title = "Other",
+            packageName = "com.other.app",
+            username = "bob",
+            plainPassword = "Secret!2",
+            dek = dek
+        )
+
+        // Reset counter before Autofill lookup: must invoke PackageManager signature check ONLY ONCE
+        sigQueryCount = 0
+        val matchedLookup = repo.lookupForAutofill("com.bank.app", "")
+        assertEquals(1, sigQueryCount)
+        assertEquals(1, matchedLookup.matchedCredentials.size)
+        assertFalse(matchedLookup.hasSignatureBlocked)
+        assertEquals(1, matchedLookup.totalVaultCount)
+
+        // Counterfeit APK: still only 1 signature check, reports hasSignatureBlocked = true & totalVaultCount = 2
+        sigQueryCount = 0
+        activeCert = fakeCert
+        val blockedLookup = repo.lookupForAutofill("com.bank.app", "")
+        assertEquals(1, sigQueryCount)
+        assertTrue(blockedLookup.matchedCredentials.isEmpty())
+        assertTrue(blockedLookup.hasSignatureBlocked)
+        assertEquals(2, blockedLookup.totalVaultCount)
+    }
 }

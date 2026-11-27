@@ -122,7 +122,7 @@ class AutofillSlotProvider : ContentProvider() {
         const val CATEGORY_GENERATOR = "gen"
 
         /** Number of pre-allocated authenticated dataset slots per category on Android 10. */
-        const val MAX_SLOTS_API29 = 8
+        const val MAX_SLOTS_API29 = 4
 
         /** Number of most recent Autofill sessions whose slot state is retained. */
         private const val MAX_TRACKED_SESSIONS = 20

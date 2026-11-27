@@ -15,7 +15,7 @@ import javax.crypto.SecretKey
 object InMemorySecretRelay {
 
     private const val SAVE_TOKEN_TTL_MS = 90_000L
-    private const val RECENT_INPUT_TTL_MS = 300_000L
+    private const val RECENT_INPUT_TTL_MS = 120_000L
 
     data class PendingSavePayload(
         val password: String,
@@ -83,8 +83,13 @@ object InMemorySecretRelay {
 
     /**
      * Records unmasked account / User ID inputs observed during `onFillRequest` or Autofill fill
-     * strictly in RAM (5-minute TTL). If the target App masks the input box with `*` right when the
+     * strictly in RAM (2-minute TTL). If the target App masks the input box with `*` right when the
      * user taps "Login" (before `onSaveRequest` fires), BiometricPass recovers the unmasked text.
+     *
+     * NOTE: intentionally NOT cleared in `AutofillService.onDisconnected()` / `onDestroy()`: the
+     * system unbinds the Autofill service ~5 s after every idle request, long before the user
+     * finishes typing and taps "Login", which would wipe the cache before `onSaveRequest` runs.
+     * Lifetime is bounded by the TTL, vault lock ([clearVaultDek]), and process death.
      */
     fun recordRecentUnmaskedInputs(
         packageName: String,

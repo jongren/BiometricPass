@@ -1,22 +1,26 @@
 package com.biometricpass.app.ui.autofill
 
 import android.app.Activity
+import android.app.assist.AssistStructure
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.view.WindowManager
 import android.view.autofill.AutofillId
+import android.view.autofill.AutofillManager
 import android.widget.Toast
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.core.content.IntentCompat
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.lifecycleScope
 import com.biometricpass.app.BiometricPassApp
 import com.biometricpass.app.BuildConfig
 import com.biometricpass.app.R
+import com.biometricpass.app.autofill.AssistStructureParser
 import com.biometricpass.app.autofill.AutofillDatasetFactory
 import com.biometricpass.app.autofill.AutofillTargetRequest
 import com.biometricpass.app.crypto.BiometricAuthHelper
@@ -151,14 +155,33 @@ class AuthAndPickActivity : AppCompatActivity() {
     }
 
     private fun openGeneratorAndFinish(target: AutofillTargetRequest) {
+        // AutofillTargetRequest skips AssistStructure parsing here for speed; parse it on demand
+        // only now so the generator sheet still pre-fills the username the user already typed.
+        val liveUsername = target.liveUsernameText.ifBlank {
+            IntentCompat.getParcelableExtra(
+                intent,
+                AutofillManager.EXTRA_ASSIST_STRUCTURE,
+                AssistStructure::class.java
+            )?.let { structure ->
+                runCatching { AssistStructureParser.parse(structure, packageName).usernameText }.getOrNull()
+            }.orEmpty()
+        }
+        val genPasswordIds = target.allPasswordAutofillIds
+        // Never fill a generated password into the old/current password box of a change-password form.
+        val focusIsOldPassword = genPasswordIds.isNotEmpty() &&
+            target.focusedAutofillId != null &&
+            target.focusedAutofillId == target.passwordAutofillId &&
+            target.focusedAutofillId !in genPasswordIds
+        val genFocusId = if (focusIsOldPassword) null else target.focusedAutofillId
         val genIntent = GenerateAndSaveActivity.createIntent(
             context = this,
             targetPackage = target.targetPackage,
             targetWebDomain = target.targetWebDomain,
-            initialUsername = target.liveUsernameText,
+            initialUsername = liveUsername,
             usernameAutofillId = target.usernameAutofillId,
-            passwordAutofillId = target.passwordAutofillId ?: target.focusedAutofillId,
-            focusedAutofillId = target.focusedAutofillId,
+            passwordAutofillId = genPasswordIds.firstOrNull() ?: target.passwordAutofillId ?: target.focusedAutofillId,
+            allPasswordAutofillIds = ArrayList(genPasswordIds),
+            focusedAutofillId = genFocusId,
             isProcessText = target.canReplaceProcessText,
             slotSessionToken = target.slotSessionToken,
             slotCategory = target.slotCategory
@@ -336,6 +359,7 @@ class AuthAndPickActivity : AppCompatActivity() {
             usernameAutofillId: AutofillId? = null,
             secondaryUsernameAutofillId: AutofillId? = null,
             passwordAutofillId: AutofillId? = null,
+            allPasswordAutofillIds: ArrayList<AutofillId>? = null,
             focusedAutofillId: AutofillId? = null,
             allEditableAutofillIds: ArrayList<AutofillId>? = null,
             isProcessText: Boolean = false,
@@ -351,6 +375,7 @@ class AuthAndPickActivity : AppCompatActivity() {
                     usernameAutofillId = usernameAutofillId,
                     secondaryUsernameAutofillId = secondaryUsernameAutofillId,
                     passwordAutofillId = passwordAutofillId,
+                    allPasswordAutofillIds = allPasswordAutofillIds.orEmpty(),
                     focusedAutofillId = focusedAutofillId,
                     allEditableAutofillIds = allEditableAutofillIds.orEmpty(),
                     isProcessText = isProcessText,
