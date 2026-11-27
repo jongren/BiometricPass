@@ -103,6 +103,22 @@
             color: var(--primary);
             border-color: var(--primary);
         }
+        a.guide-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--primary);
+            color: #ffffff;
+            padding: 6px 14px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-decoration: none;
+        }
+        @media (prefers-color-scheme: dark) {
+            a.guide-btn { color: #0f141d; }
+        }
+        a.guide-btn:hover { opacity: 0.92; }
         code {
             background: var(--primary-soft);
             color: var(--primary);
@@ -132,6 +148,7 @@
             生效與最後更新日期 / Effective &amp; Last Updated: 2026-11-11
         </p>
         <div class="lang-switch">
+            <a class="guide-btn" href="guide.html">📖 新手使用教學 / User Guide</a>
             <button id="btn-all" class="lang-btn active" onclick="setLang('all')">雙語對照 / Bilingual</button>
             <button id="btn-zh" class="lang-btn" onclick="setLang('zh')">繁體中文</button>
             <button id="btn-en" class="lang-btn" onclick="setLang('en')">English</button>

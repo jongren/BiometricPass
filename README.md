@@ -30,7 +30,8 @@
 
 ---
 
-## 隱私權政策 (Privacy Policy)
+## 使用教學與隱私權政策 (User Guide & Privacy Policy)
 
-- 雙語隱私權政策頁面：[`docs/index.html`](docs/index.html)
-- 聯絡信箱：[jongren@gmail.com](mailto:jongren@gmail.com)
+- 📖 **新手圖文使用教學 (User Guide)**：[`docs/guide.html`](docs/guide.html)（線上版：https://jongren.github.io/BiometricPass/guide.html）
+- 🛡️ **雙語隱私權政策頁面 (Privacy Policy)**：[`docs/index.html`](docs/index.html)（線上版：https://jongren.github.io/BiometricPass/）
+- ✉️ **聯絡信箱**：[jongren@gmail.com](mailto:jongren@gmail.com)

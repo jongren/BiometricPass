@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="BiometricPass 新手圖文使用教學：不用背主密碼、100% 不連網的手機指紋密碼保險箱。了解適用場景、安全原理、網銀三欄自動填入，以及備份金鑰與換機方法。" />
+    <title>BiometricPass 使用教學與安全指南 | User Guide</title>
+    <style>
+        :root {
+            --bg: #f5f7fb;
+            --card: #ffffff;
+            --card-subtle: #f8fafd;
+            --text: #182232;
+            --muted: #5b677a;
+            --primary: #1a56db;
+            --primary-dark: #1443b0;
+            --primary-soft: #e8f0fe;
+            --accent-green: #137333;
+            --accent-green-bg: #e6f4ea;
+            --accent-amber: #b06000;
+            --accent-amber-bg: #fef7e0;
+            --accent-red: #c5221f;
+            --accent-red-bg: #fce8e6;
+            --border: #e1e7f0;
+            --shadow: 0 4px 18px rgba(20, 32, 56, 0.05);
+            --mock-bg: #eef2f8;
+            --mock-key: #ffffff;
+        }
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #0d121b;
+                --card: #161f2e;
+                --card-subtle: #1c2739;
+                --text: #edf2f9;
+                --muted: #9aa7bd;
+                --primary: #72a8ff;
+                --primary-dark: #96beff;
+                --primary-soft: #1d3153;
+                --accent-green: #81c995;
+                --accent-green-bg: #153524;
+                --accent-amber: #fdd663;
+                --accent-amber-bg: #362c11;
+                --accent-red: #f28b82;
+                --accent-red-bg: #3c1918;
+                --border: #28344a;
+                --shadow: 0 4px 20px rgba(0, 0, 0, 0.28);
+                --mock-bg: #0f1623;
+                --mock-key: #243147;
+            }
+        }
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            margin: 0;
+            padding: 0 0 72px;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.75;
+            font-size: 16px;
+        }
+        a { color: var(--primary); text-decoration: none; }
+        a:hover { text-decoration: underline; }
+
+        /* Top Navigation Bar */
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: var(--card);
+            border-bottom: 1px solid var(--border);
+            padding: 10px 16px;
+            backdrop-filter: blur(10px);
+        }
+        .topbar-inner {
+            max-width: 900px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .brand {
+            font-weight: 800;
+            font-size: 1.05rem;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .top-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .nav-link {
+            font-size: 0.88rem;
+            font-weight: 600;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: var(--card-subtle);
+            border: 1px solid var(--border);
+            color: var(--text);
+            text-decoration: none;
+        }
+        .nav-link:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            text-decoration: none;
+        }
+        .lang-btn {
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--text);
+            padding: 5px 12px;
+            border-radius: 999px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+        .lang-btn.active {
+            background: var(--primary-soft);
+            color: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 24px auto 0;
+            padding: 0 16px;
+        }
+
+        /* Hero Section */
+        .hero {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            padding: 32px 28px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+        }
+        .badge-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 0.83rem;
+            font-weight: 700;
+            background: var(--accent-green-bg);
+            color: var(--accent-green);
+        }
+        .badge.blue {
+            background: var(--primary-soft);
+            color: var(--primary);
+        }
+        .hero h1 {
+            margin: 0 0 12px;
+            font-size: 1.85rem;
+            line-height: 1.35;
+        }
+        .hero-lead {
+            font-size: 1.06rem;
+            color: var(--muted);
+            margin: 0 0 20px;
+        }
+        .toc-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+        }
+        .toc-pill {
+            padding: 7px 14px;
+            border-radius: 10px;
+            background: var(--card-subtle);
+            border: 1px solid var(--border);
+            color: var(--text);
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-decoration: none;
+        }
+        .toc-pill:hover {
+            background: var(--primary-soft);
+            border-color: var(--primary);
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        /* Section Cards */
+        .section-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 28px;
+            margin-bottom: 22px;
+            box-shadow: var(--shadow);
+            scroll-margin-top: 74px;
+        }
+        .section-eyebrow {
+            font-size: 0.82rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--primary);
+            margin-bottom: 4px;
+        }
+        .section-card h2 {
+            margin: 0 0 14px;
+            font-size: 1.4rem;
+            line-height: 1.35;
+        }
+        .section-card h3 {
+            margin: 22px 0 8px;
+            font-size: 1.1rem;
+        }
+        .muted { color: var(--muted); }
+
+        /* Grid Cards */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 14px;
+            margin-top: 14px;
+        }
+        .mini-card {
+            background: var(--card-subtle);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 18px;
+        }
+        .mini-card-icon {
+            font-size: 1.5rem;
+            margin-bottom: 6px;
+        }
+        .mini-card h3 {
+            margin: 0 0 6px;
+            font-size: 1.02rem;
+        }
+        .mini-card p {
+            margin: 0;
+            font-size: 0.94rem;
+            color: var(--muted);
+        }
+
+        /* Comparison Table */
+        .table-wrap {
+            overflow-x: auto;
+            margin-top: 16px;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 540px;
+            font-size: 0.93rem;
+        }
+        th, td {
+            padding: 12px 14px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+        th {
+            background: var(--card-subtle);
+            font-weight: 700;
+        }
+        tr:last-child td { border-bottom: none; }
+        .col-highlight {
+            background: var(--primary-soft);
+            font-weight: 600;
+        }
+
+        /* Callout Boxes */
+        .callout {
+            border-radius: 14px;
+            padding: 16px 18px;
+            margin: 16px 0;
+            font-size: 0.95rem;
+            border: 1px solid transparent;
+        }
+        .callout strong { display: block; margin-bottom: 4px; }
+        .callout.tip {
+            background: var(--primary-soft);
+            border-color: var(--primary);
+        }
+        .callout.warn {
+            background: var(--accent-amber-bg);
+            border-color: var(--accent-amber);
+        }
+        .callout.safe {
+            background: var(--accent-green-bg);
+            border-color: var(--accent-green);
+        }
+        .callout.danger {
+            background: var(--accent-red-bg);
+            border-color: var(--accent-red);
+        }
+
+        /* Visual Phone / Keyboard Mockups */
+        .phone-mock {
+            background: var(--mock-bg);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 18px;
+            margin: 16px 0;
+        }
+        .mock-caption {
+            font-size: 0.83rem;
+            font-weight: 700;
+            color: var(--muted);
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        .mock-screen {
+            max-width: 420px;
+            margin: 0 auto;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            overflow: hidden;
+        }
+        .mock-form {
+            padding: 14px 16px;
+        }
+        .mock-input {
+            border: 1.5px solid var(--border);
+            border-radius: 9px;
+            padding: 8px 12px;
+            margin-bottom: 8px;
+            font-size: 0.88rem;
+            display: flex;
+            justify-content: space-between;
+            color: var(--muted);
+        }
+        .mock-input.focused {
+            border-color: var(--primary);
+            color: var(--text);
+            font-weight: 600;
+        }
+        .mock-chip-strip {
+            background: var(--mock-bg);
+            padding: 9px 10px;
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+        }
+        .mock-chip {
+            white-space: nowrap;
+            background: var(--primary-soft);
+            color: var(--primary);
+            border: 1px solid var(--primary);
+            border-radius: 999px;
+            padding: 4px 11px;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+        .mock-chip.secondary {
+            background: var(--mock-key);
+            color: var(--text);
+            border-color: var(--border);
+        }
+        .mock-kbd {
+            background: var(--mock-bg);
+            padding: 10px;
+            text-align: center;
+            font-size: 0.78rem;
+            color: var(--muted);
+        }
+
+        /* Step List */
+        .step-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-top: 14px;
+        }
+        .step-item {
+            display: flex;
+            gap: 14px;
+            align-items: flex-start;
+            background: var(--card-subtle);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 16px 18px;
+        }
+        .step-num {
+            flex-shrink: 0;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: #fff;
+            font-weight: 800;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        @media (prefers-color-scheme: dark) {
+            .step-num { color: #0d121b; }
+        }
+        .step-body h4 {
+            margin: 0 0 4px;
+            font-size: 1.02rem;
+        }
+        .step-body p {
+            margin: 0;
+            font-size: 0.94rem;
+            color: var(--muted);
+        }
+
+        /* Vault + Key Analogy Visual */
+        .vault-diagram {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            gap: 12px;
+            margin: 18px 0;
+        }
+        @media (max-width: 640px) {
+            .vault-diagram {
+                grid-template-columns: 1fr;
+            }
+            .vault-plus { text-align: center; }
+        }
+        .vault-box {
+            background: var(--card-subtle);
+            border: 1.5px solid var(--border);
+            border-radius: 16px;
+            padding: 18px;
+        }
+        .vault-box.key-box {
+            border-color: var(--accent-amber);
+        }
+        .vault-box.file-box {
+            border-color: var(--primary);
+        }
+        .vault-plus {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: var(--primary);
+            padding: 0 4px;
+        }
+        .vault-tag {
+            display: inline-block;
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 2px 9px;
+            border-radius: 999px;
+            margin-bottom: 8px;
+        }
+        .vault-tag.amber {
+            background: var(--accent-amber-bg);
+            color: var(--accent-amber);
+        }
+        .vault-tag.blue {
+            background: var(--primary-soft);
+            color: var(--primary);
+        }
+
+        /* FAQ Accordion */
+        details.faq {
+            background: var(--card-subtle);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px 18px;
+            margin-bottom: 10px;
+        }
+        details.faq summary {
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.98rem;
+            list-style: none;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+        details.faq summary::-webkit-details-marker { display: none; }
+        details.faq summary::after {
+            content: "＋";
+            font-weight: 800;
+            color: var(--primary);
+            flex-shrink: 0;
+        }
+        details.faq[open] summary::after { content: "－"; }
+        details.faq .faq-ans {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid var(--border);
+            font-size: 0.94rem;
+            color: var(--muted);
+        }
+
+        code, .ui-tag {
+            background: var(--primary-soft);
+            color: var(--primary);
+            padding: 2px 7px;
+            border-radius: 6px;
+            font-size: 0.88em;
+            font-weight: 600;
+        }
+        .footer {
+            text-align: center;
+            color: var(--muted);
+            font-size: 0.88rem;
+            margin-top: 32px;
+        }
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+<header class="topbar">
+    <div class="topbar-inner">
+        <div class="brand">🔐 BiometricPass</div>
+        <div class="top-actions">
+            <a class="nav-link" href="index.html" id="nav-privacy-link">🛡️ 隱私權政策</a>
+            <button id="btn-zh" class="lang-btn active" onclick="setLang('zh')">繁體中文</button>
+            <button id="btn-en" class="lang-btn" onclick="setLang('en')">English</button>
+        </div>
+    </div>
+</header>
+
+<main class="container">
+
+    <!-- ==================== 繁體中文版 ==================== -->
+    <div id="lang-zh">
+        <section class="hero">
+            <div class="badge-row">
+                <span class="badge">🛡️ 100% 純離線・零網路權限</span>
+                <span class="badge blue">👆 免背主密碼・刷指紋就填入</span>
+            </div>
+            <h1>用最白話的方式認識 BiometricPass</h1>
+            <p class="hero-lead">
+                可以把 <strong>BiometricPass</strong> 想像成<strong>「裝在你手機裡的防盜指紋保險箱」</strong>——它幫你記住所有網站、銀行與 App 的複雜密碼，登入時只要刷一下指紋就自動填好；而且它<strong>完全沒有連上網的能力</strong>，密碼永遠只留在你手上的這支手機裡。
+            </p>
+            <nav class="toc-pills" aria-label="章節導覽">
+                <a class="toc-pill" href="#zh-why">1. 它能幫我做什麼？</a>
+                <a class="toc-pill" href="#zh-security">2. 為什麼特別安全？</a>
+                <a class="toc-pill" href="#zh-howto">3. 三分鐘使用教學</a>
+                <a class="toc-pill" href="#zh-bank">4. 網銀三欄與 PIN 碼</a>
+                <a class="toc-pill" href="#zh-backup">5. 金鑰保存與換機必讀</a>
+                <a class="toc-pill" href="#zh-faq">6. 常見問題 FAQ</a>
+            </nav>
+        </section>
+
+        <!-- 1. 適用場景 -->
+        <section class="section-card" id="zh-why">
+            <div class="section-eyebrow">Step 01 • 適用場景</div>
+            <h2>為什麼你需要它？解決日常 4 大密碼煩惱</h2>
+            <p class="muted">不需要懂任何電腦技術，只要你遇過下面任何一種情況，BiometricPass 就是為你設計的：</p>
+
+            <div class="grid-2">
+                <div class="mini-card">
+                    <div class="mini-card-icon">🤯</div>
+                    <h3>每次登入都在按「忘記密碼」</h3>
+                    <p>規定要有英文大小寫、數字加符號，改完下次又忘記？App 能一鍵幫每個網站產生超強密碼並自動記住，以後只要刷指紋。</p>
+                </div>
+                <div class="mini-card">
+                    <div class="mini-card-icon">🏦</div>
+                    <h3>網銀、證券、行動支付特別多</h3>
+                    <p>台灣網銀常要填「身分證＋使用者代號＋密碼」三格，錢包還有 6 碼 PIN 碼。BiometricPass 能一次填滿三格，也能安全收納多組附加密碼。</p>
+                </div>
+                <div class="mini-card">
+                    <div class="mini-card-icon">☁️</div>
+                    <h3>不敢把身家密碼放進雲端</h3>
+                    <p>存在雲端伺服器總擔心哪天雲端帳號被盜或外洩？BiometricPass 連「上網權限」都沒有，駭客不可能從遠端偷走你的密碼庫。</p>
+                </div>
+                <div class="mini-card">
+                    <div class="mini-card-icon">🔑</div>
+                    <h3>不想再多背一組「終極主密碼」</h3>
+                    <p>傳統密碼軟體開門還要背一組超長主密碼，一旦忘記就全部打不開。在這裡，你平常解鎖手機的「指紋／臉部／螢幕鎖」就是鑰匙。</p>
+                </div>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>比較項目</th>
+                            <th>抄紙本／同組密碼用到底</th>
+                            <th>一般雲端密碼管理員</th>
+                            <th class="col-highlight">🔐 BiometricPass</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>密碼放在哪裡？</strong></td>
+                            <td>記事本或大腦</td>
+                            <td>科技公司或第三方雲端伺服器</td>
+                            <td class="col-highlight">100% 只在你的手機安全晶片保護下</td>
+                        </tr>
+                        <tr>
+                            <td><strong>會不會連網外傳？</strong></td>
+                            <td>不會，但一個網站外洩全跟著遭殃</td>
+                            <td>會透過網路同步（雲端帳號被盜風險高）</td>
+                            <td class="col-highlight">零網路權限，物理上無法連網</td>
+                        </tr>
+                        <tr>
+                            <td><strong>日常要背密碼嗎？</strong></td>
+                            <td>要自己背、自己打字</td>
+                            <td>通常要背一組複雜「主密碼」</td>
+                            <td class="col-highlight">免背密碼，刷指紋／螢幕鎖即可</td>
+                        </tr>
+                        <tr>
+                            <td><strong>換新手機怎麼辦？</strong></td>
+                            <td>重新抄寫或重設密碼</td>
+                            <td>登入雲端帳號同步</td>
+                            <td class="col-highlight">舊機掃條碼 10 秒搬家，或用加密備份還原</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 2. 安全性白話解說 -->
+        <section class="section-card" id="zh-security">
+            <div class="section-eyebrow">Step 02 • 安全原理</div>
+            <h2>為什麼說它像「拔掉網路線的防盜保險箱」？</h2>
+            <p class="muted">我們把銀行等級的資安防護藏在背後，讓你用起來超簡單，同時享有最高規格保護：</p>
+
+            <div class="grid-2">
+                <div class="mini-card">
+                    <div class="mini-card-icon">🔌</div>
+                    <h3>1. 系統級「零網路權限」</h3>
+                    <p>你可以在手機「設定 → 應用程式 → BiometricPass → 權限」親自檢查：它<strong>完全沒有網路權限</strong>，並關閉雲端自動備份，連想偷偷傳資料出去都辦不到。</p>
+                </div>
+                <div class="mini-card">
+                    <div class="mini-card-icon">🛡️</div>
+                    <h3>2. 手機硬體安全晶片上鎖</h3>
+                    <p>密碼全部經過 <strong>AES-256 軍規信封加密</strong>，解鎖鑰匙鎖在手機獨立安全晶片（Android Keystore）裡，只有通過你的指紋或螢幕鎖才會瞬間解密。<em>（註：日後在手機新增或重錄指紋，密碼也不會失效！）</em></p>
+                </div>
+                <div class="mini-card">
+                    <div class="mini-card-icon">🕵️</div>
+                    <h3>3. 自動識破「釣魚網頁與假冒 App」</h3>
+                    <p>儲存 App 密碼時會同時記下「正版開發者數位簽章」。如果點進來路不明的假網銀或山寨 App，系統會立刻攔截並發出警告，絕不自動交出密碼。</p>
+                </div>
+                <div class="mini-card">
+                    <div class="mini-card-icon">🧹</div>
+                    <h3>4. 剪貼簿隱私遮罩＋30 秒自毀</h3>
+                    <p>當你複製密碼貼上時，系統會隱藏鍵盤剪貼預覽，並在 <strong>30 秒後自動清空剪貼簿</strong>，防止其他 App 偷讀你剛複製的密碼。</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. 三分鐘使用教學 -->
+        <section class="section-card" id="zh-howto">
+            <div class="section-eyebrow">Step 03 • 新手教學</div>
+            <h2>三分鐘上手：第一次設定與日常自動填入</h2>
+
+            <h3>一、首次開啟只要做這 1 件事</h3>
+            <div class="step-list">
+                <div class="step-item">
+                    <div class="step-num">1</div>
+                    <div class="step-body">
+                        <h4>開啟「自動填入服務」</h4>
+                        <p>打開 BiometricPass 刷指紋進入後，點畫面上方提示卡的 <span class="ui-tag">前往設定開啟</span>，在系統清單中選擇 <strong>BiometricPass 指紋密碼庫</strong>。</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="callout tip">
+                <strong>💡 使用 Chrome 瀏覽器的人請多做這一步（超重要！）</strong>
+                Chrome 預設只用它自家的密碼工具。請打開 <strong>Chrome 右上角「⋮」→「設定」→「自動填入服務」</strong>，勾選 <strong>「使用其他服務自動填入」</strong> 並關閉重開一次 Chrome，之後在所有網站登入就會跳出 BiometricPass 囉！
+            </div>
+
+            <h3>二、日常登入與註冊：認識鍵盤上方的泡泡</h3>
+            <p>設定完成後，當你在任何 App 或網站點一下「帳號」或「密碼」輸入框，鍵盤上方會自動浮現建議泡泡（Android 10 則會顯示在輸入框正下方選單）：</p>
+
+            <div class="phone-mock" aria-label="鍵盤自動填入示意圖">
+                <div class="mock-caption">📱 實際畫面示意：點選登入框時，鍵盤上方會直接浮現按鈕</div>
+                <div class="mock-screen">
+                    <div class="mock-form">
+                        <div class="mock-input focused">
+                            <span>帳號 / Email</span>
+                            <span>ming@example.com｜</span>
+                        </div>
+                        <div class="mock-input">
+                            <span>密碼</span>
+                            <span>••••••••</span>
+                        </div>
+                    </div>
+                    <div class="mock-chip-strip">
+                        <span class="mock-chip">🔐 填入帳密：ming@example.com</span>
+                        <span class="mock-chip secondary">🔍 從 BiometricPass 選取</span>
+                        <span class="mock-chip secondary">✨ 產生新密碼</span>
+                    </div>
+                    <div class="mock-kbd">⌨️ 手機輸入法鍵盤區</div>
+                </div>
+            </div>
+
+            <div class="step-list">
+                <div class="step-item">
+                    <div class="step-num">🔐</div>
+                    <div class="step-body">
+                        <h4>已經存過的網站／App：點「🔐 填入帳密」</h4>
+                        <p>點一下泡泡 → 按一下指紋 → 帳號跟密碼瞬間自動填好，連一個字都不用打！</p>
+                    </div>
+                </div>
+                <div class="step-item">
+                    <div class="step-num">✨</div>
+                    <div class="step-body">
+                        <h4>註冊新帳號／修改密碼：點「✨ 產生新密碼」</h4>
+                        <p>會跳出密碼產生器（可自由調整長度、要不要符號，也能切換成「手動輸入自訂密碼」）。按下 <span class="ui-tag">填入並儲存</span> 刷指紋後，<strong>連「新密碼＋確認密碼」兩格都會幫你同時填好</strong>（不會誤改「目前密碼」欄），並自動存進保險箱！</p>
+                    </div>
+                </div>
+                <div class="step-item">
+                    <div class="step-num">💾</div>
+                    <div class="step-body">
+                        <h4>自己打字登入既有帳號：登入後自動詢問儲存</h4>
+                        <p>如果你手動打完帳號密碼按登入，畫面會跳出儲存提示，刷一下指紋就收進密碼庫了。就算部分銀行 App 在送出瞬間把帳號遮成 <code>A123***789</code>，BiometricPass 也會自動幫你還原成完整帳號再存起來。</p>
+                    </div>
+                </div>
+            </div>
+
+            <h3>三、遇到「封鎖自動填入」的頑固 App 怎麼辦？</h3>
+            <p class="muted">少數金融或特殊設計的 App 會故意關閉系統自動填入功能，這時你有兩招「萬用召喚術」：</p>
+            <div class="grid-2">
+                <div class="mini-card">
+                    <h3>👆 招式一：長按輸入框</h3>
+                    <p>就像平常用「貼上」一樣，<strong>長按密碼輸入框</strong>，在跳出的小選單點選 <span class="ui-tag">BiometricPass 填入/產生密碼</span>（可能在「⋮」更多裡面），刷指紋就能直接把密碼填進去！</p>
+                </div>
+                <div class="mini-card">
+                    <h3>👇 招式二：拉下螢幕頂端控制中心</h3>
+                    <p>在首頁右上角選單開啟 <span class="ui-tag">通知欄快捷鍵</span>（或把快速設定面板的「BiometricPass 密碼助手」磁貼拉出來）。隨時往下拉點一下，選取卡片就會自動複製密碼，回原畫面貼上即可（30 秒後自動清空剪貼簿）。</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. 網銀三欄與行動支付 PIN -->
+        <section class="section-card" id="zh-bank">
+            <div class="section-eyebrow">Step 04 • 台灣在地金融場景</div>
+            <h2>網銀「三欄登入」與行動支付「PIN 碼／交易密碼」怎麼存？</h2>
+            <p>許多人用一般密碼工具存銀行或電子錢包時最常遇到兩個痛點：<strong>「銀行有三格卻只填對兩格」</strong>，或是<strong>「後來設定 6 碼支付 PIN 碼時，不小心把原本超難記的登入密碼蓋掉了！」</strong> BiometricPass 專為此設計了防呆與收納機制：</p>
+
+            <div class="grid-2">
+                <div class="mini-card">
+                    <div class="mini-card-icon">🏛️</div>
+                    <h3>網銀三欄（身分證＋使用者代號＋密碼）</h3>
+                    <p>例如台新等行動銀行：儲存時，「帳號」填<strong>身分證字號</strong>，並在下方「加密附加欄位」新增一欄 <strong>User ID（使用者代號）</strong>。下次登入點一下 <code>🔐</code>，三格會各自精準對位一次填滿！若只想單獨填某格，也可點 <code>🔍</code> 展開按 <span class="ui-tag">填入此欄</span>。</p>
+                </div>
+                <div class="mini-card">
+                    <div class="mini-card-icon">💳</div>
+                    <h3>錢包 PIN 碼／網銀交易密碼（絕不誤蓋！）</h3>
+                    <p>當同一個 App 跳出設定 PIN 碼並詢問是否儲存時，你可以選擇 <span class="ui-tag">併入既有項目附加欄</span>（例如標記為「PIN 碼」或「交易密碼」）或 <span class="ui-tag">另存獨立項目</span>；萬一要覆蓋既有密碼，系統也會跳出紅色防呆確認，保護原密碼不被洗掉。</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. 金鑰與資料安全保存（最重要！） -->
+        <section class="section-card" id="zh-backup">
+            <div class="section-eyebrow">Step 05 • 必讀重點：資料永不遺失</div>
+            <h2>沒有雲端，手機壞掉或換新機怎麼辦？看懂「鑰匙」與「保險箱」</h2>
+            <p>因為 BiometricPass 100% 不連網，我們不會在雲端偷偷留存你的密碼。為了確保有一天<strong>手機遺失、泡水故障或換新手機</strong>時能 100% 救回所有密碼，請花 1 分鐘理解這兩個好夥伴：</p>
+
+            <div class="vault-diagram">
+                <div class="vault-box key-box">
+                    <span class="vault-tag amber">① 備份解鎖金鑰（QR Code 圖片）</span>
+                    <h3>🔑 等於「實體備用鑰匙」</h3>
+                    <p class="muted">
+                        <strong>只要做一次就好！</strong><br />
+                        點右上角選單 <span class="ui-tag">⋮ → 備份解鎖金鑰</span>（可選填加上一組好記的備份密語）。<br /><br />
+                        ✅ <strong>怎麼收？</strong> 存進隨身碟、家用電腦，或<strong>直接印成紙本跟存摺收在一起</strong>。<br />
+                        ❌ <strong>請勿</strong>留在會自動同步雲端的手機相簿。
+                    </p>
+                </div>
+                <div class="vault-plus">＋</div>
+                <div class="vault-box file-box">
+                    <span class="vault-tag blue">② 加密備份檔（.bpass 檔案）</span>
+                    <h3>📦 等於「上鎖的保險箱本體」</h3>
+                    <p class="muted">
+                        <strong>新增重要密碼後隨手匯出！</strong><br />
+                        點右上角選單 <span class="ui-tag">⋮ → 匯出備份檔</span>，會產生一個 <code>.bpass</code> 檔案。<br /><br />
+                        ✅ <strong>怎麼收？</strong> 放電腦、隨身碟，甚至<strong>放進 Google 雲端硬碟或寄給自己信箱都很安全</strong>——因為沒有①那張金鑰條碼，全世界沒人打得開這個檔案！
+                    </p>
+                </div>
+            </div>
+
+            <div class="callout safe">
+                <strong>🎯 黃金口訣：「鑰匙（QR 圖）離線收好一次；備份檔（.bpass）隨手存哪都安心！」</strong>
+                只要「鑰匙」跟「備份檔」分開保管，就算雲端硬碟外洩，別人拿到的也只是一團無法破解的亂碼；而當你需要還原時，兩者合體就能救回每一筆帳密與附加欄位。
+            </div>
+
+            <h3>📱 換新手機的 2 種超簡單方法</h3>
+            <div class="step-list">
+                <div class="step-item">
+                    <div class="step-num">A</div>
+                    <div class="step-body">
+                        <h4>舊手機還在身邊（最推薦！10 秒面對面搬家）</h4>
+                        <p>
+                            1. 在<strong>舊手機</strong>點右上角 <span class="ui-tag">⋮ → 傳送帳密至新機</span>（30 筆內直接顯示加密 QR Code；超過 30 筆會自動透過 Android 內建「快速分享 Quick Share」離線傳送）。<br />
+                            2. 在<strong>新手機</strong>打開 BiometricPass 點右上角 <span class="ui-tag">⋮ → 掃描 QR Code</span>（或開啟收到的換機檔），輸入舊手機畫面上顯示的 <strong>8 碼換機驗證碼</strong>，全部密碼就搬過去並綁定新手機指紋了！
+                        </p>
+                    </div>
+                </div>
+                <div class="step-item">
+                    <div class="step-num">B</div>
+                    <div class="step-body">
+                        <h4>舊手機壞掉／遺失／已重設（用備份檔＋金鑰救回）</h4>
+                        <p>
+                            在新手機打開 BiometricPass 點右上角 <span class="ui-tag">⋮ → 從備份檔還原</span> → 選取你保存的 <code>.bpass</code> 備份檔 → 用相機對準你收好的 <strong>「備份解鎖金鑰 QR Code」</strong> 掃描一下，所有帳密立刻完整復活！
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="callout warn">
+                <strong>📂 想把以前存在 Chrome / Google 的密碼一次搬進來？</strong>
+                點右上角 <span class="ui-tag">⋮ → 匯入 CSV 密碼檔</span>，即可匯入從 Chrome、Google 密碼管理工具、Edge、Firefox 或 Bitwarden 匯出的 CSV 檔。<strong>重要提醒：</strong>瀏覽器匯出的 CSV 檔本身沒有加密，匯入成功後請務必去手機「下載 / 檔案」資料夾把那個 CSV 檔刪掉喔！
+            </div>
+        </section>
+
+        <!-- 6. 常見問題 FAQ -->
+        <section class="section-card" id="zh-faq">
+            <div class="section-eyebrow">Step 06 • 常見問題</div>
+            <h2>新手常見問答（點擊展開）</h2>
+
+            <details class="faq" open>
+                <summary>Q1：如果我手指脫皮受傷，或是後來在手機「新增／重設指紋」，密碼會打不開嗎？</summary>
+                <div class="faq-ans">
+                    <strong>完全不會打不開！</strong>
+                    ① 手指受傷或感應不良時，驗證視窗可以直接改用你原本的<strong>手機螢幕鎖定（PIN 碼、圖形或密碼）</strong>解鎖。<br />
+                    ② 在手機系統新增第 2、第 3 根手指指紋，<strong>不會</strong>讓 BiometricPass 的金鑰失效，隨時都能正常開啟。
+                </div>
+            </details>
+
+            <details class="faq">
+                <summary>Q2：從 Google Play 更新 App 版本時，裡面存的密碼會不見嗎？</summary>
+                <div class="faq-ans">
+                    <strong>正常更新版本絕不會不見！</strong> 每次版本升級都會完整保留資料庫。<br />
+                    ⚠️ 但請注意：千萬不要按<strong>「解除安裝 App」</strong>或到系統設定按<strong>「清除儲存空間」</strong>——因為我們沒有雲端備份，一旦刪除 App，手機裡的離線保險箱就會被系統徹底銷毀（此時就必須靠你先前存好的 <code>.bpass</code> 備份檔＋備份解鎖金鑰才能還原）。
+                </div>
+            </details>
+
+            <details class="faq">
+                <summary>Q3：萬一我的「備份解鎖金鑰 QR Code」不小心弄丟，或懷疑被人拍到了怎麼辦？</summary>
+                <div class="faq-ans">
+                    只要你目前的手機還能正常打開 BiometricPass，隨時點右上角選單 <span class="ui-tag">⋮ → 重設備份解鎖金鑰</span>。<br />
+                    系統會立刻用一把全新金鑰把密碼庫重新上鎖，<strong>舊的那張 QR Code 會立刻作廢失效</strong>！重設完記得重新匯出一份新的備份金鑰與新的 <code>.bpass</code> 備份檔，並把舊備份檔刪掉即可。
+                </div>
+            </details>
+
+            <details class="faq">
+                <summary>Q4：在 LINE 聊天室打字，或在看盤軟體輸入「股票代號」時，會一直跳出密碼框干擾我嗎？</summary>
+                <div class="faq-ans">
+                    <strong>不會！</strong> BiometricPass 內建智慧表單嗅探機制，會自動排除聊天室多行輸入框、網址搜尋列、驗證碼（OTP）、股票代號與優惠折扣碼欄位，只在真正的帳號密碼畫面安靜待命。
+                </div>
+            </details>
+
+            <details class="faq">
+                <summary>Q5：怎麼知道我存的密碼夠不夠安全、有沒有重複共用？</summary>
+                <div class="faq-ans">
+                    點首頁右上角選單 <span class="ui-tag">⋮ → 密碼健康檢查</span>，App 會在手機記憶體內<strong>純離線</strong>幫你抓出「多個網站共用同一組密碼」、「太短太簡單」或「超過一年沒換」的密碼，不會傳送任何一個字到網路上。
+                </div>
+            </details>
+        </section>
+    </div>
+
+    <!-- ==================== English Version ==================== -->
+    <div id="lang-en" class="hidden">
+        <section class="hero">
+            <div class="badge-row">
+                <span class="badge">🛡️ 100% Offline • Zero Network Permission</span>
+                <span class="badge blue">👆 No Master Password • Unlock with Fingerprint</span>
+            </div>
+            <h1>BiometricPass — Plain-English User Guide</h1>
+            <p class="hero-lead">
+                Think of <strong>BiometricPass</strong> as a <strong>personal fingerprint safe built right inside your phone</strong>. It remembers complex passwords for all your websites, banking apps, and wallets, fills them with a single touch of your fingerprint, and has <strong>zero internet capability</strong>—your passwords never leave your phone.
+            </p>
+            <nav class="toc-pills" aria-label="Sections">
+                <a class="toc-pill" href="#en-why">1. What Does It Do?</a>
+                <a class="toc-pill" href="#en-security">2. Why Is It Safe?</a>
+                <a class="toc-pill" href="#en-howto">3. 3-Minute Setup &amp; Use</a>
+                <a class="toc-pill" href="#en-bank">4. Multi-Field Bank &amp; PINs</a>
+                <a class="toc-pill" href="#en-backup">5. Backup Key &amp; New Phone</a>
+                <a class="toc-pill" href="#en-faq">6. FAQ</a>
+            </nav>
+        </section>
+
+        <!-- 1. Use Cases -->
+        <section class="section-card" id="en-why">
+            <div class="section-eyebrow">Step 01 • Everyday Scenarios</div>
+            <h2>What Problems Does BiometricPass Solve?</h2>
+            <div class="grid-2">
+                <div class="mini-card">
+                    <div class="mini-card-icon">🤯</div>
+                    <h3>No More "Forgot Password"</h3>
+                    <p>Stop reusing the same birthday password everywhere or writing logins on paper. Generate unique 16–32 character passwords in one tap and sign in with your fingerprint.</p>
+                </div>
+                <div class="mini-card">
+                    <div class="mini-card-icon">🏦</div>
+                    <h3>Banking Apps &amp; Wallet PINs</h3>
+                    <p>Handles 3-field banking logins (ID + User ID + Password) and stores secondary secrets like 6-digit Wallet PINs or Transaction Codes inside encrypted extra fields without overwriting your main password.</p>
+                </div>
+                <div class="mini-card">
+                    <div class="mini-card-icon">☁️</div>
+                    <h3>Zero Cloud Exposure</h3>
+                    <p>Don't want your life's passwords sitting on someone else's cloud server? BiometricPass requests zero network permissions—remote breaches are physically impossible.</p>
+                </div>
+                <div class="mini-card">
+                    <div class="mini-card-icon">🔑</div>
+                    <h3>Zero Master Password to Memorize</h3>
+                    <p>Traditional password managers lock everything behind a long master password—forget it and you're locked out. Here, your phone's fingerprint or screen lock unlocks the hardware chip directly.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. Security -->
+        <section class="section-card" id="en-security">
+            <div class="section-eyebrow">Step 02 • Security Made Simple</div>
+            <h2>How Your Vault Stays Protected</h2>
+            <div class="grid-2">
+                <div class="mini-card">
+                    <div class="mini-card-icon">🔌</div>
+                    <h3>1. Physically Unplugged</h3>
+                    <p>Check Android Settings → Apps → BiometricPass → Permissions yourself: <code>INTERNET</code> permission is completely absent and cloud auto-backup is disabled.</p>
+                </div>
+                <div class="mini-card">
+                    <div class="mini-card-icon">🛡️</div>
+                    <h3>2. Hardware Security Chip</h3>
+                    <p>Passwords are encrypted with <strong>256-bit AES-GCM envelope encryption</strong>. Your key lives inside Android's hardware Keystore and unlocks only after biometric or screen-lock verification. Adding new fingerprints won't invalidate your vault.</p>
+                </div>
+                <div class="mini-card">
+                    <div class="mini-card-icon">🕵️</div>
+                    <h3>3. Anti-Phishing &amp; Fake-App Guard</h3>
+                    <p>Each saved app login pins the developer's SHA-256 signing certificate, and in-app WebViews are isolated from browser websites so counterfeit apps cannot steal your credentials.</p>
+                </div>
+                <div class="mini-card">
+                    <div class="mini-card-icon">🧹</div>
+                    <h3>4. 30-Second Self-Clearing Clipboard</h3>
+                    <p>Whenever a password is copied, it is flagged as sensitive (hiding keyboard previews) and automatically wiped after 30 seconds.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. How-To -->
+        <section class="section-card" id="en-howto">
+            <div class="section-eyebrow">Step 03 • Quick Start</div>
+            <h2>Get Started in 3 Minutes</h2>
+
+            <div class="step-list">
+                <div class="step-item">
+                    <div class="step-num">1</div>
+                    <div class="step-body">
+                        <h4>Turn On Autofill</h4>
+                        <p>Open BiometricPass, tap <span class="ui-tag">Enable in Settings</span> on the top banner, and choose <strong>BiometricPass</strong> as your preferred autofill service.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="callout tip">
+                <strong>💡 Important Tip for Chrome Users</strong>
+                Open <strong>Chrome → ⋮ → Settings → Autofill services</strong>, select <strong>"Autofill using another service"</strong>, and restart Chrome once so BiometricPass suggestions appear on websites.
+            </div>
+
+            <div class="phone-mock" aria-label="Keyboard suggestion strip preview">
+                <div class="mock-caption">📱 Tap any login box to see chips right above your keyboard</div>
+                <div class="mock-screen">
+                    <div class="mock-form">
+                        <div class="mock-input focused">
+                            <span>Email / Username</span>
+                            <span>alex@example.com|</span>
+                        </div>
+                        <div class="mock-input">
+                            <span>Password</span>
+                            <span>••••••••</span>
+                        </div>
+                    </div>
+                    <div class="mock-chip-strip">
+                        <span class="mock-chip">🔐 Fill: alex@example.com</span>
+                        <span class="mock-chip secondary">🔍 Choose from BiometricPass</span>
+                        <span class="mock-chip secondary">✨ New Password</span>
+                    </div>
+                    <div class="mock-kbd">⌨️ On-Screen Keyboard</div>
+                </div>
+            </div>
+
+            <div class="step-list">
+                <div class="step-item">
+                    <div class="step-num">🔐</div>
+                    <div class="step-body">
+                        <h4>Sign In Instantly: Tap "🔐 Fill"</h4>
+                        <p>Verify your fingerprint and both username and password fill automatically.</p>
+                    </div>
+                </div>
+                <div class="step-item">
+                    <div class="step-num">✨</div>
+                    <div class="step-body">
+                        <h4>Sign Up or Change Password: Tap "✨ New Password"</h4>
+                        <p>Generate a strong random password (or type a custom one) and tap <span class="ui-tag">Fill &amp; Save</span>. Both <strong>New Password</strong> and <strong>Confirm Password</strong> boxes are filled at once—without overwriting any Current Password box!</p>
+                    </div>
+                </div>
+                <div class="step-item">
+                    <div class="step-num">🛠️</div>
+                    <div class="step-body">
+                        <h4>When an App Blocks Autofill: 2 Universal Fallbacks</h4>
+                        <p>
+                            • <strong>Long-press the input box</strong> → tap <span class="ui-tag">BiometricPass Autofill</span> in the text menu.<br />
+                            • Or pull down your <strong>Quick Settings / Notification Shade</strong> and tap the <strong>BiometricPass</strong> tile/shortcut.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. Multi-Field & PINs -->
+        <section class="section-card" id="en-bank">
+            <div class="section-eyebrow">Step 04 • Multi-Field Logins &amp; PINs</div>
+            <h2>3-Field Bank Logins &amp; Wallet PIN Protection</h2>
+            <div class="grid-2">
+                <div class="mini-card">
+                    <div class="mini-card-icon">🏛️</div>
+                    <h3>3-Field Bank Forms</h3>
+                    <p>Store your primary ID in <strong>Username</strong> and add your <strong>User ID</strong> under <strong>Encrypted Extra Fields</strong>. BiometricPass fills all three boxes in one tap, or lets you fill any single box via <span class="ui-tag">Fill Here</span>.</p>
+                </div>
+                <div class="mini-card">
+                    <div class="mini-card-icon">💳</div>
+                    <h3>No Accidental Password Overwrites</h3>
+                    <p>When a wallet or bank asks for a 6-digit PIN after login, choose <span class="ui-tag">Add to Existing Item</span> (stored as an encrypted extra field) or <span class="ui-tag">Save as Separate Item</span>—plus an overwrite confirmation guard protects your generated password.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. Backup & Migration -->
+        <section class="section-card" id="en-backup">
+            <div class="section-eyebrow">Step 05 • Essential: Keep Your Vault Recoverable</div>
+            <h2>Understanding Your "Backup Key" &amp; "Backup File"</h2>
+            <p>Because BiometricPass has no cloud servers, keeping a backup ensures you never lose your passwords if your phone is lost, damaged, or factory-reset:</p>
+
+            <div class="vault-diagram">
+                <div class="vault-box key-box">
+                    <span class="vault-tag amber">① Backup Key (QR Code Image)</span>
+                    <h3>🔑 Your Spare Physical Key</h3>
+                    <p class="muted">
+                        <strong>Save once!</strong> Tap <span class="ui-tag">⋮ → Backup Key</span> (optionally add a passphrase).<br /><br />
+                        ✅ Store on a USB drive, home computer, or <strong>print on paper</strong>.<br />
+                        ❌ Avoid cloud-synced photo albums.
+                    </p>
+                </div>
+                <div class="vault-plus">+</div>
+                <div class="vault-box file-box">
+                    <span class="vault-tag blue">② Encrypted Backup (.bpass File)</span>
+                    <h3>📦 Your Locked Safe</h3>
+                    <p class="muted">
+                        <strong>Export after adding important logins!</strong> Tap <span class="ui-tag">⋮ → Export Backup</span>.<br /><br />
+                        ✅ Safe to store anywhere—even on Google Drive or email—because <strong>no one can open a <code>.bpass</code> file without your Backup Key QR code</strong>.
+                    </p>
+                </div>
+            </div>
+
+            <h3>📱 Two Easy Ways to Switch to a New Phone</h3>
+            <div class="step-list">
+                <div class="step-item">
+                    <div class="step-num">A</div>
+                    <div class="step-body">
+                        <h4>Have Your Old Phone Nearby (10-Second Transfer)</h4>
+                        <p>On your old phone, tap <span class="ui-tag">⋮ → Send to New Phone</span> (shows an encrypted QR code for up to 30 items, or sends via offline Quick Share for larger vaults). Scan or open on your new phone and enter the <strong>8-character Transfer Code</strong>.</p>
+                    </div>
+                </div>
+                <div class="step-item">
+                    <div class="step-num">B</div>
+                    <div class="step-body">
+                        <h4>Old Phone Lost or Reset (Restore from Backup)</h4>
+                        <p>On your new phone, tap <span class="ui-tag">⋮ → Restore Backup</span>, pick your <code>.bpass</code> file, and scan your saved <strong>Backup Key QR code</strong>.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. FAQ -->
+        <section class="section-card" id="en-faq">
+            <div class="section-eyebrow">Step 06 • FAQ</div>
+            <h2>Frequently Asked Questions</h2>
+
+            <details class="faq" open>
+                <summary>Q1: What if the fingerprint sensor fails, or I add a new fingerprint?</summary>
+                <div class="faq-ans">
+                    You can always fall back to your phone's <strong>screen lock (PIN, pattern, or passcode)</strong>, and enrolling additional system fingerprints does <strong>not</strong> invalidate your vault key.
+                </div>
+            </details>
+
+            <details class="faq">
+                <summary>Q2: Will app updates erase my passwords?</summary>
+                <div class="faq-ans">
+                    <strong>Never!</strong> Normal Google Play updates preserve all vault data. Just don't uninstall the app or clear its storage without exporting a <code>.bpass</code> backup and saving your Backup Key first.
+                </div>
+            </details>
+
+            <details class="faq">
+                <summary>Q3: What if my Backup Key QR code is lost or seen by someone else?</summary>
+                <div class="faq-ans">
+                    Open BiometricPass and tap <span class="ui-tag">⋮ → Reset Backup Key</span>. Your vault will re-encrypt under a brand-new key and the old QR code stops working immediately. Save the new Backup Key and export a fresh <code>.bpass</code> backup afterwards.
+                </div>
+            </details>
+        </section>
+    </div>
+
+    <footer class="footer">
+        BiometricPass • 100% Offline Biometric Password Manager •
+        <a href="index.html">隱私權政策 / Privacy Policy</a> •
+        <a href="mailto:jongren@gmail.com">jongren@gmail.com</a>
+    </footer>
+</main>
+
+<script>
+    function setLang(mode) {
+        var isEn = mode === 'en';
+        document.getElementById('lang-zh').classList.toggle('hidden', isEn);
+        document.getElementById('lang-en').classList.toggle('hidden', !isEn);
+        document.getElementById('btn-zh').classList.toggle('active', !isEn);
+        document.getElementById('btn-en').classList.toggle('active', isEn);
+        document.getElementById('nav-privacy-link').textContent = isEn ? '🛡️ Privacy Policy' : '🛡️ 隱私權政策';
+        document.documentElement.lang = isEn ? 'en' : 'zh-Hant';
+    }
+    (function () {
+        var params = new URLSearchParams(window.location.search);
+        if (params.get('lang') === 'en') {
+            setLang('en');
+        }
+    })();
+</script>
+</body>
+</html>
