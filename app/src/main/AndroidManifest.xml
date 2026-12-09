@@ -16,6 +16,24 @@
         android:name="android.hardware.camera"
         android:required="false" />
 
+    <!-- Optional Bluetooth HID Keyboard feature (100% offline; requested ONLY when user enables it in Advanced Settings) -->
+    <uses-permission
+        android:name="android.permission.BLUETOOTH"
+        android:maxSdkVersion="30" />
+    <uses-permission
+        android:name="android.permission.BLUETOOTH_ADMIN"
+        android:maxSdkVersion="30" />
+    <uses-permission
+        android:name="android.permission.BLUETOOTH_CONNECT"
+        android:usesPermissionFlags="neverForLocation"
+        tools:targetApi="s" />
+    <uses-permission
+        android:name="android.permission.BLUETOOTH_ADVERTISE"
+        tools:targetApi="s" />
+    <uses-feature
+        android:name="android.hardware.bluetooth"
+        android:required="false" />
+
     <!-- Allow querying launchable apps and resolving the user's default web browser (zero network permission) -->
     <queries>
         <intent>

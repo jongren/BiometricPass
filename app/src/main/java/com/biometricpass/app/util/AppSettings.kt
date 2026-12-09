@@ -20,6 +20,7 @@ object AppSettings {
     private const val KEY_BACKUP_KEY_SAVED = "backup_key_saved"
     private const val KEY_SORT_OPTION = "vault_sort_option"
     private const val KEY_DYNAMIC_COLOR = "use_dynamic_color"
+    private const val KEY_BT_KEYBOARD_ENABLED = "bt_hid_keyboard_enabled"
 
     /** Selectable auto-lock delays (seconds). 0 = lock immediately when leaving the App. */
     val AUTO_LOCK_OPTIONS = listOf(0, 30, 60, 300)
@@ -89,6 +90,17 @@ object AppSettings {
 
     fun setBackupKeySaved(context: Context, saved: Boolean) {
         prefs(context).edit().putBoolean(KEY_BACKUP_KEY_SAVED, saved).apply()
+    }
+
+    /**
+     * Optional Advanced Setting: whether Bluetooth HID Keyboard input to PC/Mac is enabled.
+     * Defaults strictly to `false` so Bluetooth permissions are never requested unless enabled.
+     */
+    fun isBluetoothKeyboardEnabled(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_BT_KEYBOARD_ENABLED, false)
+
+    fun setBluetoothKeyboardEnabled(context: Context, enabled: Boolean) {
+        prefs(context).edit().putBoolean(KEY_BT_KEYBOARD_ENABLED, enabled).apply()
     }
 }
 

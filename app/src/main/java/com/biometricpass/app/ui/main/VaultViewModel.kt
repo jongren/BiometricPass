@@ -30,6 +30,25 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.crypto.SecretKey
 
+sealed interface PcAssistantModal {
+    data class Magnifier(
+        val title: String,
+        val username: String,
+        val password: String
+    ) : PcAssistantModal
+
+    data class SendPassword(
+        val title: String,
+        val password: String
+    ) : PcAssistantModal
+
+    data class BluetoothType(
+        val title: String,
+        val username: String,
+        val password: String
+    ) : PcAssistantModal
+}
+
 data class VaultUiState(
     val isUnlocked: Boolean = false,
     val searchQuery: String = "",
@@ -39,7 +58,9 @@ data class VaultUiState(
     val revealedPasswords: Map<Long, String> = emptyMap(),
     val loadedExtraFields: Map<Long, List<ExtraField>> = emptyMap(),
     val isAutofillEnabled: Boolean = false,
-    val healthReport: PasswordHealthAnalyzer.PasswordHealthReport? = null
+    val isBluetoothKeyboardEnabled: Boolean = false,
+    val healthReport: PasswordHealthAnalyzer.PasswordHealthReport? = null,
+    val activePcModal: PcAssistantModal? = null
 )
 
 sealed interface VaultUiEvent {
@@ -70,7 +91,11 @@ class VaultViewModel(application: Application) : AndroidViewModel(application) {
     private val revealedPasswordsFlow = MutableStateFlow<Map<Long, String>>(emptyMap())
     private val loadedExtraFieldsFlow = MutableStateFlow<Map<Long, List<ExtraField>>>(emptyMap())
     private val isAutofillEnabledFlow = MutableStateFlow(checkAutofillEnabled())
+    private val isBluetoothKeyboardEnabledFlow = MutableStateFlow(
+        AppSettings.isBluetoothKeyboardEnabled(application)
+    )
     private val healthReportFlow = MutableStateFlow<PasswordHealthAnalyzer.PasswordHealthReport?>(null)
+    private val activePcModalFlow = MutableStateFlow<PcAssistantModal?>(null)
 
     private val _events = Channel<VaultUiEvent>(Channel.BUFFERED)
     val events: Flow<VaultUiEvent> = _events.receiveAsFlow()
@@ -79,16 +104,29 @@ class VaultViewModel(application: Application) : AndroidViewModel(application) {
         val isUnlocked: Boolean,
         val query: String,
         val sort: VaultSortOption,
-        val autofill: Boolean
+        val autofill: Boolean,
+        val btKeyboard: Boolean
+    )
+
+    private data class OverlayState(
+        val health: PasswordHealthAnalyzer.PasswordHealthReport?,
+        val pcModal: PcAssistantModal?
     )
 
     val uiState: StateFlow<VaultUiState> = combine(
         app.repository.observeAllCredentials(),
-        combine(isUnlockedFlow, searchQueryFlow, sortOptionFlow, isAutofillEnabledFlow, ::FilterMeta),
+        combine(
+            isUnlockedFlow,
+            searchQueryFlow,
+            sortOptionFlow,
+            isAutofillEnabledFlow,
+            isBluetoothKeyboardEnabledFlow,
+            ::FilterMeta
+        ),
         revealedPasswordsFlow,
         loadedExtraFieldsFlow,
-        healthReportFlow
-    ) { allItems, meta, revealed, extras, health ->
+        combine(healthReportFlow, activePcModalFlow, ::OverlayState)
+    ) { allItems, meta, revealed, extras, overlay ->
         val q = meta.query.trim().lowercase()
         val filtered = if (q.isEmpty()) {
             allItems
@@ -116,14 +154,17 @@ class VaultViewModel(application: Application) : AndroidViewModel(application) {
             revealedPasswords = revealed,
             loadedExtraFields = extras,
             isAutofillEnabled = meta.autofill,
-            healthReport = health
+            isBluetoothKeyboardEnabled = meta.btKeyboard,
+            healthReport = overlay.health,
+            activePcModal = overlay.pcModal
         )
     }.flowOn(Dispatchers.Default).stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
         initialValue = VaultUiState(
             sortOption = sortOptionFlow.value,
-            isAutofillEnabled = isAutofillEnabledFlow.value
+            isAutofillEnabled = isAutofillEnabledFlow.value,
+            isBluetoothKeyboardEnabled = isBluetoothKeyboardEnabledFlow.value
         )
     )
 
@@ -142,17 +183,73 @@ class VaultViewModel(application: Application) : AndroidViewModel(application) {
         revealedPasswordsFlow.value = emptyMap()
         loadedExtraFieldsFlow.value = emptyMap()
         healthReportFlow.value = null
+        activePcModalFlow.value = null
         return wasUnlocked
     }
 
     override fun onCleared() {
-        InMemorySecretRelay.clearVaultDek()
-        _unlockedDekFlow.value = null
+        lockVault()
         super.onCleared()
     }
 
     fun refreshAutofillStatus() {
         isAutofillEnabledFlow.value = checkAutofillEnabled()
+        isBluetoothKeyboardEnabledFlow.value = AppSettings.isBluetoothKeyboardEnabled(app)
+    }
+
+    fun setBluetoothKeyboardEnabled(enabled: Boolean) {
+        AppSettings.setBluetoothKeyboardEnabled(app, enabled)
+        isBluetoothKeyboardEnabledFlow.value = enabled
+    }
+
+    fun openPcMagnifier(item: CredentialEntity) {
+        val plain = decryptOrNull(item) ?: return
+        activePcModalFlow.value = PcAssistantModal.Magnifier(
+            title = item.title,
+            username = item.username,
+            password = plain
+        )
+    }
+
+    fun openPcSendPassword(item: CredentialEntity) {
+        val plain = decryptOrNull(item) ?: return
+        activePcModalFlow.value = PcAssistantModal.SendPassword(
+            title = item.title,
+            password = plain
+        )
+    }
+
+    fun openPcBluetoothType(item: CredentialEntity) {
+        val plain = decryptOrNull(item) ?: return
+        activePcModalFlow.value = PcAssistantModal.BluetoothType(
+            title = item.title,
+            username = item.username,
+            password = plain
+        )
+    }
+
+    fun switchMagnifierToBluetoothType() {
+        val current = activePcModalFlow.value as? PcAssistantModal.Magnifier ?: return
+        activePcModalFlow.value = PcAssistantModal.BluetoothType(
+            title = current.title,
+            username = current.username,
+            password = current.password
+        )
+    }
+
+    fun dismissPcModal() {
+        activePcModalFlow.value = null
+    }
+
+    private fun decryptOrNull(item: CredentialEntity): String? {
+        val dek = unlockedDek ?: return null
+        return try {
+            revealedPasswordsFlow.value[item.id] ?: app.repository.decryptPassword(item, dek)
+        } catch (e: Exception) {
+            AppLog.w("VaultViewModel", "Failed to decrypt credential for PC assistant", e)
+            emitToast(app.getString(R.string.decrypt_failed_msg), longDuration = true)
+            null
+        }
     }
 
     fun onSearchQueryChange(query: String) {

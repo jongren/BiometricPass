@@ -154,7 +154,7 @@
     <string name="settings_action_enable">Enable</string>
     <string name="settings_view_guide">View Usage Guide</string>
     <string name="settings_privacy_security">Privacy &amp; Security</string>
-    <string name="privacy_policy_body">1. Zero Network Access · 100% On-Device\nBiometricPass requests no internet permission, includes no analytics or ads, and disables cloud auto-backup. Your data never leaves this phone.\n\n2. Hardware-Backed Encryption\nAll passwords are encrypted using keys protected by your phone\'s Android Keystore hardware and require biometric or screen lock verification.\n\n3. Transparent Permissions\n• Camera: Used only to scan transfer and Backup Key QR codes offline.\n• Clipboard Protection: Copied passwords are marked sensitive to hide previews and automatically cleared after 30 seconds.</string>
+    <string name="privacy_policy_body">1. Zero Network Access · 100% On-Device\nBiometricPass requests no internet permission, includes no analytics or ads, and disables cloud auto-backup. Your data never leaves this phone.\n\n2. Hardware-Backed Encryption\nAll passwords are encrypted using keys protected by your phone\'s Android Keystore hardware and require biometric or screen lock verification.\n\n3. Transparent Permissions\n• Camera: Used only to scan transfer and Backup Key QR codes offline.\n• Nearby Devices (Bluetooth, optional): Requested only if you turn on \"Bluetooth Keyboard Input to Computer\" in Advanced Settings, allowing your phone to type passwords directly into a paired computer.\n• Clipboard Protection: Copied passwords are marked sensitive to hide previews and automatically cleared after 30 seconds.</string>
     <string name="onboarding_p1_title">Welcome to BiometricPass</string>
     <string name="onboarding_p1_body">Your passwords are stored 100% offline on this phone (with zero internet access) and protected by your device\'s security chip.\n\nNo master password to remember—unlock anytime with your fingerprint or screen lock.</string>
     <string name="onboarding_p2_title">Autofill &amp; Generate Passwords</string>
@@ -379,4 +379,83 @@
     <string name="unsaved_exit_dialog_body_edit">Your changes haven\'t been saved yet. Discard changes and leave?</string>
     <string name="unsaved_exit_keep_editing">Keep Editing</string>
     <string name="unsaved_exit_discard">Discard</string>
+
+    <!-- PC / Mac Login Assistant & Easy-to-Type Generator -->
+    <string name="gen_style_standard">Standard Random</string>
+    <string name="gen_style_grouped">Easy Blocks (xxxx-xxxx)</string>
+    <string name="gen_style_passphrase">Word Phrase</string>
+    <string name="gen_groups_label">Blocks: %1$d groups (4 chars each)</string>
+    <string name="gen_words_label">Phrase: %1$d random words</string>
+
+    <string name="pc_assistant_section_label">Computer Login Assistant (Windows / Mac)</string>
+    <string name="pc_action_magnifier">Large View</string>
+    <string name="pc_action_send_password">Send Password</string>
+    <string name="pc_tools_help_btn_desc">Companion tools for Windows and Mac</string>
+    <string name="pc_action_bt_type">BT Keyboard</string>
+
+    <string name="pc_cross_clipboard_copied_toast">Copied (ensure Cross-device copy &amp; paste is ON in PC Phone Link; clears in 30s)</string>
+    <string name="pc_share_chooser_title">Send plain password to computer</string>
+    <string name="pc_share_failed_toast">Unable to open system share sheet</string>
+
+    <string name="pc_magnifier_title">Computer Typing View: %1$s</string>
+    <string name="pc_magnifier_hint">%1$d characters · Tap a block or \"Next\" to track your typing progress:</string>
+    <string name="pc_magnifier_prev_chunk">← Prev</string>
+    <string name="pc_magnifier_next_chunk">Next →</string>
+    <string name="pc_magnifier_color_legend">Underlined = A-Z Upper · Normal = a-z Lower · Blue = 0-9 Digit · Orange = Symbol</string>
+    <string name="pc_ambiguous_zero">0 = Digit Zero</string>
+    <string name="pc_ambiguous_upper_o">O = Uppercase O</string>
+    <string name="pc_ambiguous_one">1 = Digit One</string>
+    <string name="pc_ambiguous_lower_l">l = Lowercase L</string>
+    <string name="pc_ambiguous_upper_i">I = Uppercase i</string>
+    <string name="pc_ambiguous_pipe">| = Vertical Bar</string>
+
+    <string name="pc_send_dialog_title">Send Password to Computer</string>
+    <string name="pc_send_dialog_subtitle">Sends ONLY the plain password for \"%1$s\" (without username or site name):</string>
+    <string name="pc_send_opt_share_title">Quick Share / LocalSend (Mac &amp; Windows)</string>
+    <string name="pc_send_opt_share_desc">Send via LocalSend / KDE Connect (direct clipboard, no file), or Quick Share / NearDrop (Note: Samsung Quick Share saves a .txt file in Downloads—delete it after pasting!).</string>
+    <string name="pc_send_opt_clipboard_title">Cross-Device Clipboard (Windows Link)</string>
+    <string name="pc_send_opt_clipboard_desc">Allows Microsoft \"Link to Windows\" sync for Ctrl + V on PC (⚠️ \"Cross-device copy and paste\" in PC Phone Link → Settings → Features is OFF by default—enable it first or nothing syncs without an error; phone clears in 30s).</string>
+    <string name="pc_send_view_tools_link">Which open-source app do I need on Mac / Windows?</string>
+
+    <string name="pc_tools_help_title">Computer Companion Tools</string>
+    <string name="pc_tools_mac_header">🍎 macOS (Free Open-Source Tools)</string>
+    <string name="pc_tools_mac_body">• LocalSend (localsend.org) or KDE Connect: Connect phone &amp; Mac to the same Wi-Fi to send plain text straight to your Mac clipboard with zero files saved.\n• NearDrop (github.com/grishka/NearDrop): Receives Android Quick Share on Mac. Note: Samsung Quick Share wraps shared text into a .txt file in your Mac\'s Downloads folder—remember to delete that .txt file after pasting!\n\n💡 Best zero-file, zero-software option for Mac: Enable \"Bluetooth Keyboard Input\" in Settings → Advanced Settings!</string>
+    <string name="pc_tools_win_header">🪟 Windows PC</string>
+    <string name="pc_tools_win_body">• Built-in \"Link to Windows (Phone Link)\": ⚠️ \"Cross-device copy and paste\" is OFF by default! Enable it first in PC Phone Link → Settings → Features (otherwise nothing syncs and no error is shown), then tap \"Cross-Device Clipboard\" and press Ctrl + V on PC.\n• LocalSend (open-source, localsend.org), KDE Connect, or Google Quick Share for Windows: Receive shared text (if Quick Share saves a .txt file in Downloads, delete it after logging in).</string>
+    <string name="pc_tools_security_note">🛡️ Security tip: Only the password string itself is sent (never paired with your username or website). Always delete any received .txt file and overwrite your computer clipboard afterwards.</string>
+
+    <string name="settings_advanced_section_title">Advanced Settings</string>
+    <string name="settings_bt_keyboard_title">Bluetooth Keyboard Input to Computer</string>
+    <string name="settings_bt_keyboard_subtitle">Emulate a standard Bluetooth keyboard to type complex passwords straight into a paired Mac or Windows PC (no computer software required)</string>
+    <string name="bt_permission_denied_toast">Nearby Devices (Bluetooth) permission is required to emulate a Bluetooth keyboard.</string>
+    <string name="bt_open_pairing_guide_btn">Computer Pairing &amp; Connection Guide</string>
+
+    <string name="bt_guide_title">Pair Phone as Bluetooth Keyboard</string>
+    <string name="bt_status_unsupported">Bluetooth keyboard emulation is not supported on this device</string>
+    <string name="bt_status_bt_off">Bluetooth is turned off</string>
+    <string name="bt_status_connected_to">Connected to: %1$s</string>
+    <string name="bt_status_standby">Keyboard standby — select or pair a computer</string>
+    <string name="bt_status_initializing">Starting Bluetooth keyboard service…</string>
+    <string name="bt_guide_steps_body">1. Tap \"Make Phone Discoverable\" below so your computer sees this phone as a Bluetooth keyboard.\n2. On Mac (System Settings → Bluetooth) or Windows (Settings → Bluetooth &amp; devices → Add device), select your phone to pair.\n3. Mac setup: If macOS Keyboard Setup Assistant appears, tap the matching Shift-adjacent key button below as prompted, then choose ANSI (US).\n4. Once paired, tap \"BT Keyboard\" on any login card while your computer cursor is inside a password box!</string>
+    <string name="bt_guide_btn_discoverable">Make Phone Discoverable (Pair Computer)</string>
+    <string name="bt_mac_identify_section_label">🍎 macOS Keyboard Setup Assistant:</string>
+    <string name="bt_guide_btn_mac_left_z">L-Shift Right (Z)</string>
+    <string name="bt_guide_btn_mac_right_slash">R-Shift Left (/)</string>
+    <string name="bt_mac_identify_z_sent_toast">Sent \"Z\" (key to the right of Left Shift)</string>
+    <string name="bt_mac_identify_slash_sent_toast">Sent \"/\" (key to the left of Right Shift)</string>
+    <string name="bt_paired_hosts_header">Paired Computers / Devices</string>
+    <string name="bt_action_connect">Connect</string>
+    <string name="bt_action_disconnect">Disconnect</string>
+
+    <string name="bt_type_dialog_title">Type to Computer: %1$s</string>
+    <string name="bt_type_not_connected_hint">Not connected to a computer yet. Tap \"Connect\" below or pair a computer first.</string>
+    <string name="bt_type_unsupported_chars_msg">This password contains non-US-ASCII characters (%1$s) that cannot be typed via standard US Bluetooth keyboard. Please use \"Send Password\" or \"Large View\" instead.</string>
+    <string name="bt_type_cursor_reminder">1. Click inside the password field on your computer first.\n2. On Windows, switch your IME to English/ASCII mode (macOS password boxes lock to English automatically).</string>
+    <string name="bt_type_append_enter_label">Press Enter automatically after typing</string>
+    <string name="bt_type_username_btn">Type Username First</string>
+    <string name="bt_typed_username_toast">✅ Typed username to computer</string>
+    <string name="bt_type_password_now_btn">Type Password</string>
+    <string name="bt_typing_in_progress">Typing…</string>
+    <string name="bt_typed_password_toast">✅ Typed password to %1$s</string>
+    <string name="bt_type_failed_toast">Could not send keystrokes. Check that your computer is connected via Bluetooth.</string>
 </resources>

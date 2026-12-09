@@ -184,6 +184,7 @@
                 <li><strong>自動填入服務（<code>BIND_AUTOFILL_SERVICE</code>）</strong>：僅在您主動於 Android 系統設定將 BiometricPass 選為慣用自動填入服務時啟用。系統提供的畫面結構（<code>AssistStructure</code>）僅在手機本機記憶體中即時判斷登入帳號／密碼輸入框及對應的 App 套件名稱（連同開發者簽章雜湊比對）或瀏覽器網域，絕不記錄其他無關輸入內容，亦絕不外傳。</li>
                 <li><strong>生物辨識權限（<code>USE_BIOMETRIC</code>）</strong>：僅用於呼叫 Android 原生系統驗證視窗解鎖硬體金鑰；BiometricPass 無法讀取或存取您的原始指紋／臉部生物特徵資料。</li>
                 <li><strong>相機權限（<code>CAMERA</code>，選用）</strong>：僅在您主動點選「掃描備份解鎖金鑰 QR 碼」或「掃描舊機移轉 QR 碼」時於本機即時辨識條碼，絕不拍照存檔、錄影或存取您的相簿。</li>
+                <li><strong>附近裝置／藍牙權限（<code>BLUETOOTH_CONNECT</code>、<code>BLUETOOTH_ADVERTISE</code>，選用且預設關閉）</strong>：僅在您於「設定 → 進階設定」主動開啟「藍牙鍵盤輸入至電腦（Bluetooth HID）」時請求授權，用於將手機模擬為標準藍牙鍵盤向您配對的電腦敲入密碼（已標記 <code>neverForLocation</code>，絕不用於定位或網路通訊）。</li>
                 <li><strong>加密備份與換機移轉</strong>：當您主動匯出加密備份檔（<code>.bpass</code>）或使用離線 QR 碼／Quick Share 換機時，檔案均經 AES-256-GCM 加密並完全由您自行保管。</li>
             </ul>
         </div>
@@ -233,6 +234,7 @@
                 <li><strong>Autofill Service (<code>BIND_AUTOFILL_SERVICE</code>)</strong>: Active only when you explicitly choose BiometricPass as your preferred autofill service in Android Settings. Screen structure data (<code>AssistStructure</code>) is inspected strictly in local memory to detect username/password fields, verify app package names and developer signing certificates, or match website domains—never stored as browsing history and never transmitted anywhere.</li>
                 <li><strong>Biometric Authentication (<code>USE_BIOMETRIC</code>)</strong>: Used solely to invoke the Android OS authentication prompt to unlock your hardware keystore key. BiometricPass never accesses raw fingerprint or facial biometric templates.</li>
                 <li><strong>Camera (<code>CAMERA</code>, Optional)</strong>: Used strictly on-device when you choose to scan an offline Backup Key QR code or Device-to-Device Migration QR code. No photos or videos are saved or transmitted.</li>
+                <li><strong>Nearby Devices / Bluetooth (<code>BLUETOOTH_CONNECT</code>, <code>BLUETOOTH_ADVERTISE</code>, Optional &amp; Off by Default)</strong>: Requested strictly if you opt in to &quot;Bluetooth Keyboard Input to Computer&quot; under Settings → Advanced Settings, allowing your phone to emulate a local Bluetooth HID keyboard to type passwords into a paired computer (flagged <code>neverForLocation</code>; never used for location or network access).</li>
                 <li><strong>Encrypted Backups &amp; Device Migration</strong>: Any <code>.bpass</code> backup file or migration QR code you choose to create is encrypted locally using AES-256-GCM and remains completely under your control.</li>
             </ul>
         </div>

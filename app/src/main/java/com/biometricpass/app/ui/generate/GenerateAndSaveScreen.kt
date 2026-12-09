@@ -70,6 +70,7 @@ import com.biometricpass.app.ui.icons.Fingerprint
 import com.biometricpass.app.ui.icons.Visibility
 import com.biometricpass.app.ui.icons.VisibilityOff
 import com.biometricpass.app.util.InstalledAppInfo
+import com.biometricpass.app.util.PasswordGenStyle
 import com.biometricpass.app.util.SensitiveClipboardHelper
 import kotlin.math.roundToInt
 
@@ -94,6 +95,7 @@ internal fun GenerateAndSaveSheetContent(
     onAssignCapturedToExtraField: (CapturedFormField) -> Unit,
     onTogglePasswordVisibility: () -> Unit,
     onSelectMode: (Int) -> Unit,
+    onSelectGenStyle: (PasswordGenStyle) -> Unit,
     onLengthChange: (Float) -> Unit,
     onRegenerate: () -> Unit,
     onToggleUpper: () -> Unit,
@@ -417,11 +419,14 @@ internal fun GenerateAndSaveSheetContent(
                     if (uiState.selectedMode == 0) {
                         Spacer(modifier = Modifier.height(10.dp))
                         GeneratorOptionsCard(
+                            genStyle = uiState.genStyle,
                             lengthSlider = uiState.lengthSlider,
+                            groupOrWordSlider = uiState.groupOrWordSlider,
                             useUpper = uiState.useUpper,
                             useLower = uiState.useLower,
                             useDigits = uiState.useDigits,
                             useSymbols = uiState.useSymbols,
+                            onSelectGenStyle = onSelectGenStyle,
                             onLengthChange = onLengthChange,
                             onRegenerate = onRegenerate,
                             onToggleUpper = onToggleUpper,
@@ -836,11 +841,14 @@ private fun PasswordInputField(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun GeneratorOptionsCard(
+    genStyle: PasswordGenStyle,
     lengthSlider: Float,
+    groupOrWordSlider: Float,
     useUpper: Boolean,
     useLower: Boolean,
     useDigits: Boolean,
     useSymbols: Boolean,
+    onSelectGenStyle: (PasswordGenStyle) -> Unit,
     onLengthChange: (Float) -> Unit,
     onRegenerate: () -> Unit,
     onToggleUpper: () -> Unit,
@@ -856,13 +864,43 @@ private fun GeneratorOptionsCard(
         shape = RoundedCornerShape(16.dp)
     ) {
         Column(modifier = Modifier.padding(14.dp)) {
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                FilterChip(
+                    selected = genStyle == PasswordGenStyle.STANDARD,
+                    onClick = { onSelectGenStyle(PasswordGenStyle.STANDARD) },
+                    label = { Text(stringResource(R.string.gen_style_standard)) }
+                )
+                FilterChip(
+                    selected = genStyle == PasswordGenStyle.GROUPED,
+                    onClick = { onSelectGenStyle(PasswordGenStyle.GROUPED) },
+                    label = { Text(stringResource(R.string.gen_style_grouped)) }
+                )
+                FilterChip(
+                    selected = genStyle == PasswordGenStyle.PASSPHRASE,
+                    onClick = { onSelectGenStyle(PasswordGenStyle.PASSPHRASE) },
+                    label = { Text(stringResource(R.string.gen_style_passphrase)) }
+                )
+            }
+
+            Spacer(modifier = Modifier.height(6.dp))
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = stringResource(R.string.gen_length_label, lengthSlider.roundToInt()),
+                    text = when (genStyle) {
+                        PasswordGenStyle.STANDARD ->
+                            stringResource(R.string.gen_length_label, lengthSlider.roundToInt())
+                        PasswordGenStyle.GROUPED ->
+                            stringResource(R.string.gen_groups_label, groupOrWordSlider.roundToInt())
+                        PasswordGenStyle.PASSPHRASE ->
+                            stringResource(R.string.gen_words_label, groupOrWordSlider.roundToInt())
+                    },
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold
                 )
@@ -873,12 +911,32 @@ private fun GeneratorOptionsCard(
                 }
             }
 
-            Slider(
-                value = lengthSlider,
-                onValueChange = onLengthChange,
-                valueRange = 8f..32f,
-                steps = 23
-            )
+            when (genStyle) {
+                PasswordGenStyle.STANDARD -> {
+                    Slider(
+                        value = lengthSlider,
+                        onValueChange = onLengthChange,
+                        valueRange = 8f..32f,
+                        steps = 23
+                    )
+                }
+                PasswordGenStyle.GROUPED -> {
+                    Slider(
+                        value = groupOrWordSlider.coerceIn(3f, 6f),
+                        onValueChange = onLengthChange,
+                        valueRange = 3f..6f,
+                        steps = 2
+                    )
+                }
+                PasswordGenStyle.PASSPHRASE -> {
+                    Slider(
+                        value = groupOrWordSlider.coerceIn(4f, 6f),
+                        onValueChange = onLengthChange,
+                        valueRange = 4f..6f,
+                        steps = 1
+                    )
+                }
+            }
 
             FlowRow(
                 modifier = Modifier.fillMaxWidth(),
@@ -889,21 +947,25 @@ private fun GeneratorOptionsCard(
                     onClick = onToggleUpper,
                     label = { Text(stringResource(R.string.gen_chip_upper)) }
                 )
-                FilterChip(
-                    selected = useLower,
-                    onClick = onToggleLower,
-                    label = { Text(stringResource(R.string.gen_chip_lower)) }
-                )
+                if (genStyle != PasswordGenStyle.PASSPHRASE) {
+                    FilterChip(
+                        selected = useLower,
+                        onClick = onToggleLower,
+                        label = { Text(stringResource(R.string.gen_chip_lower)) }
+                    )
+                }
                 FilterChip(
                     selected = useDigits,
                     onClick = onToggleDigits,
                     label = { Text(stringResource(R.string.gen_chip_digits)) }
                 )
-                FilterChip(
-                    selected = useSymbols,
-                    onClick = onToggleSymbols,
-                    label = { Text(stringResource(R.string.gen_chip_symbols)) }
-                )
+                if (genStyle != PasswordGenStyle.GROUPED) {
+                    FilterChip(
+                        selected = useSymbols,
+                        onClick = onToggleSymbols,
+                        label = { Text(stringResource(R.string.gen_chip_symbols)) }
+                    )
+                }
             }
         }
     }

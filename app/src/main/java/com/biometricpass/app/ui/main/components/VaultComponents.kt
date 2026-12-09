@@ -6,6 +6,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -24,6 +27,7 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.AlertDialog
@@ -35,6 +39,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -57,8 +62,10 @@ import androidx.compose.ui.unit.dp
 import com.biometricpass.app.R
 import com.biometricpass.app.data.local.CredentialEntity
 import com.biometricpass.app.data.model.ExtraField
+import com.biometricpass.app.ui.icons.Computer
 import com.biometricpass.app.ui.icons.ContentCopy
 import com.biometricpass.app.ui.icons.Key
+import com.biometricpass.app.ui.icons.Keyboard
 import com.biometricpass.app.ui.icons.Shield
 import com.biometricpass.app.ui.icons.Visibility
 import com.biometricpass.app.ui.icons.VisibilityOff
@@ -224,17 +231,23 @@ fun BackupKeyReminderBanner(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun CredentialCardItem(
     item: CredentialEntity,
     revealedPassword: String?,
     extraFields: List<ExtraField>,
+    isBluetoothKeyboardEnabled: Boolean,
     onToggleRevealPassword: () -> Unit,
     onLoadExtraFields: () -> Unit,
     onClearExtraFields: () -> Unit,
     onCopyUsername: () -> Unit,
     onCopyPassword: () -> Unit,
     onCopyExtraField: (String, String) -> Unit,
+    onOpenPcMagnifier: () -> Unit,
+    onOpenPcSendPassword: () -> Unit,
+    onShowPcToolsHelp: () -> Unit,
+    onOpenPcBluetoothType: () -> Unit,
     onEdit: () -> Unit,
     onDelete: () -> Unit
 ) {
@@ -497,6 +510,89 @@ fun CredentialCardItem(
                                     Spacer(modifier = Modifier.width(4.dp))
                                     Text(stringResource(R.string.action_copy_password))
                                 }
+                            }
+                        }
+                    }
+
+                    // PC / Mac Login Assistant action bar
+                    Spacer(modifier = Modifier.height(10.dp))
+                    HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f))
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = stringResource(R.string.pc_assistant_section_label),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        OutlinedButton(
+                            onClick = onOpenPcMagnifier,
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                            shape = RoundedCornerShape(12.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Computer,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = stringResource(R.string.pc_action_magnifier),
+                                style = MaterialTheme.typography.labelLarge
+                            )
+                        }
+
+                        // "Send Password" button paired side-by-side with its `(i)` helper button
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            OutlinedButton(
+                                onClick = onOpenPcSendPassword,
+                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                                shape = RoundedCornerShape(12.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Share,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(
+                                    text = stringResource(R.string.pc_action_send_password),
+                                    style = MaterialTheme.typography.labelLarge
+                                )
+                            }
+                            IconButton(
+                                onClick = onShowPcToolsHelp,
+                                modifier = Modifier.size(34.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.Info,
+                                    contentDescription = stringResource(R.string.pc_tools_help_btn_desc),
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            }
+                        }
+
+                        if (isBluetoothKeyboardEnabled) {
+                            OutlinedButton(
+                                onClick = onOpenPcBluetoothType,
+                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                                shape = RoundedCornerShape(12.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Keyboard,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(
+                                    text = stringResource(R.string.pc_action_bt_type),
+                                    style = MaterialTheme.typography.labelLarge
+                                )
                             }
                         }
                     }

@@ -1,6 +1,9 @@
 package com.biometricpass.app.ui.main
 
 import android.os.Build
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -34,6 +37,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -56,12 +60,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.biometricpass.app.R
 import com.biometricpass.app.crypto.TransferCode
+import com.biometricpass.app.service.BluetoothHidKeyboardManager
+import com.biometricpass.app.ui.icons.Bluetooth
 import com.biometricpass.app.ui.icons.Fingerprint
 import com.biometricpass.app.ui.icons.Key
 import com.biometricpass.app.ui.icons.Shield
 import com.biometricpass.app.ui.icons.Visibility
 import com.biometricpass.app.ui.icons.VisibilityOff
 import com.biometricpass.app.util.AppSettings
+import com.biometricpass.app.util.AutoLockGuard
 
 /**
  * Asks for the one-time transfer code shown on the old phone after scanning its migration QR Code.
@@ -471,6 +478,9 @@ internal fun CsvDeleteReminderDialog(
 @Composable
 internal fun SettingsDialog(
     isAutofillEnabled: Boolean,
+    isBluetoothKeyboardEnabled: Boolean,
+    onBluetoothKeyboardEnabledChange: (Boolean) -> Unit,
+    onOpenBluetoothPairingGuide: () -> Unit,
     onOpenAutofillSettings: () -> Unit,
     onShowGuide: () -> Unit,
     onDismiss: () -> Unit
@@ -479,6 +489,27 @@ internal fun SettingsDialog(
     var autoLockSeconds by remember { mutableIntStateOf(AppSettings.getAutoLockSeconds(context)) }
     var useDynamicColor by remember { mutableStateOf(AppSettings.isDynamicColorEnabled(context)) }
     var showPrivacyPolicy by remember { mutableStateOf(false) }
+    val hidState by BluetoothHidKeyboardManager.state.collectAsState()
+
+    val btPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestMultiplePermissions()
+    ) { grants ->
+        AutoLockGuard.clearGrace()
+        val hasConnect = BluetoothHidKeyboardManager.hasConnectPermission(context) ||
+            grants[android.Manifest.permission.BLUETOOTH_CONNECT] == true
+        if (hasConnect) {
+            onBluetoothKeyboardEnabledChange(true)
+            BluetoothHidKeyboardManager.startHidProfile(context)
+            onOpenBluetoothPairingGuide()
+        } else {
+            onBluetoothKeyboardEnabledChange(false)
+            Toast.makeText(
+                context,
+                context.getString(R.string.bt_permission_denied_toast),
+                Toast.LENGTH_LONG
+            ).show()
+        }
+    }
 
     if (showPrivacyPolicy) {
         PrivacyPolicyDialog(onDismiss = { showPrivacyPolicy = false })
@@ -568,6 +599,83 @@ internal fun SettingsDialog(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+
+                HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
+
+                // Advanced Settings: Optional Offline Bluetooth HID Keyboard for PC / Mac
+                Text(
+                    text = stringResource(R.string.settings_advanced_section_title),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                Spacer(modifier = Modifier.height(6.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = stringResource(R.string.settings_bt_keyboard_title),
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.Medium
+                        )
+                        Text(
+                            text = stringResource(R.string.settings_bt_keyboard_subtitle),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Switch(
+                        checked = isBluetoothKeyboardEnabled,
+                        onCheckedChange = { wantEnable ->
+                            if (wantEnable) {
+                                val perms = BluetoothHidKeyboardManager.requiredRuntimePermissions()
+                                if (perms.isEmpty() || BluetoothHidKeyboardManager.hasConnectPermission(context)) {
+                                    onBluetoothKeyboardEnabledChange(true)
+                                    BluetoothHidKeyboardManager.startHidProfile(context)
+                                    onOpenBluetoothPairingGuide()
+                                } else {
+                                    AutoLockGuard.expectExternalActivity()
+                                    btPermissionLauncher.launch(perms)
+                                }
+                            } else {
+                                onBluetoothKeyboardEnabledChange(false)
+                                BluetoothHidKeyboardManager.stopAndUnregister(context)
+                            }
+                        }
+                    )
+                }
+
+                if (isBluetoothKeyboardEnabled) {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = when {
+                            !hidState.isSupported -> stringResource(R.string.bt_status_unsupported)
+                            !hidState.isBluetoothEnabled -> stringResource(R.string.bt_status_bt_off)
+                            hidState.isConnectedToHost ->
+                                stringResource(R.string.bt_status_connected_to, hidState.connectedHostName.orEmpty())
+                            else -> stringResource(R.string.bt_status_standby)
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = when {
+                            !hidState.isSupported || !hidState.isBluetoothEnabled -> MaterialTheme.colorScheme.error
+                            hidState.isConnectedToHost -> MaterialTheme.colorScheme.primary
+                            else -> MaterialTheme.colorScheme.onSurfaceVariant
+                        }
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    OutlinedButton(
+                        onClick = onOpenBluetoothPairingGuide,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Icon(Icons.Default.Bluetooth, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(stringResource(R.string.bt_open_pairing_guide_btn))
+                    }
+                }
 
                 HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
 

@@ -110,6 +110,7 @@ class GenerateAndSaveActivity : AppCompatActivity() {
                     onAssignCapturedToExtraField = viewModel::assignCapturedToExtraField,
                     onTogglePasswordVisibility = viewModel::togglePasswordVisibility,
                     onSelectMode = viewModel::selectMode,
+                    onSelectGenStyle = viewModel::selectGenStyle,
                     onLengthChange = viewModel::onLengthChange,
                     onRegenerate = viewModel::regeneratePassword,
                     onToggleUpper = viewModel::toggleUpper,

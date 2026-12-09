@@ -46,6 +46,42 @@ object SensitiveClipboardHelper {
         secretText: String,
         showToast: Boolean = true
     ) {
+        copyInternal(
+            context = context,
+            label = label,
+            secretText = secretText,
+            markSensitive = true,
+            showToast = showToast
+        )
+    }
+
+    /**
+     * Copies [secretText] WITHOUT `ClipDescription.EXTRA_IS_SENSITIVE` so OS-level cross-device
+     * clipboard sync (such as Microsoft "Link to Windows") can relay it to the user's PC, while
+     * still enforcing the 30-second automatic wipe on this phone.
+     */
+    fun copyForCrossDeviceSync(
+        context: Context,
+        label: String,
+        secretText: String,
+        showToast: Boolean = true
+    ) {
+        copyInternal(
+            context = context,
+            label = label,
+            secretText = secretText,
+            markSensitive = false,
+            showToast = showToast
+        )
+    }
+
+    private fun copyInternal(
+        context: Context,
+        label: String,
+        secretText: String,
+        markSensitive: Boolean,
+        showToast: Boolean
+    ) {
         val appContext = context.applicationContext
         val clipboard = appContext.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
             ?: return
@@ -53,14 +89,16 @@ object SensitiveClipboardHelper {
         val token = java.util.UUID.randomUUID().toString()
         val clipData = ClipData.newPlainText(label, secretText)
         val extras = PersistableBundle().apply {
-            val extraKey = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                ClipDescription.EXTRA_IS_SENSITIVE
-            } else {
-                "android.content.extra.IS_SENSITIVE"
+            if (markSensitive) {
+                val extraKey = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    ClipDescription.EXTRA_IS_SENSITIVE
+                } else {
+                    "android.content.extra.IS_SENSITIVE"
+                }
+                putBoolean(extraKey, true)
+                putBoolean("android.content.extra.IS_SENSITIVE", true)
+                putBoolean("com.samsung.android.content.clip.EXTRA_IS_SENSITIVE", true)
             }
-            putBoolean(extraKey, true)
-            putBoolean("android.content.extra.IS_SENSITIVE", true)
-            putBoolean("com.samsung.android.content.clip.EXTRA_IS_SENSITIVE", true)
             putString(EXTRA_OWNER_TOKEN, token)
         }
         clipData.description.extras = extras
@@ -69,9 +107,14 @@ object SensitiveClipboardHelper {
         deferredClearToken = null
 
         if (showToast) {
+            val toastText = if (markSensitive) {
+                appContext.getString(R.string.clipboard_copied_toast, label)
+            } else {
+                appContext.getString(R.string.pc_cross_clipboard_copied_toast)
+            }
             Toast.makeText(
                 appContext,
-                appContext.getString(R.string.clipboard_copied_toast, label),
+                toastText,
                 Toast.LENGTH_SHORT
             ).show()
         }
@@ -91,7 +134,9 @@ object SensitiveClipboardHelper {
                         // defer clearing until BiometricPass next receives focus so we never interrupt typing.
                         deferredClearToken = token
                     } else {
-                        // Android 10–12L: briefly launch 1x1 invisible Activity to verify ownership and clear.
+                        // Android 10–12L: set deferredClearToken first as a guaranteed backstop in case
+                        // Background Activity Launch (BAL) silently suppresses the 1x1 invisible Activity.
+                        deferredClearToken = token
                         try {
                             val clearIntent = Intent(appContext, ClipboardClearActivity::class.java).apply {
                                 addFlags(

@@ -9,7 +9,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 
 /**
  * Lightweight local Material Design icons replacing the 35MB `material-icons-extended` dependency.
- * Only the 15 icons actually used by BiometricPass are included here.
+ * Only the 19 icons actually used by BiometricPass are included here.
  */
 
 private var _autoAwesome: ImageVector? = null
@@ -752,6 +752,161 @@ val Icons.Filled.SwapVert: ImageVector
         return _swapVert!!
     }
 
+private var _computer: ImageVector? = null
+val Icons.Filled.Computer: ImageVector
+    get() {
+        if (_computer != null) return _computer!!
+        _computer = materialIcon(name = "Filled.Computer") {
+            materialPath {
+                moveTo(20.0f, 18.0f)
+                curveToRelative(1.1f, 0.0f, 1.99f, -0.9f, 1.99f, -2.0f)
+                lineTo(22.0f, 6.0f)
+                curveToRelative(0.0f, -1.1f, -0.9f, -2.0f, -2.0f, -2.0f)
+                horizontalLineTo(4.0f)
+                curveToRelative(-1.1f, 0.0f, -2.0f, 0.9f, -2.0f, 2.0f)
+                verticalLineToRelative(10.0f)
+                curveToRelative(0.0f, 1.1f, 0.9f, 2.0f, 2.0f, 2.0f)
+                horizontalLineTo(0.0f)
+                verticalLineToRelative(2.0f)
+                horizontalLineToRelative(24.0f)
+                verticalLineToRelative(-2.0f)
+                horizontalLineToRelative(-4.0f)
+                close()
+                moveTo(4.0f, 6.0f)
+                horizontalLineToRelative(16.0f)
+                verticalLineToRelative(10.0f)
+                horizontalLineTo(4.0f)
+                verticalLineTo(6.0f)
+                close()
+            }
+        }
+        return _computer!!
+    }
+
+private var _keyboard: ImageVector? = null
+val Icons.Filled.Keyboard: ImageVector
+    get() {
+        if (_keyboard != null) return _keyboard!!
+        _keyboard = materialIcon(name = "Filled.Keyboard") {
+            materialPath {
+                moveTo(20.0f, 5.0f)
+                horizontalLineTo(4.0f)
+                curveToRelative(-1.1f, 0.0f, -1.99f, 0.9f, -1.99f, 2.0f)
+                lineTo(2.0f, 17.0f)
+                curveToRelative(0.0f, 1.1f, 0.9f, 2.0f, 2.0f, 2.0f)
+                horizontalLineToRelative(16.0f)
+                curveToRelative(1.1f, 0.0f, 2.0f, -0.9f, 2.0f, -2.0f)
+                verticalLineTo(7.0f)
+                curveToRelative(0.0f, -1.1f, -0.9f, -2.0f, -2.0f, -2.0f)
+                close()
+                moveTo(11.0f, 8.0f)
+                horizontalLineToRelative(2.0f)
+                verticalLineToRelative(2.0f)
+                horizontalLineToRelative(-2.0f)
+                verticalLineTo(8.0f)
+                close()
+                moveTo(11.0f, 11.0f)
+                horizontalLineToRelative(2.0f)
+                verticalLineToRelative(2.0f)
+                horizontalLineToRelative(-2.0f)
+                verticalLineToRelative(-2.0f)
+                close()
+                moveTo(8.0f, 8.0f)
+                horizontalLineToRelative(2.0f)
+                verticalLineToRelative(2.0f)
+                horizontalLineTo(8.0f)
+                verticalLineTo(8.0f)
+                close()
+                moveTo(8.0f, 11.0f)
+                horizontalLineToRelative(2.0f)
+                verticalLineToRelative(2.0f)
+                horizontalLineTo(8.0f)
+                verticalLineToRelative(-2.0f)
+                close()
+                moveTo(7.0f, 13.0f)
+                horizontalLineTo(5.0f)
+                verticalLineToRelative(-2.0f)
+                horizontalLineToRelative(2.0f)
+                verticalLineToRelative(2.0f)
+                close()
+                moveTo(7.0f, 10.0f)
+                horizontalLineTo(5.0f)
+                verticalLineTo(8.0f)
+                horizontalLineToRelative(2.0f)
+                verticalLineToRelative(2.0f)
+                close()
+                moveTo(16.0f, 17.0f)
+                horizontalLineTo(8.0f)
+                verticalLineToRelative(-2.0f)
+                horizontalLineToRelative(8.0f)
+                verticalLineToRelative(2.0f)
+                close()
+                moveTo(16.0f, 13.0f)
+                horizontalLineToRelative(-2.0f)
+                verticalLineToRelative(-2.0f)
+                horizontalLineToRelative(2.0f)
+                verticalLineToRelative(2.0f)
+                close()
+                moveTo(16.0f, 10.0f)
+                horizontalLineToRelative(-2.0f)
+                verticalLineTo(8.0f)
+                horizontalLineToRelative(2.0f)
+                verticalLineToRelative(2.0f)
+                close()
+                moveTo(19.0f, 13.0f)
+                horizontalLineToRelative(-2.0f)
+                verticalLineToRelative(-2.0f)
+                horizontalLineToRelative(2.0f)
+                verticalLineToRelative(2.0f)
+                close()
+                moveTo(19.0f, 10.0f)
+                horizontalLineToRelative(-2.0f)
+                verticalLineTo(8.0f)
+                horizontalLineToRelative(2.0f)
+                verticalLineToRelative(2.0f)
+                close()
+            }
+        }
+        return _keyboard!!
+    }
+
+private var _bluetooth: ImageVector? = null
+val Icons.Filled.Bluetooth: ImageVector
+    get() {
+        if (_bluetooth != null) return _bluetooth!!
+        _bluetooth = materialIcon(name = "Filled.Bluetooth") {
+            materialPath {
+                moveTo(17.71f, 7.71f)
+                lineTo(12.0f, 2.0f)
+                horizontalLineToRelative(-1.0f)
+                verticalLineToRelative(7.59f)
+                lineTo(6.41f, 5.0f)
+                lineTo(5.0f, 6.41f)
+                lineTo(10.59f, 12.0f)
+                lineTo(5.0f, 17.59f)
+                lineTo(6.41f, 19.0f)
+                lineTo(11.0f, 14.41f)
+                verticalLineTo(22.0f)
+                horizontalLineToRelative(1.0f)
+                lineToRelative(5.71f, -5.71f)
+                lineToRelative(-4.3f, -4.29f)
+                lineToRelative(4.3f, -4.29f)
+                close()
+                moveTo(13.0f, 5.83f)
+                lineToRelative(1.88f, 1.88f)
+                lineTo(13.0f, 9.59f)
+                verticalLineTo(5.83f)
+                close()
+                moveTo(14.88f, 16.29f)
+                lineTo(13.0f, 18.17f)
+                verticalLineToRelative(-3.76f)
+                lineToRelative(1.88f, 1.88f)
+                close()
+            }
+        }
+        return _bluetooth!!
+    }
+
 /**
  * Project-namespaced entry point for BiometricPass's custom Material icons.
  */
@@ -772,4 +927,7 @@ object AppIcons {
     val FileUpload: ImageVector get() = Icons.Filled.FileUpload
     val FileDownload: ImageVector get() = Icons.Filled.FileDownload
     val SwapVert: ImageVector get() = Icons.Filled.SwapVert
+    val Computer: ImageVector get() = Icons.Filled.Computer
+    val Keyboard: ImageVector get() = Icons.Filled.Keyboard
+    val Bluetooth: ImageVector get() = Icons.Filled.Bluetooth
 }

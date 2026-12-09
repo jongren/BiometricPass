@@ -14,6 +14,7 @@ import com.biometricpass.app.data.repository.CredentialRepository
 import com.biometricpass.app.util.AppLog
 import com.biometricpass.app.util.InstalledAppInfo
 import com.biometricpass.app.util.MaskedIdentifierHelper
+import com.biometricpass.app.util.PasswordGenStyle
 import com.biometricpass.app.util.PasswordGenerator
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -33,7 +34,9 @@ data class GenerateAndSaveUiState(
     val password: String = "",
     /** `0` = Random Password Generator, `1` = Custom Password Input. */
     val selectedMode: Int = 0,
+    val genStyle: PasswordGenStyle = PasswordGenStyle.STANDARD,
     val lengthSlider: Float = 16f,
+    val groupOrWordSlider: Float = 4f,
     val useUpper: Boolean = true,
     val useLower: Boolean = true,
     val useDigits: Boolean = true,
@@ -417,13 +420,40 @@ class GenerateAndSaveViewModel(application: Application) : AndroidViewModel(appl
         }
     }
 
+    fun selectGenStyle(style: PasswordGenStyle) {
+        _uiState.update { state ->
+            val adjustedSlider = if (style == PasswordGenStyle.PASSPHRASE && state.groupOrWordSlider < 4f) {
+                4f
+            } else {
+                state.groupOrWordSlider
+            }
+            val ensuredLower = if (style == PasswordGenStyle.GROUPED &&
+                !state.useUpper && !state.useLower && !state.useDigits
+            ) {
+                true
+            } else {
+                state.useLower
+            }
+            val next = state.copy(
+                genStyle = style,
+                groupOrWordSlider = adjustedSlider,
+                useLower = ensuredLower
+            )
+            next.copy(password = generateFromState(next), hasUserModifiedFields = true)
+        }
+    }
+
     fun regeneratePassword() {
         _uiState.update { state -> state.copy(password = generateFromState(state)) }
     }
 
     fun onLengthChange(length: Float) {
         _uiState.update { state ->
-            val next = state.copy(lengthSlider = length)
+            val next = when (state.genStyle) {
+                PasswordGenStyle.STANDARD -> state.copy(lengthSlider = length)
+                PasswordGenStyle.PASSPHRASE -> state.copy(groupOrWordSlider = length.coerceIn(4f, 6f))
+                PasswordGenStyle.GROUPED -> state.copy(groupOrWordSlider = length.coerceIn(3f, 6f))
+            }
             next.copy(password = generateFromState(next))
         }
     }
@@ -431,7 +461,8 @@ class GenerateAndSaveViewModel(application: Application) : AndroidViewModel(appl
     fun toggleUpper() {
         _uiState.update { state ->
             val upper = !state.useUpper
-            val lower = if (!upper && !state.useLower && !state.useDigits && !state.useSymbols) true else state.useLower
+            val symbolsCount = state.genStyle != PasswordGenStyle.GROUPED && state.useSymbols
+            val lower = if (!upper && !state.useLower && !state.useDigits && !symbolsCount) true else state.useLower
             val next = state.copy(useUpper = upper, useLower = lower)
             next.copy(password = generateFromState(next))
         }
@@ -440,7 +471,8 @@ class GenerateAndSaveViewModel(application: Application) : AndroidViewModel(appl
     fun toggleLower() {
         _uiState.update { state ->
             val lower = !state.useLower
-            val digits = if (!state.useUpper && !lower && !state.useDigits && !state.useSymbols) true else state.useDigits
+            val symbolsCount = state.genStyle != PasswordGenStyle.GROUPED && state.useSymbols
+            val digits = if (!state.useUpper && !lower && !state.useDigits && !symbolsCount) true else state.useDigits
             val next = state.copy(useLower = lower, useDigits = digits)
             next.copy(password = generateFromState(next))
         }
@@ -449,7 +481,8 @@ class GenerateAndSaveViewModel(application: Application) : AndroidViewModel(appl
     fun toggleDigits() {
         _uiState.update { state ->
             val digits = !state.useDigits
-            val lower = if (!state.useUpper && !state.useLower && !digits && !state.useSymbols) true else state.useLower
+            val symbolsCount = state.genStyle != PasswordGenStyle.GROUPED && state.useSymbols
+            val lower = if (!state.useUpper && !state.useLower && !digits && !symbolsCount) true else state.useLower
             val next = state.copy(useDigits = digits, useLower = lower)
             next.copy(password = generateFromState(next))
         }
@@ -570,6 +603,8 @@ class GenerateAndSaveViewModel(application: Application) : AndroidViewModel(appl
             useUppercase = state.useUpper,
             useLowercase = state.useLower,
             useDigits = state.useDigits,
-            useSymbols = state.useSymbols
+            useSymbols = state.useSymbols,
+            style = state.genStyle,
+            groupOrWordCount = state.groupOrWordSlider.roundToInt()
         )
 }

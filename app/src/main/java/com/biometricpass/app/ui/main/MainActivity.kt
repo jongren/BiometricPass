@@ -141,6 +141,10 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        // Translucent system sheets (share chooser, runtime permission dialog, Bluetooth
+        // discoverable prompt) pause and resume MainActivity without calling onStop()/onStart().
+        // Clear any unconsumed external-UI grace here so a 10-minute grace window never lingers.
+        AutoLockGuard.clearGrace()
         if (pendingUnlockOnResume && vaultViewModel.unlockedDek == null && !isKeyCorrupted) {
             pendingUnlockOnResume = false
             window.decorView.post { triggerBiometricUnlock(application as BiometricPassApp) }

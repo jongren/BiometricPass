@@ -153,7 +153,7 @@
     <string name="settings_action_enable">開啟</string>
     <string name="settings_view_guide">重看使用說明</string>
     <string name="settings_privacy_security">隱私權與安全性說明</string>
-    <string name="privacy_policy_body">1. 零網路權限・100% 本機儲存\nBiometricPass 完全沒有申請網路權限（INTERNET），也沒有內建任何分析或廣告元件，所有資料都只儲存在這支手機裡，並關閉系統雲端自動備份。\n\n2. 手機安全晶片加密\n你的密碼皆經過硬體安全晶片（Android Keystore）保護的金鑰加密儲存，每次開啟或自動填入都必須通過本機指紋或螢幕鎖定驗證。\n\n3. 權限用途透明公開\n• 相機權限：僅用於掃描換機條碼與備份解鎖金鑰，不會拍照或上傳。\n• 剪貼簿自動保護：複製密碼時會標記為敏感內容隱藏預覽，並在 30 秒後自動清空剪貼簿。</string>
+    <string name="privacy_policy_body">1. 零網路權限・100% 本機儲存\nBiometricPass 完全沒有申請網路權限（INTERNET），也沒有內建任何分析或廣告元件，所有資料都只儲存在這支手機裡，並關閉系統雲端自動備份。\n\n2. 手機安全晶片加密\n你的密碼皆經過硬體安全晶片（Android Keystore）保護的金鑰加密儲存，每次開啟或自動填入都必須通過本機指紋或螢幕鎖定驗證。\n\n3. 權限用途透明公開\n• 相機權限：僅用於掃描換機條碼與備份解鎖金鑰，不會拍照或上傳。\n• 附近裝置（藍牙，選用）：預設關閉，僅在您於「設定 → 進階設定」主動開啟「藍牙鍵盤輸入至電腦」時請求，將手機模擬為藍牙鍵盤向已配對電腦敲入密碼。\n• 剪貼簿自動保護：複製密碼時會標記為敏感內容隱藏預覽，並在 30 秒後自動清空剪貼簿。</string>
     <string name="onboarding_p1_title">歡迎使用 BiometricPass</string>
     <string name="onboarding_p1_body">你的密碼 100% 儲存在這支手機（無網路權限），並由手機的安全晶片加密保護。\n\n平時不需要記主密碼，用指紋或螢幕鎖定就能解鎖。</string>
     <string name="onboarding_p2_title">如何自動填入與產生密碼</string>
@@ -378,4 +378,83 @@
     <string name="unsaved_exit_dialog_body_edit">目前的編輯內容尚未儲存，確定要捨棄變更並離開嗎？</string>
     <string name="unsaved_exit_keep_editing">繼續編輯／儲存</string>
     <string name="unsaved_exit_discard">捨棄離開</string>
+
+    <!-- PC / Mac Login Assistant & Easy-to-Type Generator -->
+    <string name="gen_style_standard">標準亂數</string>
+    <string name="gen_style_grouped">分段好打碼</string>
+    <string name="gen_style_passphrase">英文好記詞組</string>
+    <string name="gen_groups_label">分段數量：%1$d 組（每組 4 碼，電腦好打）</string>
+    <string name="gen_words_label">單字數量：%1$d 個隨機英文單字</string>
+
+    <string name="pc_assistant_section_label">電腦登入助手（Windows / Mac）</string>
+    <string name="pc_action_magnifier">放大看打</string>
+    <string name="pc_action_send_password">傳送密碼</string>
+    <string name="pc_tools_help_btn_desc">查看電腦端需安裝的開源接收軟體說明</string>
+    <string name="pc_action_bt_type">藍牙敲入</string>
+
+    <string name="pc_cross_clipboard_copied_toast">已複製（請確認電腦「手機連結」已開啟跨裝置複製與貼上；手機端 30 秒後清除）</string>
+    <string name="pc_share_chooser_title">傳送單筆純密碼至電腦</string>
+    <string name="pc_share_failed_toast">無法開啟系統分享選單</string>
+
+    <string name="pc_magnifier_title">電腦看打放大卡：%1$s</string>
+    <string name="pc_magnifier_hint">共 %1$d 碼・點擊方塊或按「下一組」跟隨打字進度，不怕看跳行：</string>
+    <string name="pc_magnifier_prev_chunk">← 上一組</string>
+    <string name="pc_magnifier_next_chunk">下一組 →</string>
+    <string name="pc_magnifier_color_legend">底線粗體 = A-Z 大寫・一般 = a-z 小寫・藍色 = 0-9 數字・橘色 = 符號</string>
+    <string name="pc_ambiguous_zero">0 = 數字零</string>
+    <string name="pc_ambiguous_upper_o">O = 大寫歐</string>
+    <string name="pc_ambiguous_one">1 = 數字一</string>
+    <string name="pc_ambiguous_lower_l">l = 小寫 L</string>
+    <string name="pc_ambiguous_upper_i">I = 大寫 i</string>
+    <string name="pc_ambiguous_pipe">| = 直線符號</string>
+
+    <string name="pc_send_dialog_title">傳送密碼至電腦</string>
+    <string name="pc_send_dialog_subtitle">僅傳送「%1$s」的純密碼文字（不附帶帳號與網站名稱，降低外洩關聯風險）：</string>
+    <string name="pc_send_opt_share_title">隔空傳送文字（LocalSend / Quick Share）</string>
+    <string name="pc_send_opt_share_desc">透過 LocalSend / KDE Connect 可直接傳入剪貼簿不留檔；若用三星 Quick Share 搭配 Mac NearDrop，系統會存成 .txt 文字檔於「下載項目」，貼上後請記得刪除該檔案！</string>
+    <string name="pc_send_opt_clipboard_title">跨裝置剪貼簿複製（Windows 手機連結）</string>
+    <string name="pc_send_opt_clipboard_desc">放行微軟「連結至 Windows」同步，於電腦按 Ctrl + V 貼上（⚠️ 電腦端「手機連結 → 設定 → 功能 → 跨裝置複製與貼上」預設為關閉，須先開啟才會有作用，未開啟不會有錯誤提示；手機 30 秒後自動清空）。</string>
+    <string name="pc_send_view_tools_link">查看電腦端需安裝的免費開源軟體說明</string>
+
+    <string name="pc_tools_help_title">電腦端接收軟體與使用說明</string>
+    <string name="pc_tools_mac_header">🍎 Mac 電腦（免費開源軟體，擇一安裝）</string>
+    <string name="pc_tools_mac_body">• LocalSend（localsend.org）或 KDE Connect：開源跨平台工具。手機與 Mac 連同一 Wi-Fi，分享選單選 LocalSend 即可直接複製純文字密碼至剪貼簿（硬碟不留檔案）。\n• NearDrop（github.com/grishka/NearDrop）：開源的 Mac 版 Quick Share 接收器。注意：部分手機（如三星 Quick Share）傳送文字時會自動包成 .txt 文字檔存入 Mac「下載項目（Downloads）」，複製貼上後請務必順手刪除該 .txt 檔並清空垃圾桶！\n\n💡 最推薦免裝軟體、不留檔案做法：至「設定 → 進階設定」開啟「藍牙鍵盤輸入至電腦」！</string>
+    <string name="pc_tools_win_header">🪟 Windows 電腦</string>
+    <string name="pc_tools_win_body">• 系統內建「連結至 Windows（手機連結）」：⚠️「跨裝置複製與貼上」預設為關閉！請先在電腦「手機連結 → 設定 → 功能 → 跨裝置複製與貼上」開啟（未開啟時不會同步也不會跳出錯誤提示），之後點選「跨裝置剪貼簿複製」即可在電腦按 Ctrl + V 貼上。\n• LocalSend（開源，localsend.org）、KDE Connect 或 Google 官方 Quick Share Windows 版：透過分享選單接收文字（若 Quick Share 存為 .txt 檔，貼上後請記得刪除）。</string>
+    <string name="pc_tools_security_note">🛡️ 安全提醒：傳送時僅包含「純密碼字串」（不含帳號與網站名稱）。若接收端產生 .txt 檔請立即刪除，並在登入後隨手複製任意字元覆蓋電腦剪貼簿。</string>
+
+    <string name="settings_advanced_section_title">進階設定</string>
+    <string name="settings_bt_keyboard_title">藍牙鍵盤輸入至電腦（Bluetooth HID）</string>
+    <string name="settings_bt_keyboard_subtitle">將手機模擬為標準藍牙鍵盤，電腦免裝任何軟體即可一鍵將複雜密碼敲入 Mac / Windows（開啟時才請求藍牙權限）</string>
+    <string name="bt_permission_denied_toast">需要授權「附近裝置（藍牙）」權限才能將手機模擬為電腦藍牙鍵盤</string>
+    <string name="bt_open_pairing_guide_btn">電腦藍牙配對與連線指引</string>
+
+    <string name="bt_guide_title">手機配對為電腦藍牙鍵盤</string>
+    <string name="bt_status_unsupported">此裝置硬體不支援藍牙鍵盤模擬功能</string>
+    <string name="bt_status_bt_off">手機藍牙尚未開啟</string>
+    <string name="bt_status_connected_to">已連線至電腦：%1$s</string>
+    <string name="bt_status_standby">藍牙鍵盤待命中（請點選下方已配對電腦或新增配對）</string>
+    <string name="bt_status_initializing">正在啟動藍牙鍵盤服務…</string>
+    <string name="bt_guide_steps_body">① 點擊下方「開放藍牙可被搜尋」，讓電腦能看見手機模擬的藍牙鍵盤。\n② 在 Mac「系統設定 → 藍牙」或 Windows「設定 → 藍牙與裝置 → 新增裝置」中點選您的手機完成配對。\n③ Mac 首次配對辨識：若 Mac 跳出「鍵盤設定輔助程式」，請依 Mac 畫面指示點擊下方對應的辨識按鈕，最後選 ANSI（美式鍵盤）即完成！\n④ 連線成功後，將電腦游標點在密碼框，回密碼庫點擊卡片上的「藍牙敲入」即可自動輸入。</string>
+    <string name="bt_guide_btn_discoverable">開放藍牙可被搜尋（配對新電腦）</string>
+    <string name="bt_mac_identify_section_label">🍎 Mac「鍵盤設定輔助程式」辨識鍵：</string>
+    <string name="bt_guide_btn_mac_left_z">左 Shift 右側 (Z)</string>
+    <string name="bt_guide_btn_mac_right_slash">右 Shift 左側 (/)</string>
+    <string name="bt_mac_identify_z_sent_toast">已傳送「Z」（左邊 Shift 右側鍵）</string>
+    <string name="bt_mac_identify_slash_sent_toast">已傳送「/」（右邊 Shift 左側鍵）</string>
+    <string name="bt_paired_hosts_header">已配對的電腦／裝置</string>
+    <string name="bt_action_connect">連線</string>
+    <string name="bt_action_disconnect">中斷</string>
+
+    <string name="bt_type_dialog_title">藍牙鍵盤敲入電腦：%1$s</string>
+    <string name="bt_type_not_connected_hint">尚未連線至電腦，請在下方點選已配對電腦「連線」，或先開啟配對指引。</string>
+    <string name="bt_type_unsupported_chars_msg">此密碼含有非標準美式鍵盤字元（%1$s），無法以藍牙鍵盤直接敲入，請改用「傳送密碼」或「放大看打」。</string>
+    <string name="bt_type_cursor_reminder">① 請先在電腦螢幕將滑鼠游標點進「密碼輸入框」。\n② Windows 請確認輸入法已切為「英數模式」（Mac 點進密碼框時系統會自動鎖定純英文輸入）。</string>
+    <string name="bt_type_append_enter_label">輸入完成後自動按下 Enter 送出</string>
+    <string name="bt_type_username_btn">先敲入帳號</string>
+    <string name="bt_typed_username_toast">✅ 已將帳號敲入電腦</string>
+    <string name="bt_type_password_now_btn">立即敲入密碼</string>
+    <string name="bt_typing_in_progress">正在敲入…</string>
+    <string name="bt_typed_password_toast">✅ 已透過藍牙鍵盤將密碼敲入「%1$s」</string>
+    <string name="bt_type_failed_toast">傳送按鍵失敗，請確認電腦藍牙仍保持連線狀態</string>
 </resources>

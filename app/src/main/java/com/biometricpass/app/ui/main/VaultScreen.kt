@@ -77,9 +77,15 @@ import com.biometricpass.app.ui.icons.Shield
 import com.biometricpass.app.ui.icons.SwapVert
 import com.biometricpass.app.ui.main.components.AutofillStatusBanner
 import com.biometricpass.app.ui.main.components.BackupKeyReminderBanner
+import com.biometricpass.app.ui.main.components.BluetoothPairingGuideDialog
+import com.biometricpass.app.ui.main.components.BluetoothTypeToPcDialog
 import com.biometricpass.app.ui.main.components.CredentialCardItem
 import com.biometricpass.app.ui.main.components.PasswordHealthDialog
+import com.biometricpass.app.ui.main.components.PcOpenSourceToolsHelpDialog
+import com.biometricpass.app.ui.main.components.PcSendPasswordDialog
+import com.biometricpass.app.ui.main.components.PcTypingViewerDialog
 import com.biometricpass.app.ui.main.components.VaultOverflowMenu
+import com.biometricpass.app.service.BluetoothHidKeyboardManager
 import com.biometricpass.app.util.AppSettings
 import com.biometricpass.app.util.AutoLockGuard
 import com.biometricpass.app.util.VaultSortOption
@@ -103,6 +109,8 @@ internal fun UnlockedVaultScreen(
     val backupState by backupViewModel.uiState.collectAsState()
 
     var showSettings by remember { mutableStateOf(false) }
+    var showBluetoothPairingGuide by remember { mutableStateOf(false) }
+    var showPcToolsHelp by remember { mutableStateOf(false) }
     var showRotateKeyConfirm by remember { mutableStateOf(false) }
     var showOnboarding by remember { mutableStateOf(!AppSettings.isOnboardingDone(context)) }
     val snackbarHostState = remember { SnackbarHostState() }
@@ -111,6 +119,7 @@ internal fun UnlockedVaultScreen(
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
                 vaultViewModel.refreshAutofillStatus()
+                BluetoothHidKeyboardManager.ensureStartedIfEnabled(context)
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -344,6 +353,9 @@ internal fun UnlockedVaultScreen(
     if (showSettings) {
         SettingsDialog(
             isAutofillEnabled = vaultState.isAutofillEnabled,
+            isBluetoothKeyboardEnabled = vaultState.isBluetoothKeyboardEnabled,
+            onBluetoothKeyboardEnabledChange = { vaultViewModel.setBluetoothKeyboardEnabled(it) },
+            onOpenBluetoothPairingGuide = { showBluetoothPairingGuide = true },
             onOpenAutofillSettings = { openAutofillSettings(context, vaultState.isAutofillEnabled) },
             onShowGuide = {
                 showSettings = false
@@ -351,6 +363,49 @@ internal fun UnlockedVaultScreen(
             },
             onDismiss = { showSettings = false }
         )
+    }
+
+    if (showBluetoothPairingGuide) {
+        BluetoothPairingGuideDialog(
+            onDismiss = { showBluetoothPairingGuide = false }
+        )
+    }
+
+    if (showPcToolsHelp) {
+        PcOpenSourceToolsHelpDialog(
+            onDismiss = { showPcToolsHelp = false }
+        )
+    }
+
+    when (val pcModal = vaultState.activePcModal) {
+        is PcAssistantModal.Magnifier -> {
+            PcTypingViewerDialog(
+                title = pcModal.title,
+                username = pcModal.username,
+                password = pcModal.password,
+                isBluetoothKeyboardEnabled = vaultState.isBluetoothKeyboardEnabled,
+                onSwitchToBluetoothType = { vaultViewModel.switchMagnifierToBluetoothType() },
+                onDismiss = { vaultViewModel.dismissPcModal() }
+            )
+        }
+        is PcAssistantModal.SendPassword -> {
+            PcSendPasswordDialog(
+                title = pcModal.title,
+                password = pcModal.password,
+                onShowToolsHelp = { showPcToolsHelp = true },
+                onDismiss = { vaultViewModel.dismissPcModal() }
+            )
+        }
+        is PcAssistantModal.BluetoothType -> {
+            BluetoothTypeToPcDialog(
+                title = pcModal.title,
+                username = pcModal.username,
+                password = pcModal.password,
+                onOpenPairingGuide = { showBluetoothPairingGuide = true },
+                onDismiss = { vaultViewModel.dismissPcModal() }
+            )
+        }
+        null -> Unit
     }
 
     if (showOnboarding) {
@@ -534,12 +589,17 @@ internal fun UnlockedVaultScreen(
                             item = item,
                             revealedPassword = vaultState.revealedPasswords[item.id],
                             extraFields = vaultState.loadedExtraFields[item.id].orEmpty(),
+                            isBluetoothKeyboardEnabled = vaultState.isBluetoothKeyboardEnabled,
                             onToggleRevealPassword = { vaultViewModel.toggleRevealPassword(item) },
                             onLoadExtraFields = { vaultViewModel.loadExtraFieldsForCard(item) },
                             onClearExtraFields = { vaultViewModel.clearLoadedExtraFields(item.id) },
                             onCopyUsername = { vaultViewModel.copyUsername(item) },
                             onCopyPassword = { vaultViewModel.copyPassword(item) },
                             onCopyExtraField = vaultViewModel::copyExtraField,
+                            onOpenPcMagnifier = { vaultViewModel.openPcMagnifier(item) },
+                            onOpenPcSendPassword = { vaultViewModel.openPcSendPassword(item) },
+                            onShowPcToolsHelp = { showPcToolsHelp = true },
+                            onOpenPcBluetoothType = { vaultViewModel.openPcBluetoothType(item) },
                             onEdit = {
                                 val editIntent = GenerateAndSaveActivity.createIntent(
                                     context = context,
@@ -604,6 +664,7 @@ private fun openAutofillSettings(context: Context, isAutofillEnabled: Boolean) {
         try {
             context.startActivity(Intent(Settings.ACTION_SETTINGS))
         } catch (_: Exception) {
+            AutoLockGuard.clearGrace()
             Toast.makeText(
                 context,
                 context.getString(R.string.autofill_settings_fallback_toast),
