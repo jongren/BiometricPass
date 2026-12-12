@@ -318,7 +318,10 @@ object LoginFormAnalyzer {
                 for (child in node.children) {
                     traverse(child, singleInputMeta, currentInsideWeb)
                 }
-            } else if (editableDescendantCount > 1) {
+            } else if (editableDescendantCount > 0) {
+                // Covers both multi-input containers AND single-input containers with > 6 children
+                // (e.g. flattened React Native roots where manual autofill exposes 1 EditText among 10+ labels):
+                // pair each pure label sibling strictly with the immediately following single-input sibling!
                 var pendingSiblingLabel = ""
                 for (child in node.children) {
                     if (!child.isVisible) continue
@@ -633,14 +636,19 @@ object LoginFormAnalyzer {
 
         val metaLower = effectiveMeta.lowercase()
         val ownLower = ownMeta.lowercase()
+        if (hasHiddenPasswordInputType(node)) {
+            // Real password-masked inputs are only excluded when their OWN hint/id explicitly
+            // declares a non-credential purpose (e.g. captcha/OTP/stock code), never because a
+            // nearby sibling or ancestor label happened to mention "備註" or "搜尋".
+            return PASSWORD_KEYWORDS.none { ownLower.contains(it) } &&
+                NON_CREDENTIAL_KEYWORDS.any { ownLower.contains(it) }
+        }
+
         if (PASSWORD_KEYWORDS.none { ownLower.contains(it) } &&
+            USERNAME_KEYWORDS.none { ownLower.contains(it) } &&
             NON_CREDENTIAL_KEYWORDS.any { metaLower.contains(it) }
         ) {
             return true
-        }
-
-        if (hasHiddenPasswordInputType(node)) {
-            return false
         }
 
         val inputType = node.inputType

@@ -333,4 +333,58 @@ class LoginFormAnalyzerTest {
         assertSame(pwd, result.passwordNode)
         assertEquals("使用者代號", result.secondaryUsernameLabel)
     }
+
+    @Test
+    fun `single editable input inside container with more than 6 children is still detected`() {
+        // Mirrors flattened React Native roots (e.g. Firstrade `action_bar_root` with 10+ children)
+        // when manual autofill exposes only 1 `importantForAutofill=no` EditText among sibling labels.
+        val pwd = Node(idEntry = "", inputType = textPassword, autofillHints = listOf("passwordAuto"))
+        val flatRoot = container(
+            label("登入"),
+            label("歡迎回到第一證券"),
+            label("帳號"),
+            label("密碼"),
+            pwd,
+            label("記住帳號"),
+            label("登入"),
+            label("忘記密碼？"),
+            label("還沒有帳戶？立即開戶"),
+            label("安全提示與版權聲明"),
+            className = "android.widget.LinearLayout"
+        )
+
+        val result = analyze(flatRoot, pkg = "com.firstrade.android", manual = true)
+        assertSame(pwd, result.passwordNode)
+        assertEquals(listOf(pwd), result.editableNodes)
+
+        // Same 10-child root when only the username EditText is present (e.g. 2-step login or manual request)
+        val user = Node(idEntry = "")
+        val userOnlyRoot = container(
+            label("登入"),
+            label("歡迎回到第一證券"),
+            label("使用者名稱"),
+            user,
+            label("記住帳號"),
+            label("下一步"),
+            label("忘記帳號？"),
+            label("開立帳戶"),
+            label("安全提示與版權聲明"),
+            className = "android.widget.LinearLayout"
+        )
+        val userResult = analyze(userOnlyRoot, pkg = "com.firstrade.android", manual = true)
+        assertSame(user, userResult.usernameNode)
+        assertEquals(listOf(user), userResult.editableNodes)
+    }
+
+    @Test
+    fun `nearby note or search label never excludes real password or explicit username input`() {
+        val user = Node(hint = "請輸入帳號", idEntry = "et_1")
+        val pwd = Node(idEntry = "et_2", inputType = textPassword)
+        val userRow = container(label("備註：請勿使用空白"), user)
+        val pwdRow = container(label("備註：忘記密碼請搜尋客服"), pwd)
+
+        val result = analyze(container(userRow, pwdRow), pkg = "com.broker.app")
+        assertSame(user, result.usernameNode)
+        assertSame(pwd, result.passwordNode)
+    }
 }
