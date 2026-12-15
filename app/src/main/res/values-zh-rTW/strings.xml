@@ -457,4 +457,7 @@
     <string name="bt_typing_in_progress">正在敲入…</string>
     <string name="bt_typed_password_toast">✅ 已透過藍牙鍵盤將密碼敲入「%1$s」</string>
     <string name="bt_type_failed_toast">傳送按鍵失敗，請確認電腦藍牙仍保持連線狀態</string>
+    <string name="richart_missing_field">請確認 Richart 帳號與附加欄位「User ID」已設定。</string>
+    <string name="richart_add_login">新增 Richart 帳密</string>
+    <string name="richart_add_login_hint">帳號填使用者代號，User ID 填身分證字號</string>
 </resources>

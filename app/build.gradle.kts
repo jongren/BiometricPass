@@ -49,8 +49,8 @@ android {
         targetSdk = 36
         // Versioning policy: increment versionCode monotonically for every Play/APK release;
         // use MAJOR.MINOR.PATCH for versionName.
-        versionCode = 8
-        versionName = "1.3.1"
+        versionCode = 9
+        versionName = "1.3.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {

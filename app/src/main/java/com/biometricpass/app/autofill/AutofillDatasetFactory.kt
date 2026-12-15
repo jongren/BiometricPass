@@ -32,6 +32,7 @@ import java.util.regex.Pattern
  */
 data class AutofillTargetRequest(
     val credentialId: Long = 0L,
+    val isRichartLogin: Boolean = false,
     val targetPackage: String = "",
     val targetWebDomain: String = "",
     val liveUsernameText: String = "",
@@ -69,6 +70,7 @@ data class AutofillTargetRequest(
     fun writeToIntent(intent: Intent) {
         intent.apply {
             putExtra(EXTRA_CREDENTIAL_ID, credentialId)
+            putExtra(EXTRA_RICHART_LOGIN, isRichartLogin)
             putExtra(EXTRA_TARGET_PACKAGE, targetPackage)
             putExtra(EXTRA_TARGET_WEB_DOMAIN, targetWebDomain)
             putExtra(EXTRA_USERNAME_AUTOFILL_ID, usernameAutofillId)
@@ -95,6 +97,7 @@ data class AutofillTargetRequest(
     }
 
     companion object {
+        private const val EXTRA_RICHART_LOGIN = "extra_richart_login"
         const val EXTRA_CREDENTIAL_ID = "extra_credential_id"
         const val EXTRA_TARGET_PACKAGE = "extra_target_package"
         const val EXTRA_TARGET_WEB_DOMAIN = "extra_target_web_domain"
@@ -190,6 +193,7 @@ data class AutofillTargetRequest(
 
             return AutofillTargetRequest(
                 credentialId = credentialId,
+                isRichartLogin = intent.getBooleanExtra(EXTRA_RICHART_LOGIN, false),
                 targetPackage = targetPackage,
                 targetWebDomain = targetWebDomain,
                 liveUsernameText = liveParsed?.usernameText.orEmpty(),
@@ -224,7 +228,9 @@ data class AutofillTargetRequest(
 object AutofillDatasetFactory {
 
     val MATCH_ALL_PATTERN: Pattern = Pattern.compile(".*", Pattern.DOTALL)
-    val NON_BLANK_PATTERN: Pattern = Pattern.compile("\\S+")
+    // RegexValidator evaluates Pattern.matcher(value).matches() against the entire string;
+    // `.*\S.*` with DOTALL accepts passwords containing spaces while rejecting blank/whitespace values.
+    val NON_BLANK_PATTERN: Pattern = Pattern.compile(".*\\S.*", Pattern.DOTALL)
 
     @SuppressLint("RestrictedApi")
     fun buildAuthenticatedTriggerDataset(
@@ -302,7 +308,8 @@ object AutofillDatasetFactory {
             editableIds = target.allEditableAutofillIds,
             username = entity.username,
             password = plainPassword,
-            extraFields = extraFields
+            extraFields = extraFields,
+            isRichartLogin = target.isRichartLogin
         )
         if (fieldValues.values.none { it != null }) return null
 
@@ -420,18 +427,20 @@ object AutofillDatasetFactory {
         editableIds: List<Id>,
         username: String,
         password: String,
-        extraFields: List<ExtraField> = emptyList()
+        extraFields: List<ExtraField> = emptyList(),
+        isRichartLogin: Boolean = false
     ): Map<Id, String?> {
         val fieldValues = LinkedHashMap<Id, String?>()
 
         // Resolve (primaryAccount, secondaryAccount) when a 3-field login form has secondaryUsernameId:
         // Supports BOTH storage styles:
-        // - Style A: `username` = National ID (`A123456789`), `extraFields` has `User ID` (`jongren88`)
-        // - Style B: `username` = User ID (`jongren88`), `extraFields` has `身分證字號` (`A123456789`)
+        // - username = login account, extra "User ID" or "身分證字號" = national ID
+        // - username = national ID, explicitly named extra "使用者代號" = login account
         val (primaryAccount, secondaryAccount) = resolveAccountPair(
             username = username,
             extraFields = extraFields,
-            hasSecondarySlot = secondaryUsernameId != null && secondaryUsernameId != usernameId
+            hasSecondarySlot = isRichartLogin || (secondaryUsernameId != null && secondaryUsernameId != usernameId),
+            requireNamedExtra = isRichartLogin
         )
 
         // 1) Primary Username / National ID field
@@ -452,6 +461,9 @@ object AutofillDatasetFactory {
         if (passwordId != null && password.isNotBlank()) {
             fieldValues[passwordId] = password
         }
+
+        // A missing bank identifier must never fall back to the password or another field.
+        if (isRichartLogin) return fieldValues
 
         // 3) Currently focused field (never inject a password into a known username/ID slot!)
         if (focusedId != null &&
@@ -485,35 +497,38 @@ object AutofillDatasetFactory {
     private fun resolveAccountPair(
         username: String,
         extraFields: List<ExtraField>,
-        hasSecondarySlot: Boolean
+        hasSecondarySlot: Boolean,
+        requireNamedExtra: Boolean
     ): Pair<String, String> {
         val cleanUser = username.trim()
-        if (!hasSecondarySlot || extraFields.isEmpty()) {
-            return cleanUser to ""
-        }
+        if (!hasSecondarySlot) return cleanUser to ""
 
         val nonEmptyExtras = extraFields.filter { it.value.isNotBlank() }
-        if (nonEmptyExtras.isEmpty()) return cleanUser to ""
+        if (nonEmptyExtras.isEmpty()) return if (requireNamedExtra) "" to cleanUser else cleanUser to ""
 
-        // Check if the user stored National ID (`身分證字號`) in extraFields and User ID in `username`
+        // "User ID" is the vault's ID document label for bank logins. This convention
+        // applies to saved data only, not to HTML IDs or native input hints.
+        val userIdExtra = nonEmptyExtras.firstOrNull {
+            it.label.trim().lowercase() in setOf("user id", "userid", "user_id", "user-id")
+        }
         val explicitNatIdExtra = nonEmptyExtras.firstOrNull { ef ->
             val lower = ef.label.trim().lowercase()
             LoginFormAnalyzer.NATIONAL_ID_KEYWORDS.any { lower.contains(it) } ||
                 lower == "id number"
-        }
+        } ?: userIdExtra
         val explicitUserCodeExtra = nonEmptyExtras.firstOrNull { ef ->
             val lower = ef.label.trim().lowercase()
-            LoginFormAnalyzer.USER_ID_CODE_KEYWORDS.any { lower.contains(it) } ||
-                lower == "user id"
+            ef !== explicitNatIdExtra && LoginFormAnalyzer.USER_ID_CODE_KEYWORDS.any { lower.contains(it) }
         }
 
         return when {
-            explicitNatIdExtra != null && explicitUserCodeExtra != null && cleanUser.isBlank() ->
+            explicitNatIdExtra != null && explicitUserCodeExtra != null && (requireNamedExtra || cleanUser.isBlank()) ->
                 explicitNatIdExtra.value.trim() to explicitUserCodeExtra.value.trim()
-            explicitNatIdExtra != null && cleanUser.isNotBlank() ->
+            explicitNatIdExtra != null && (requireNamedExtra || cleanUser.isNotBlank()) ->
                 explicitNatIdExtra.value.trim() to cleanUser
             explicitUserCodeExtra != null ->
                 cleanUser to explicitUserCodeExtra.value.trim()
+            requireNamedExtra -> "" to cleanUser
             else -> {
                 // Fallback: use the first non-PIN / non-note extra field as the secondary login ID
                 val candidate = nonEmptyExtras.firstOrNull { ef ->

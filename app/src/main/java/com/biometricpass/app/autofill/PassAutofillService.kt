@@ -32,7 +32,6 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.regex.Pattern
 
@@ -40,7 +39,7 @@ import java.util.regex.Pattern
  * Native AutofillService following official Android `AutofillService` best practices:
  * - Only monitors real login / password forms (`passwordId != null`) or explicit two-step login
  *   username screens that already have saved credentials (plus explicit `FLAG_MANUAL_REQUEST`).
- * - Strictly attaches [SaveInfo] ONLY when an explicit password field (`passwordId != null`) exists
+ * - Strictly attaches immediate [SaveInfo] ONLY when a strong password field (`savePasswordId`) exists
  *   and validates that the password field is non-blank, preventing false save prompts in chat apps
  *   (e.g. LINE) or news/content webpages.
  */
@@ -108,7 +107,7 @@ class PassAutofillService : AutofillService() {
         // Cache any unmasked account / User ID text visible on verified credential forms so if
         // the target App masks the field with '*' on submit, onSaveRequest can recover it.
         // (Manual requests on non-credential screens are never cached.)
-        val unmaskedVisibleInputs = if (parsed.hasCredentialFields) {
+        val unmaskedVisibleInputs = if (parsed.savePasswordId != null || parsed.canDelaySaveUsername) {
             buildList {
                 if (parsed.usernameText.isNotBlank()) add(parsed.usernameText)
                 if (parsed.secondaryUsernameText.isNotBlank()) add(parsed.secondaryUsernameText)
@@ -153,15 +152,17 @@ class PassAutofillService : AutofillService() {
         }
 
         val app = application as BiometricPassApp
-        val inlineSpecs: List<InlinePresentationSpec> = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            request.inlineSuggestionsRequest?.inlinePresentationSpecs.orEmpty()
+        // Firstrade's React Native login can lose inline suggestions on focus changes
+        // (observed with Samsung Keyboard on Android 16). Use the framework menu for this app.
+        val inlineSpecs: List<InlinePresentationSpec>
+        val maxInlineSuggestions: Int
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && parsed.packageName != "com.firstrade.android") {
+            val inlineRequest = request.inlineSuggestionsRequest
+            inlineSpecs = inlineRequest?.inlinePresentationSpecs.orEmpty()
+            maxInlineSuggestions = inlineRequest?.maxSuggestionCount ?: 0
         } else {
-            emptyList()
-        }
-        val maxInlineSuggestions: Int = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            request.inlineSuggestionsRequest?.maxSuggestionCount ?: 0
-        } else {
-            0
+            inlineSpecs = emptyList()
+            maxInlineSuggestions = 0
         }
 
         val fillJob = serviceScope.launch {
@@ -189,28 +190,24 @@ class PassAutofillService : AutofillService() {
                 val hasSignatureBlocked = lookup.hasSignatureBlocked
                 val totalVaultCount = lookup.totalVaultCount
 
-                // On a screen with NO password field (e.g. standalone email box): do not show chips
-                // unless we already have saved credentials for this app/domain (2-step login step 1).
-                // On Android 12+ (API 31+), attach FLAG_DELAY_SAVE so 2-step login step 1 preserves
-                // the typed username into step 2 without ever showing a premature save prompt.
+                if (parsed.requiresSavedMatch && matchedCredentials.isEmpty() && !isManualRequest) {
+                    ensureActive()
+                    respond(null)
+                    return@launch
+                }
+
+                // Ambiguous email-only screens require a saved match. Explicit username semantics
+                // also allow opening the vault picker before a new app/domain association is saved.
+                // Their username is retained below using FLAG_DELAY_SAVE (available since API 29).
                 if (!parsed.hasPasswordField &&
                     parsed.secondaryUsernameId == null &&
+                    !parsed.canDelaySaveUsername &&
                     !isManualRequest &&
                     matchedCredentials.isEmpty() &&
                     !hasSignatureBlocked
                 ) {
                     ensureActive()
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && parsed.usernameId != null) {
-                        val delaySave = SaveInfo.Builder(
-                            SaveInfo.SAVE_DATA_TYPE_USERNAME,
-                            arrayOf(parsed.usernameId)
-                        )
-                            .setFlags(SaveInfo.FLAG_DELAY_SAVE)
-                            .build()
-                        respond(FillResponse.Builder().setSaveInfo(delaySave).build())
-                    } else {
-                        respond(null)
-                    }
+                    respond(null)
                     return@launch
                 }
 
@@ -233,15 +230,8 @@ class PassAutofillService : AutofillService() {
                  * Adds one authenticated Dataset per target [AutofillId] (sharing the category's
                  * single [InlinePresentationSpec]).
                  *
-                 * WHY PER-FIELD DATASETS ARE ESSENTIAL FOR ALL CHIPS (`🔐`, `🔍`, AND `✨`):
-                 * 1. Android's `AutofillSession` / `InlineSuggestionFactory` tracks per-field
-                 *    inline `ViewState` (`0x2000` bit). Combining multiple `AutofillId`s into a
-                 *    single Dataset with 4-arg `setValue(...)` leaves secondary fields stuck at
-                 *    `state: 2` (suppressing inline chips when moving focus in React Native apps
-                 *    such as Firstrade).
-                 * 2. Android only runs `onFillRequest` ONCE for a multi-field form, so per-field
-                 *    Datasets guarantee the launched `PendingIntent` always receives the exact
-                 *    `activeFieldId` where the user's cursor currently sits.
+                 * Android can reuse one response across focus changes. Separate datasets let
+                 * both the menu and the keyboard pass the selected field's ID to the activity.
                  */
                 fun addPerFieldSlotDatasets(
                     category: String,
@@ -320,12 +310,34 @@ class PassAutofillService : AutofillService() {
                             targetWebDomain = parsed.webDomain,
                             usernameAutofillId = parsed.usernameId,
                             secondaryUsernameAutofillId = parsed.secondaryUsernameId,
+                            isRichartLogin = parsed.isRichartLogin,
                             passwordAutofillId = parsed.passwordId,
                             allPasswordAutofillIds = ArrayList(parsed.generatorPasswordIds),
                             focusedAutofillId = credentialFocusId,
                             allEditableAutofillIds = ArrayList(targetIds),
                             slotSessionToken = sessionToken,
                             slotCategory = AutofillSlotProvider.CATEGORY_CREDENTIAL
+                        )
+                    }
+                }
+
+                // Some Richart WebView versions keep the Activity and WebView alive after
+                // submission. Offer an explicit save action even if Android never commits.
+                if (parsed.isRichartLogin && matchedCredentials.isEmpty() && !hasSignatureBlocked) {
+                    addPerFieldSlotDatasets(
+                        category = AutofillSlotProvider.CATEGORY_RICHART_SAVE,
+                        title = getString(R.string.richart_add_login),
+                        subtitle = getString(R.string.richart_add_login_hint),
+                        fieldIds = targetIds,
+                        filterPattern = AutofillDatasetFactory.MATCH_ALL_PATTERN
+                    ) { fieldId ->
+                        GenerateAndSaveActivity.createIntent(
+                            context = this@PassAutofillService,
+                            targetPackage = parsed.packageName,
+                            targetWebDomain = parsed.webDomain,
+                            focusedAutofillId = fieldId,
+                            isAutofillSave = true,
+                            isRichartEntry = true
                         )
                     }
                 }
@@ -362,6 +374,7 @@ class PassAutofillService : AutofillService() {
                             targetWebDomain = parsed.webDomain,
                             usernameAutofillId = parsed.usernameId,
                             secondaryUsernameAutofillId = parsed.secondaryUsernameId,
+                            isRichartLogin = parsed.isRichartLogin,
                             passwordAutofillId = parsed.passwordId,
                             allPasswordAutofillIds = ArrayList(parsed.generatorPasswordIds),
                             focusedAutofillId = activeFieldId,
@@ -375,7 +388,7 @@ class PassAutofillService : AutofillService() {
                 // 3. Password generator chip when a password field exists (or manual request).
                 //    Generated passwords go ONLY to new/confirm password boxes, never to the old/current
                 //    password box of a change-password form (even if the chip is tapped from there).
-                if (parsed.hasPasswordField || isManualRequest) {
+                if ((parsed.hasPasswordField && !parsed.requiresSavedMatch) || isManualRequest) {
                     val oldPasswordIds = parsed.allPasswordIds.toSet() - parsed.generatorPasswordIds.toSet()
                     val genTargetIds = if (matchedCredentials.isEmpty()) {
                         targetIds
@@ -412,21 +425,53 @@ class PassAutofillService : AutofillService() {
                     }
                 }
 
-                // 4. Register SaveInfo ONLY when an explicit password field exists
-                val pwdId = parsed.passwordId
-                if (pwdId != null) {
-                    val previousUsernameId = if (parsed.usernameId == null && fillContexts.size > 1) {
-                        withContext(Dispatchers.Default) {
-                            fillContexts.dropLast(1).asReversed().firstNotNullOfOrNull { ctx ->
-                                ctx.structure?.let { AssistStructureParser.parse(it, packageName).usernameId }
-                            }
+                // Filling and saving intentionally have different confidence thresholds.
+                // A nearby "forgot password" label or visible-password keyboard alone cannot save.
+                // A WebView (such as Richart) may expose only one virtual field per request;
+                // recover earlier IDs strictly for SaveInfo (never as targets in a fill dataset),
+                // including when the user edits an identifier field after focusing the password box.
+                var effectiveSavePwdId = parsed.savePasswordId
+                var effectiveTriggerId = parsed.saveTriggerId
+                var effectiveUsernameId = parsed.usernameId
+                var secondaryId = parsed.secondaryUsernameId
+                if (fillContexts.size > 1 && (
+                        effectiveUsernameId == null ||
+                            (parsed.isRichartLogin && (secondaryId == null || effectiveSavePwdId == null))
+                        )
+                ) {
+                    for (ctx in fillContexts.dropLast(1).asReversed()) {
+                        val structure = ctx.structure ?: continue
+                        val previous = AssistStructureParser.parse(structure, packageName)
+                        if (previous.packageName != parsed.packageName ||
+                            !previous.webDomain.equals(parsed.webDomain, ignoreCase = true) ||
+                            previous.isRichartLogin != parsed.isRichartLogin
+                        ) {
+                            break
                         }
-                    } else {
-                        null
+                        if (parsed.isRichartLogin) {
+                            if (effectiveSavePwdId == null && previous.savePasswordId != null) {
+                                effectiveSavePwdId = previous.savePasswordId
+                            }
+                            if (effectiveTriggerId == null && previous.saveTriggerId != null) {
+                                effectiveTriggerId = previous.saveTriggerId
+                            }
+                            if (effectiveUsernameId == null) effectiveUsernameId = previous.usernameId
+                            if (secondaryId == null) secondaryId = previous.secondaryUsernameId
+                            if (effectiveSavePwdId != null && effectiveUsernameId != null && secondaryId != null) {
+                                break
+                            }
+                        } else {
+                            if (previous.hasPasswordField) break
+                            if (!previous.canDelaySaveUsername) continue
+                            if (effectiveUsernameId == null) effectiveUsernameId = previous.usernameId
+                            if (effectiveUsernameId != null) break
+                        }
                     }
-                    val effectiveUsernameId = parsed.usernameId ?: previousUsernameId
+                }
 
-                    val saveType = if (effectiveUsernameId != null) {
+                val pwdId = effectiveSavePwdId
+                if (pwdId != null) {
+                    val saveType = if (effectiveUsernameId != null || secondaryId != null) {
                         SaveInfo.SAVE_DATA_TYPE_USERNAME or SaveInfo.SAVE_DATA_TYPE_PASSWORD
                     } else {
                         SaveInfo.SAVE_DATA_TYPE_PASSWORD
@@ -436,11 +481,14 @@ class PassAutofillService : AutofillService() {
                         .setValidator(RegexValidator(pwdId, AutofillDatasetFactory.NON_BLANK_PATTERN))
                         .setFlags(SaveInfo.FLAG_SAVE_ON_ALL_VIEWS_INVISIBLE)
 
+                    effectiveTriggerId?.let { saveBuilder.setTriggerId(it) }
+
                     val optionalIds = buildList {
-                        if (effectiveUsernameId != null && effectiveUsernameId != pwdId) {
-                            add(effectiveUsernameId)
+                        val userId = effectiveUsernameId
+                        if (userId != null && userId != pwdId) {
+                            add(userId)
                         }
-                        val secId = parsed.secondaryUsernameId
+                        val secId = secondaryId
                         if (secId != null && secId != pwdId && !contains(secId)) {
                             add(secId)
                         }
@@ -449,7 +497,7 @@ class PassAutofillService : AutofillService() {
                                 add(extraPwdId)
                             }
                         }
-                        if (effectiveUsernameId == null) {
+                        if (userId == null && !parsed.isRichartLogin) {
                             val pwdIndex = parsed.allEditableIds.indexOf(pwdId)
                             val fallbackCompanion = if (pwdIndex > 0) {
                                 parsed.allEditableIds[pwdIndex - 1]
@@ -466,14 +514,22 @@ class PassAutofillService : AutofillService() {
                     }
 
                     responseBuilder.setSaveInfo(saveBuilder.build())
-                } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && parsed.usernameId != null) {
-                    val delaySave = SaveInfo.Builder(
-                        SaveInfo.SAVE_DATA_TYPE_USERNAME,
-                        arrayOf(parsed.usernameId)
-                    )
-                        .setFlags(SaveInfo.FLAG_DELAY_SAVE)
-                        .build()
-                    responseBuilder.setSaveInfo(delaySave)
+                } else if (parsed.canDelaySaveUsername && !parsed.hasPasswordField) {
+                    // The second Richart step exposes only secondaryUsernameId.
+                    val identifiers = listOfNotNull(parsed.usernameId, parsed.secondaryUsernameId).distinct()
+                    if (identifiers.isNotEmpty()) {
+                        val delaySave = SaveInfo.Builder(
+                            SaveInfo.SAVE_DATA_TYPE_USERNAME,
+                            identifiers.toTypedArray()
+                        )
+                            .setFlags(SaveInfo.FLAG_DELAY_SAVE)
+                            .build()
+                        responseBuilder.setSaveInfo(delaySave)
+                    } else if (!addedAnyDataset) {
+                        ensureActive()
+                        respond(null)
+                        return@launch
+                    }
                 } else if (!addedAnyDataset) {
                     ensureActive()
                     respond(null)
@@ -521,15 +577,28 @@ class PassAutofillService : AutofillService() {
             if (resolvedDomain.isBlank() && parsed.webDomain.isNotBlank()) {
                 resolvedDomain = parsed.webDomain
             }
-            if (resolvedPassword.isBlank() && parsed.passwordText.isNotBlank()) {
+            if (parsed.packageName != resolvedPackage ||
+                !parsed.webDomain.equals(resolvedDomain, ignoreCase = true)) continue
+            if (parsed.savePasswordId == null && !parsed.canDelaySaveUsername && !parsed.isRichartLogin) continue
+            if (resolvedPassword.isBlank() && parsed.savePasswordId != null && parsed.passwordText.isNotBlank()) {
                 resolvedPassword = parsed.passwordText
                 anyNumericPasswordField = parsed.isNumericPasswordFocus ||
                     parsed.capturedFields.any { it.isPasswordMask && it.isNumericPassword }
             }
-            if (parsed.usernameText.isNotBlank()) {
+            // Bank forms present the document first. Store the login account as the
+            // username and the document as the encrypted User ID extra.
+            if (parsed.hasBankIdentifiers) {
+                if (parsed.secondaryUsernameText.isNotBlank()) {
+                    usernameCandidatesNewestFirst.add(parsed.secondaryUsernameText)
+                }
+                if (parsed.usernameText.isNotBlank()) {
+                    secondaryUsernameCandidatesNewestFirst.add(parsed.usernameText)
+                    resolvedSecondaryLabel = getString(R.string.tag_user_id)
+                }
+            } else if (parsed.usernameText.isNotBlank()) {
                 usernameCandidatesNewestFirst.add(parsed.usernameText)
             }
-            if (parsed.secondaryUsernameText.isNotBlank()) {
+            if (!parsed.hasBankIdentifiers && parsed.secondaryUsernameText.isNotBlank()) {
                 secondaryUsernameCandidatesNewestFirst.add(parsed.secondaryUsernameText)
                 if (resolvedSecondaryLabel.isBlank() && parsed.secondaryUsernameLabel.isNotBlank()) {
                     resolvedSecondaryLabel = parsed.secondaryUsernameLabel

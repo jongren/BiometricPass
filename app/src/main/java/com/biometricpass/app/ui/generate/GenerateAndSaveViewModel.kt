@@ -108,7 +108,8 @@ class GenerateAndSaveViewModel(application: Application) : AndroidViewModel(appl
         saveSecretToken: String?,
         sessionDekAtLaunch: SecretKey?,
         isCompactFillMode: Boolean,
-        isFromAutofillSave: Boolean
+        isFromAutofillSave: Boolean,
+        isRichartEntry: Boolean = false
     ) {
         if (initialized) return
         initialized = true
@@ -120,7 +121,9 @@ class GenerateAndSaveViewModel(application: Application) : AndroidViewModel(appl
         val isPinLike = savePayload?.isPinLike == true
         val capturedFields = savePayload?.capturedFields.orEmpty()
 
-        val initialAutoExtras = if (
+        val initialAutoExtras = if (isRichartEntry) {
+            listOf(ExtraField(label = app.getString(R.string.tag_user_id), value = "", isSecret = true))
+        } else if (
             relayedSecondaryUser.isNotEmpty() &&
             !relayedSecondaryUser.equals(initialUsername.trim(), ignoreCase = true)
         ) {
@@ -138,7 +141,7 @@ class GenerateAndSaveViewModel(application: Application) : AndroidViewModel(appl
         val startCustomMode = relayedPassword.isNotBlank() || isFromAutofillSave || credentialId > 0L
         val startPassword = when {
             relayedPassword.isNotBlank() -> relayedPassword
-            credentialId > 0L -> ""
+            credentialId > 0L || isRichartEntry -> ""
             else -> PasswordGenerator.generate(
                 length = 16,
                 useUppercase = true,
@@ -174,6 +177,7 @@ class GenerateAndSaveViewModel(application: Application) : AndroidViewModel(appl
             webDomain = initialWebDomain,
             username = initialUsername,
             password = startPassword,
+            showPassword = !isRichartEntry,
             selectedMode = if (startCustomMode) 1 else 0,
             isCompactFillMode = isCompactFillMode,
             isFromAutofillSave = isFromAutofillSave,

@@ -309,6 +309,13 @@ class AuthAndPickActivity : AppCompatActivity() {
                 return
             }
 
+            if (target.isRichartLogin) {
+                Toast.makeText(this, R.string.richart_missing_field, Toast.LENGTH_LONG).show()
+                setResult(Activity.RESULT_CANCELED)
+                finish()
+                return
+            }
+
             // 2. Editable ACTION_PROCESS_TEXT selection replacement (no clipboard touch)
             if (target.canReplaceProcessText) {
                 Toast.makeText(
@@ -358,6 +365,7 @@ class AuthAndPickActivity : AppCompatActivity() {
             targetWebDomain: String = "",
             usernameAutofillId: AutofillId? = null,
             secondaryUsernameAutofillId: AutofillId? = null,
+            isRichartLogin: Boolean = false,
             passwordAutofillId: AutofillId? = null,
             allPasswordAutofillIds: ArrayList<AutofillId>? = null,
             focusedAutofillId: AutofillId? = null,
@@ -374,6 +382,7 @@ class AuthAndPickActivity : AppCompatActivity() {
                     targetWebDomain = targetWebDomain,
                     usernameAutofillId = usernameAutofillId,
                     secondaryUsernameAutofillId = secondaryUsernameAutofillId,
+                    isRichartLogin = isRichartLogin,
                     passwordAutofillId = passwordAutofillId,
                     allPasswordAutofillIds = allPasswordAutofillIds.orEmpty(),
                     focusedAutofillId = focusedAutofillId,

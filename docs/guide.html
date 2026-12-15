@@ -757,7 +757,7 @@
                 <div class="mini-card">
                     <div class="mini-card-icon">🏛️</div>
                     <h3>網銀三欄（身分證＋使用者代號＋密碼）</h3>
-                    <p>例如台新等行動銀行：儲存時，「帳號」填<strong>身分證字號</strong>，並在下方「加密附加欄位」新增一欄 <strong>User ID（使用者代號）</strong>。下次登入點一下 <code>🔐</code>，三格會各自精準對位一次填滿！若只想單獨填某格，也可點 <code>🔍</code> 展開按 <span class="ui-tag">填入此欄</span>。</p>
+                    <p>例如台新行動銀行、Richart 等：儲存時，「帳號」填<strong>使用者代號</strong>，並在下方「加密附加欄位」新增一欄 <strong>User ID</strong> 填入<strong>身分證字號</strong>（舊資料若反過來將附加欄命名為「使用者代號」也同樣相容）。下次登入點一下 <code>🔐</code> 即可自動對位填入（若像 Richart 每次僅開放單一欄位，依序點選各格自動填入即可），也能點 <code>🔍</code> 展開按 <span class="ui-tag">填入此欄</span>。</p>
                 </div>
                 <div class="mini-card">
                     <div class="mini-card-icon">💳</div>
@@ -908,6 +908,17 @@
                 <summary>Q5：怎麼知道我存的密碼夠不夠安全、有沒有重複共用？</summary>
                 <div class="faq-ans">
                     點首頁右上角選單 <span class="ui-tag">⋮ → 密碼健康檢查</span>，App 會在手機記憶體內<strong>純離線</strong>幫你抓出「多個網站共用同一組密碼」、「太短太簡單」或「超過一年沒換」的密碼，不會傳送任何一個字到網路上。
+                </div>
+            </details>
+
+            <details class="faq">
+                <summary>Q6：為什麼部分網銀或 App（例如 Richart 等）登入成功後，沒有自動跳出「是否儲存密碼」？該怎麼存進去？</summary>
+                <div class="faq-ans">
+                    部分網銀或採用內嵌網頁架構的 App，基於自身安全設計，登入時不會向 Android 系統發送標準的「表單送出完成」訊號，因此系統不會自動彈出詢問儲存視窗。<br /><br />
+                    <strong>遇到不會自動提示儲存的 App，只要在登入頁「先跳轉新增、再自動填入」就能輕鬆解決：</strong><br />
+                    ① <strong>從登入頁跳到 BiometricPass 新增</strong>：在該 App 的登入畫面點一下輸入框，點選鍵盤上方或下拉選單中的 <span class="ui-tag">✨ 產生新密碼</span>（在 Richart 登入頁會直接顯示 <span class="ui-tag">新增 Richart 帳密</span>；若未出現選單，也可直接打開 BiometricPass 首頁點右下角 <span class="ui-tag">＋</span> 綁定該 App）。<br />
+                    ② <strong>填寫帳密並刷指紋儲存</strong>：切換至 <strong>「手動輸入自訂密碼」</strong> 填好帳號與密碼（若是三欄網銀，<strong>帳號填「使用者代號」</strong>，下方加密附加欄位 <strong>User ID 填「身分證字號」</strong>），儲存後會自動回到原登入畫面。<br />
+                    ③ <strong>透過自動填入登入</strong>：回到登入頁點一下輸入框，選取剛存好的 <span class="ui-tag">🔐 填入帳密</span>（若該 App 如 Richart 每次僅開放單一欄位，只要依序點選各欄位自動填入），就能安全又快速地完成登入！
                 </div>
             </details>
         </section>
@@ -1069,7 +1080,7 @@
                 <div class="mini-card">
                     <div class="mini-card-icon">🏛️</div>
                     <h3>3-Field Bank Forms</h3>
-                    <p>Store your primary ID in <strong>Username</strong> and add your <strong>User ID</strong> under <strong>Encrypted Extra Fields</strong>. BiometricPass fills all three boxes in one tap, or lets you fill any single box via <span class="ui-tag">Fill Here</span>.</p>
+                    <p>Store your login account in <strong>Username</strong> and add your national ID as <strong>User ID</strong> under <strong>Encrypted Extra Fields</strong>. BiometricPass fills all three boxes accurately (or fills each box one by one on single-field WebView banking apps like Richart), and also supports <span class="ui-tag">Fill Here</span> from the picker.</p>
                 </div>
                 <div class="mini-card">
                     <div class="mini-card-icon">💳</div>
@@ -1185,6 +1196,17 @@
                 <summary>Q3: What if my Backup Key QR code is lost or seen by someone else?</summary>
                 <div class="faq-ans">
                     Open BiometricPass and tap <span class="ui-tag">⋮ → Reset Backup Key</span>. Your vault will re-encrypt under a brand-new key and the old QR code stops working immediately. Save the new Backup Key and export a fresh <code>.bpass</code> backup afterwards.
+                </div>
+            </details>
+
+            <details class="faq">
+                <summary>Q4: Why don't some banking or web-based apps (e.g., Richart) ask to save my password after signing in—and how can I save them?</summary>
+                <div class="faq-ans">
+                    Some banking and single-page web apps verify logins internally without sending Android a standard form-submission event, so Android never triggers the automatic save prompt.<br /><br />
+                    <strong>You can easily save and autofill these logins right from the sign-in screen:</strong><br />
+                    1. <strong>Jump to BiometricPass from the login box</strong>: Tap an input box on the app's login screen and choose <span class="ui-tag">✨ New Password</span> (or <span class="ui-tag">Add Richart login</span> on Richart; you can also open BiometricPass directly and tap <span class="ui-tag">＋</span> to bind the app).<br />
+                    2. <strong>Save your credentials</strong>: Switch to <strong>Custom Password</strong>, enter your login account and password (for 3-field banks, put your login account in <strong>Username</strong> and your national ID in the encrypted <strong>User ID</strong> extra field), and verify your fingerprint to save.<br />
+                    3. <strong>Sign in via Autofill</strong>: Return to the login screen and tap <span class="ui-tag">🔐 Fill</span> on the input field (or tap each box one by one if the app exposes one field at a time) to fill and sign in effortlessly!
                 </div>
             </details>
         </section>

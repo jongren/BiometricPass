@@ -33,13 +33,19 @@ object AssistStructureParser {
         val secondaryUsernameText: String = "",
         val passwordText: String,
         val capturedFields: List<CapturedFormField> = emptyList(),
-        val isNumericPasswordFocus: Boolean = false
+        val isNumericPasswordFocus: Boolean = false,
+        val savePasswordId: AutofillId? = null,
+        val saveTriggerId: AutofillId? = null,
+        val canDelaySaveUsername: Boolean = false,
+        val isRichartLogin: Boolean = false,
+        val hasBankIdentifiers: Boolean = false,
+        val requiresSavedMatch: Boolean = false
     ) {
         val hasPasswordField: Boolean
             get() = passwordId != null
 
         val hasCredentialFields: Boolean
-            get() = passwordId != null || usernameId != null
+            get() = passwordId != null || usernameId != null || secondaryUsernameId != null
     }
 
     val BROWSER_PACKAGES = setOf(
@@ -183,7 +189,13 @@ object AssistStructureParser {
             secondaryUsernameText = analysis.secondaryUsernameText,
             passwordText = analysis.passwordText,
             capturedFields = analysis.capturedFields,
-            isNumericPasswordFocus = analysis.isNumericPasswordFocus
+            isNumericPasswordFocus = analysis.isNumericPasswordFocus,
+            savePasswordId = analysis.savePasswordNode.autofillId(),
+            saveTriggerId = analysis.saveTriggerNode.autofillId(),
+            canDelaySaveUsername = analysis.canDelaySaveUsername,
+            isRichartLogin = analysis.isRichartLogin,
+            hasBankIdentifiers = analysis.hasBankIdentifiers,
+            requiresSavedMatch = analysis.requiresSavedMatch
         )
     }
 

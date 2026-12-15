@@ -52,4 +52,5 @@ AGENTS.md
 .gemini/
 .claude/
 docs/PLAY_STORE_RELEASE_KIT.md
+docs/autofill-regression-analysis.md
 docs/store-assets/

@@ -56,7 +56,13 @@ class GenerateAndSaveActivity : AppCompatActivity() {
         }
 
         val app = application as BiometricPassApp
-        val target = AutofillTargetRequest.fromIntent(intent, packageName, needLiveText = true)
+        val isRichartEntry = intent.getBooleanExtra(EXTRA_RICHART_ENTRY, false)
+        // Manual entry starts blank. Do not import a masked identifier as the username
+        // or treat the focused bank field as a generated-password destination.
+        val request = AutofillTargetRequest.fromIntent(
+            intent, packageName, allowActiveAppFallback = !isRichartEntry, needLiveText = !isRichartEntry
+        )
+        val target = if (isRichartEntry) request.copy(focusedAutofillId = null) else request
         val initialUsername = target.liveUsernameText.ifBlank {
             intent.getStringExtra(EXTRA_INITIAL_USERNAME).orEmpty()
         }
@@ -84,7 +90,8 @@ class GenerateAndSaveActivity : AppCompatActivity() {
             saveSecretToken = intent.getStringExtra(EXTRA_SAVE_SECRET_TOKEN),
             sessionDekAtLaunch = sessionDekAtLaunch,
             isCompactFillMode = isCompactFillMode,
-            isFromAutofillSave = isFromAutofillSave
+            isFromAutofillSave = isFromAutofillSave,
+            isRichartEntry = isRichartEntry
         )
 
         setContent {
@@ -254,11 +261,13 @@ class GenerateAndSaveActivity : AppCompatActivity() {
                 Toast.LENGTH_SHORT
             ).show()
         }
-        setResult(Activity.RESULT_OK)
+        // A save-only action has no authenticated Dataset to return to the framework.
+        setResult(if (intent.getBooleanExtra(EXTRA_RICHART_ENTRY, false)) Activity.RESULT_CANCELED else Activity.RESULT_OK)
         finish()
     }
 
     companion object {
+        private const val EXTRA_RICHART_ENTRY = "extra_richart_entry"
         const val EXTRA_INITIAL_TITLE = "extra_initial_title"
         const val EXTRA_INITIAL_USERNAME = "extra_initial_username"
         const val EXTRA_SAVE_SECRET_TOKEN = "extra_save_secret_token"
@@ -277,6 +286,7 @@ class GenerateAndSaveActivity : AppCompatActivity() {
             allPasswordAutofillIds: ArrayList<AutofillId>? = null,
             focusedAutofillId: AutofillId? = null,
             isAutofillSave: Boolean = false,
+            isRichartEntry: Boolean = false,
             isProcessText: Boolean = false,
             slotSessionToken: Int = 0,
             slotCategory: String = ""
@@ -300,6 +310,7 @@ class GenerateAndSaveActivity : AppCompatActivity() {
                     intent.putExtra(EXTRA_SAVE_SECRET_TOKEN, saveSecretToken)
                 }
                 intent.putExtra(EXTRA_IS_AUTOFILL_SAVE, isAutofillSave)
+                intent.putExtra(EXTRA_RICHART_ENTRY, isRichartEntry)
             }
         }
     }

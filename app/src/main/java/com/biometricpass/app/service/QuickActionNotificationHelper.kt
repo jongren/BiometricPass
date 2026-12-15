@@ -1,5 +1,6 @@
 package com.biometricpass.app.service
 
+import android.annotation.SuppressLint
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -56,8 +57,10 @@ object QuickActionNotificationHelper {
         nm?.cancel(NOTIFICATION_ID)
     }
 
+    // Runs exclusively on Android 10 (API 29 < API 33), where POST_NOTIFICATIONS does not exist.
+    @SuppressLint("NotificationPermission")
     fun showQuickAccessNotification(context: Context, forceEnable: Boolean = true) {
-        if (!isSupported()) return
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) return
         val appContext = context.applicationContext
         if (forceEnable) {
             setDismissedByUser(appContext, false)

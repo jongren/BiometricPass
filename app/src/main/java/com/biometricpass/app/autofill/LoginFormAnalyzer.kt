@@ -87,8 +87,21 @@ object LoginFormAnalyzer {
         val secondaryUsernameText: String = "",
         val passwordText: String,
         val capturedFields: List<CapturedFormField> = emptyList(),
-        val isNumericPasswordFocus: Boolean = false
+        val isNumericPasswordFocus: Boolean = false,
+        /** Strong evidence required for SaveInfo; filling may use weaker heuristics. */
+        val savePasswordNode: FormNode? = null,
+        val saveTriggerNode: FormNode? = null,
+        val canDelaySaveUsername: Boolean = false,
+        val isRichartLogin: Boolean = false,
+        val hasBankIdentifiers: Boolean = false,
+        /** Unlabelled visible-password inputs are only offered existing matching credentials. */
+        val requiresSavedMatch: Boolean = false
     )
+
+    private const val RICHART_PACKAGE = "tw.com.taishinbank.richart"
+    private const val RICHART_ID = "normalsigningovernmentid"
+    private const val RICHART_USER = "normalsigninusername"
+    private const val RICHART_PASSWORD = "normalsigninmima"
 
     private val IGNORED_PACKAGES = setOf(
         "android",
@@ -172,6 +185,11 @@ object LoginFormAnalyzer {
     private const val HINT_USERNAME = "username"
     private const val HINT_EMAIL_ADDRESS = "emailaddress"
     private const val HINT_PHONE = "phone"
+    private val HTML_FIELD_LABEL_ATTRIBUTES = setOf("name", "id", "placeholder", "aria-label", "label")
+    private val PASSWORD_HINTS = setOf("password", "passwordauto", "passcode", "newpassword", "new-password", "current-password")
+    private val USERNAME_HINTS = setOf("username", "username-new", "newusername")
+    private val IDENTIFIER_HINTS = setOf("email", "emailaddress", "phone", "phonenumber", "tel", "phonenational")
+    private val WHITESPACE = Regex("\\s+")
 
     fun analyze(
         roots: List<FormNode>,
@@ -190,6 +208,7 @@ object LoginFormAnalyzer {
 
         // Pass 1 (Bottom-Up O(N)): Memoize editable descendant counts (capped at 2: 0, 1, or 2+)
         // and pure non-editable label texts so Pass 2 never re-walks any subtree.
+        val loginButtons = mutableListOf<FormNode>()
         val editableCountMap = IdentityHashMap<FormNode, Int>()
         val pureLabelMap = IdentityHashMap<FormNode, String>()
 
@@ -197,6 +216,14 @@ object LoginFormAnalyzer {
             if (!node.isVisible || (!isManualRequest && node.excludesDescendantsFromAutofill)) {
                 editableCountMap[node] = 0
                 return 0
+            }
+            // Buttons are not editable, so the later editable-only traversal skips them.
+            if (activityPackage == RICHART_PACKAGE && node.hasAutofillId &&
+                (node.htmlTag == "button" || (node.htmlTag == "input" &&
+                    node.htmlAttributes.any { it.first == "type" && it.second == "submit" })) &&
+                node.htmlAttributes.any { it.first == "id" && it.second == "loginbutton" }
+            ) {
+                loginButtons.add(node)
             }
             val isEdit = isEditableInputNode(node)
             var count = if (isEdit) 1 else 0
@@ -258,6 +285,12 @@ object LoginFormAnalyzer {
                 append(node.hint)
                 append(" ")
                 append(node.contentDescription)
+                for ((key, value) in node.htmlAttributes) {
+                    if (key in HTML_FIELD_LABEL_ATTRIBUTES || key == "autocomplete") {
+                        append(" ")
+                        append(value)
+                    }
+                }
                 if (node.autofillHints.isNotEmpty()) {
                     append(" ")
                     append(node.autofillHints.joinToString(" "))
@@ -353,7 +386,29 @@ object LoginFormAnalyzer {
             }
         }
 
-        val confirmedPasswordNodes = resolveConfirmedPasswordNodes(
+        // A revealed password on step 2 may have no username or label in this structure.
+        // Keep a fill-only candidate; the service must require an existing app/domain match.
+        val requiresSavedMatch = rawPasswordNodes.isEmpty() && explicitUsernameNodes.isEmpty() &&
+            visiblePasswordCandidates.isNotEmpty()
+        if (requiresSavedMatch) {
+            (visiblePasswordCandidates.firstOrNull { it.isFocused }
+                ?: visiblePasswordCandidates.singleOrNull())?.let { rawPasswordNodes.add(it) }
+        }
+
+        // Richart WebView can expose just the focused input, with a fresh virtual ID each
+        // time. All three inputs are masked. Only bind IDs from this structure.
+        fun richartField(id: String) = allEditableNodes.singleOrNull { node ->
+            node.htmlTag == "input" && node.htmlAttributes.any { it.first == "id" && it.second == id }
+        }
+        val richartId = if (detectedPackage == RICHART_PACKAGE) richartField(RICHART_ID) else null
+        val richartUser = if (detectedPackage == RICHART_PACKAGE) richartField(RICHART_USER) else null
+        val richartPassword = if (detectedPackage == RICHART_PACKAGE) richartField(RICHART_PASSWORD) else null
+        val richartFields = listOfNotNull(richartId, richartUser, richartPassword)
+        val isRichartLogin = richartFields.isNotEmpty() &&
+            (focusedNode == null || focusedNode in richartFields)
+
+        val confirmedPasswordNodes = if (isRichartLogin) listOfNotNull(richartPassword)
+        else resolveConfirmedPasswordNodes(
             allEditableNodes = allEditableNodes,
             rawPasswordNodes = rawPasswordNodes,
             explicitUsernameNodes = explicitUsernameNodes,
@@ -367,7 +422,10 @@ object LoginFormAnalyzer {
         var usernameNode: FormNode? = null
         var secondaryUsernameNode: FormNode? = null
 
-        if (passwordNode != null) {
+        if (isRichartLogin) {
+            usernameNode = richartId
+            secondaryUsernameNode = richartUser
+        } else if (passwordNode != null) {
             val pwdIsWeb = isWebNode(passwordNode)
             val pwdIdx = allEditableNodes.indexOf(passwordNode)
             val precedingIdentifierNodes = allEditableNodes
@@ -423,12 +481,15 @@ object LoginFormAnalyzer {
             usernameNode = explicitUsernameNodes.firstOrNull()
         }
 
-        val secondaryUsernameLabel = secondaryUsernameNode?.let { node ->
+        val hasBankIdentifiers = isRichartLogin || (secondaryUsernameNode != null &&
+            NATIONAL_ID_KEYWORDS.any { nodeInheritedMeta[usernameNode].orEmpty().contains(it, ignoreCase = true) })
+        val secondaryUsernameLabel = if (richartUser != null && isRichartLogin) "使用者代號" else secondaryUsernameNode?.let { node ->
             resolveCleanFieldLabel(node, nodeInheritedMeta[node].orEmpty())
         }.orEmpty()
 
+        val eligibleFields = if (isRichartLogin) richartFields else allEditableNodes
         val capturedFields = buildList<CapturedFormField> {
-            for (editable in allEditableNodes) {
+            for (editable in eligibleFields) {
                 val valText = extractNodeText(editable).trim()
                 if (valText.isEmpty()) continue
                 val meta = nodeInheritedMeta[editable].orEmpty()
@@ -462,12 +523,21 @@ object LoginFormAnalyzer {
             passwordNodes = confirmedPasswordNodes,
             generatorPasswordNodes = generatorPasswordNodes,
             focusedNode = focusedNode,
-            editableNodes = allEditableNodes,
+            editableNodes = eligibleFields,
             usernameText = extractNodeText(usernameNode),
             secondaryUsernameText = extractNodeText(secondaryUsernameNode),
             passwordText = extractNodeText(passwordNode),
             capturedFields = capturedFields,
-            isNumericPasswordFocus = isNumericPasswordFocus
+            isNumericPasswordFocus = isNumericPasswordFocus,
+            // Richart exposes its password by a stable HTML ID even when inputType is 0.
+            saveTriggerNode = if (isRichartLogin && richartPassword != null) loginButtons.singleOrNull() else null,
+            savePasswordNode = passwordNode?.takeIf { isRichartLogin || isStrongPasswordNode(it) },
+            canDelaySaveUsername = if (isRichartLogin) {
+                richartPassword == null && (richartId != null || richartUser != null)
+            } else usernameNode?.let { hasExplicitUsernameHint(it) } == true,
+            isRichartLogin = isRichartLogin,
+            hasBankIdentifiers = hasBankIdentifiers,
+            requiresSavedMatch = !isRichartLogin && requiresSavedMatch
         )
     }
 
@@ -621,35 +691,24 @@ object LoginFormAnalyzer {
         }
 
         for ((attrName, attrVal) in node.htmlAttributes) {
-            if (attrName == "type" && NON_CREDENTIAL_HTML_TYPES.contains(attrVal)) {
-                return true
-            }
-            if (attrName == "role" && attrVal == "searchbox") {
-                return true
-            }
-            if (attrName == "autocomplete" &&
-                (attrVal == "one-time-code" || attrVal == "off" && NON_CREDENTIAL_KEYWORDS.any { ownMeta.lowercase().contains(it) })
-            ) {
-                return true
-            }
+            if (attrName == "type" && NON_CREDENTIAL_HTML_TYPES.contains(attrVal)) return true
+            if (attrName == "role" && attrVal == "searchbox") return true
         }
+        // OTP / payment hints describe a different data type, even when rendered as a password.
+        if (semanticHints(node).any {
+                it == "one-time-code" || it.endsWith("otpcode") || it.startsWith("creditcard") ||
+                    it.startsWith("cc-")
+            }) return true
 
-        val metaLower = effectiveMeta.lowercase()
+        // Developer-supplied field semantics outrank incidental resource IDs and ancestor labels.
+        if (hasExplicitPasswordHint(node) || hasExplicitIdentifierHint(node)) return false
+
         val ownLower = ownMeta.lowercase()
-        if (hasHiddenPasswordInputType(node)) {
-            // Real password-masked inputs are only excluded when their OWN hint/id explicitly
-            // declares a non-credential purpose (e.g. captcha/OTP/stock code), never because a
-            // nearby sibling or ancestor label happened to mention "備註" or "搜尋".
-            return PASSWORD_KEYWORDS.none { ownLower.contains(it) } &&
-                NON_CREDENTIAL_KEYWORDS.any { ownLower.contains(it) }
-        }
-
-        if (PASSWORD_KEYWORDS.none { ownLower.contains(it) } &&
-            USERNAME_KEYWORDS.none { ownLower.contains(it) } &&
-            NON_CREDENTIAL_KEYWORDS.any { metaLower.contains(it) }
-        ) {
-            return true
-        }
+        val ownPassword = PASSWORD_KEYWORDS.any { ownLower.contains(it) }
+        val ownUsername = USERNAME_KEYWORDS.any { ownLower.contains(it) }
+        if (!ownPassword && NON_CREDENTIAL_KEYWORDS.any { ownLower.contains(it) }) return true
+        if (hasHiddenPasswordInputType(node) ||
+            node.htmlAttributes.any { it.first == "type" && it.second == "password" }) return false
 
         val inputType = node.inputType
         if ((inputType and InputType.TYPE_MASK_CLASS) == InputType.TYPE_CLASS_TEXT) {
@@ -658,10 +717,15 @@ object LoginFormAnalyzer {
                 (inputType and InputType.TYPE_TEXT_FLAG_IME_MULTI_LINE) != 0
             val isChatMessageVariation = variation == InputType.TYPE_TEXT_VARIATION_SHORT_MESSAGE ||
                 variation == InputType.TYPE_TEXT_VARIATION_LONG_MESSAGE
-            if (isMultiLine || isChatMessageVariation) {
-                return true
-            }
+            if (isChatMessageVariation || (isMultiLine && !ownPassword && !ownUsername)) return true
         }
+        // Ancestor/helper text is too weak to veto a real login input. For ambiguous fields,
+        // keep the exclusion unless the same field caption also provides credential evidence.
+        val inherited = effectiveMeta.lowercase()
+        if (!ownPassword && !ownUsername &&
+            PASSWORD_KEYWORDS.none { inherited.contains(it) } &&
+            USERNAME_KEYWORDS.none { inherited.contains(it) } &&
+            NON_CREDENTIAL_KEYWORDS.any { inherited.contains(it) }) return true
 
         return false
     }
@@ -690,9 +754,45 @@ object LoginFormAnalyzer {
         append(node.hint.lowercase())
         append(" ")
         append(node.contentDescription.lowercase())
+        for ((key, value) in node.htmlAttributes) {
+            if (key in HTML_FIELD_LABEL_ATTRIBUTES) {
+                append(" ")
+                append(value.lowercase())
+            }
+        }
+    }
+
+    private fun semanticHints(node: FormNode): Set<String> = buildSet {
+        addAll(node.autofillHints.map { it.lowercase() })
+        node.htmlAttributes.filter { it.first == "autocomplete" }.forEach { (_, value) ->
+            addAll(value.lowercase().split(WHITESPACE))
+        }
+    }
+
+    private fun hasExplicitPasswordHint(node: FormNode): Boolean = semanticHints(node).any {
+        it in PASSWORD_HINTS
+    }
+
+    private fun hasExplicitUsernameHint(node: FormNode): Boolean = semanticHints(node).any {
+        it in USERNAME_HINTS
+    }
+
+    private fun hasExplicitIdentifierHint(node: FormNode): Boolean =
+        hasExplicitUsernameHint(node) || semanticHints(node).any {
+            it in IDENTIFIER_HINTS
+        }
+
+    private fun isStrongPasswordNode(node: FormNode): Boolean {
+        if (hasExplicitPasswordHint(node)) return true
+        if (hasExplicitIdentifierHint(node)) return false
+        return hasHiddenPasswordInputType(node) ||
+            node.htmlAttributes.any { it.first == "type" && it.second == "password" } ||
+            PASSWORD_KEYWORDS.any { ownMetaLower(node).contains(it) }
     }
 
     private fun isStrictPasswordNode(node: FormNode, inheritedMeta: String = ""): Boolean {
+        if (hasExplicitPasswordHint(node)) return true
+        if (hasExplicitIdentifierHint(node)) return false
         for (hint in node.autofillHints) {
             val h = hint.lowercase()
             if (h.contains(HINT_PASSWORD) || h.contains("passcode")) {
@@ -744,6 +844,7 @@ object LoginFormAnalyzer {
 
     private fun isUsernameNode(node: FormNode, inheritedMeta: String = ""): Boolean {
         if (isStrictPasswordNode(node, inheritedMeta)) return false
+        if (hasExplicitIdentifierHint(node)) return true
 
         for (hint in node.autofillHints) {
             val h = hint.lowercase()

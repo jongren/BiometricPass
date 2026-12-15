@@ -458,4 +458,7 @@
     <string name="bt_typing_in_progress">Typing…</string>
     <string name="bt_typed_password_toast">✅ Typed password to %1$s</string>
     <string name="bt_type_failed_toast">Could not send keystrokes. Check that your computer is connected via Bluetooth.</string>
+    <string name="richart_missing_field">Check the account and User ID extra field saved for Richart.</string>
+    <string name="richart_add_login">Add Richart login</string>
+    <string name="richart_add_login_hint">Enter your login, password and national ID (User ID)</string>
 </resources>

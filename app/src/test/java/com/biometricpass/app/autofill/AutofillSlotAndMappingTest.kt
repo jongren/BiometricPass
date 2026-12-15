@@ -135,7 +135,7 @@ class AutofillSlotAndMappingTest {
 
     @Test
     fun `3-field bank credential mapping fills National ID, User ID and Password regardless of storage order`() {
-        // Style A: username = 身分證字號, extraFields = [User ID]
+        // Style A: username = 身分證字號, extraFields = [使用者代號]
         val styleA = AutofillDatasetFactory.mapCredentialFillValues(
             usernameId = "box_id",
             secondaryUsernameId = "box_code",
@@ -144,7 +144,7 @@ class AutofillSlotAndMappingTest {
             editableIds = listOf("box_id", "box_code", "box_pwd"),
             username = "A123456789",
             password = "BankSecret!1",
-            extraFields = listOf(ExtraField(label = "User ID", value = "jongren88"))
+            extraFields = listOf(ExtraField(label = "使用者代號", value = "jongren88"))
         )
         assertEquals(
             mapOf("box_id" to "A123456789", "box_code" to "jongren88", "box_pwd" to "BankSecret!1"),
@@ -166,6 +166,16 @@ class AutofillSlotAndMappingTest {
             mapOf("box_id" to "A123456789", "box_code" to "jongren88", "box_pwd" to "BankSecret!1"),
             styleB
         )
+
+        for (label in listOf("User ID", "user id", "USER_ID", "userId", "user-id")) {
+            val bank = AutofillDatasetFactory.mapCredentialFillValues(
+                usernameId = "box_id", secondaryUsernameId = "box_code", passwordId = "box_pwd",
+                focusedId = "box_pwd", editableIds = listOf("box_id", "box_code", "box_pwd"),
+                username = "jongren88", password = "BankSecret!1",
+                extraFields = listOf(ExtraField("PIN", "1234"), ExtraField(label, "A123456789"))
+            )
+            assertEquals(label, styleB, bank)
+        }
 
         // Variant where password uses custom keypad (`passwordId = null`): NEVER dumps password into User ID box!
         val customPwdKeypad = AutofillDatasetFactory.mapCredentialFillValues(
@@ -242,5 +252,17 @@ class AutofillSlotAndMappingTest {
         assertFalse(BiometricAuthHelper.shouldFallbackToDeviceCredential(BiometricPrompt.ERROR_USER_CANCELED))
         assertFalse(BiometricAuthHelper.shouldFallbackToDeviceCredential(BiometricPrompt.ERROR_NEGATIVE_BUTTON))
         assertFalse(BiometricAuthHelper.shouldFallbackToDeviceCredential(BiometricPrompt.ERROR_CANCELED))
+    }
+
+    @Test
+    fun `non-blank validator pattern accepts passwords with spaces under whole-string matches`() {
+        val pattern = AutofillDatasetFactory.NON_BLANK_PATTERN
+        assertTrue(pattern.matcher("Secret123!").matches())
+        assertTrue(pattern.matcher("correct horse battery staple").matches())
+        assertTrue(pattern.matcher("  padded secret  ").matches())
+
+        assertFalse(pattern.matcher("").matches())
+        assertFalse(pattern.matcher("   ").matches())
+        assertFalse(pattern.matcher("\t\n ").matches())
     }
 }

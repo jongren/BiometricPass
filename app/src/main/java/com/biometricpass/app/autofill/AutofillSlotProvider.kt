@@ -120,6 +120,7 @@ class AutofillSlotProvider : ContentProvider() {
         const val CATEGORY_CREDENTIAL = "cred"
         const val CATEGORY_PICKER = "pick"
         const val CATEGORY_GENERATOR = "gen"
+        const val CATEGORY_RICHART_SAVE = "richart_save"
 
         /** Number of pre-allocated authenticated dataset slots per category on Android 10. */
         const val MAX_SLOTS_API29 = 4
@@ -140,6 +141,7 @@ class AutofillSlotProvider : ContentProvider() {
             activeSlots["$token:$CATEGORY_CREDENTIAL"] = AtomicInteger(0)
             activeSlots["$token:$CATEGORY_PICKER"] = AtomicInteger(0)
             activeSlots["$token:$CATEGORY_GENERATOR"] = AtomicInteger(0)
+            activeSlots["$token:$CATEGORY_RICHART_SAVE"] = AtomicInteger(0)
             return token
         }
 

@@ -1,6 +1,8 @@
 package com.biometricpass.app.autofill
 
 import android.text.InputType
+import com.biometricpass.app.data.model.ExtraField
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
@@ -59,6 +61,77 @@ class LoginFormAnalyzerTest {
 
     private val textPassword = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
     private val textEmail = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
+
+    @Test
+    fun `Richart masked inputs use only the currently exposed WebView IDs in either storage order`() {
+        val keys = listOf("governmentid", "username", "mima")
+        val expected = keys.zip(listOf("test-id", "test-user", "test-password")).toMap()
+        for (shown in listOf(keys.take(1), keys.drop(1).take(1), keys.takeLast(1), keys.drop(1), keys.reversed())) {
+            val nodes = shown.associateWith { key ->
+                Node(htmlTag = "input", inputType = 0, isFocused = key == shown.first(),
+                    htmlAttributes = listOf("id" to "normalsignin$key", "type" to "password"))
+            }
+            val root = container(*nodes.values.toTypedArray(), className = "android.webkit.WebView")
+            val form = analyze(root, pkg = "tw.com.taishinbank.richart")
+            assertTrue(form.isRichartLogin)
+            assertFalse(analyze(root).isRichartLogin)
+            assertSame(nodes["mima"], form.savePasswordNode)
+            fun fill(account: String, extra: ExtraField) = AutofillDatasetFactory.mapCredentialFillValues(
+                usernameId = form.usernameNode, secondaryUsernameId = form.secondaryUsernameNode,
+                passwordId = form.passwordNode, focusedId = form.focusedNode, editableIds = form.editableNodes,
+                username = account, password = "test-password", extraFields = listOf(extra),
+                isRichartLogin = form.isRichartLogin
+            )
+            val mapped = nodes.entries.associate { (key, node) -> node to expected.getValue(key) }
+            assertEquals(mapped, fill("test-user", ExtraField("User ID", "test-id")))
+            assertEquals(mapped, fill("test-id", ExtraField("使用者代號", "test-user")))
+            assertEquals(mapped, fill("test-user", ExtraField("身分證字號", "test-id")))
+            if (shown == listOf("governmentid")) {
+                assertNull(fill("test-user", ExtraField("PIN", "1234"))[form.usernameNode])
+            }
+            if (shown == listOf("username")) {
+                assertEquals(mapped, fill("test-user", ExtraField("PIN", "1234")))
+            }
+        }
+    }
+
+    @Test
+    fun `Richart retains each identifier without a vault match and requests save only at password`() {
+        fun step(id: String, pkg: String = "tw.com.taishinbank.richart") = analyze(
+            container(Node(htmlTag = "input", inputType = 0, isFocused = true,
+                htmlAttributes = listOf("id" to id)), className = "android.webkit.WebView"), pkg)
+        val document = step("normalsigningovernmentid")
+        val account = step("normalsigninusername")
+        val password = step("normalsigninmima")
+        assertTrue(document.usernameNode != null)
+        assertTrue(account.secondaryUsernameNode != null)
+        for (field in listOf(document, account)) {
+            assertFalse(field.requiresSavedMatch)
+            assertTrue(field.canDelaySaveUsername)
+            assertNull(field.savePasswordNode)
+        }
+        assertFalse(password.canDelaySaveUsername)
+        assertFalse(password.requiresSavedMatch)
+        assertSame(password.editableNodes.single(), password.savePasswordNode)
+        assertNull(step("normalsigninmima", "com.example.app").savePasswordNode)
+        assertNull(step("normalsigninmimahelper").savePasswordNode)
+    }
+
+    @Test
+    fun `Richart uses only a unique visible submit control alongside its password`() {
+        val button = Node(htmlTag = "button", htmlAttributes = listOf("id" to "loginbutton"))
+        val submit = Node(htmlTag = "input", htmlAttributes = listOf("type" to "submit", "id" to "loginbutton"))
+        val pass = Node(htmlTag = "input", inputType = 0, htmlAttributes = listOf("id" to "normalsigninmima"))
+        val user = Node(htmlTag = "input", inputType = 0, htmlAttributes = listOf("id" to "normalsigninusername"))
+        fun trigger(vararg fields: FormNode) =
+            analyze(container(*fields), pkg = "tw.com.taishinbank.richart").saveTriggerNode
+        assertSame(button, trigger(pass, container(button)))
+        assertSame(submit, trigger(pass, submit))
+        assertNull(trigger(pass, button, submit))
+        assertNull(trigger(user, button))
+        assertNull(trigger(pass, container(button, excludes = true)))
+        assertNull(analyze(container(pass, button)).saveTriggerNode)
+    }
 
     private fun analyze(root: FormNode, pkg: String = "com.example.app", manual: Boolean = false) =
         LoginFormAnalyzer.analyze(listOf(root), pkg, "com.biometricpass.app", manual)
@@ -387,4 +460,147 @@ class LoginFormAnalyzerTest {
         assertSame(user, result.usernameNode)
         assertSame(pwd, result.passwordNode)
     }
+    @Test
+    fun `explicit native hints survive misleading resource names and multiline keyboard flags`() {
+        val user = Node(idEntry = "search_account", autofillHints = listOf("username"),
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE)
+        val pwd = Node(idEntry = "message_input", autofillHints = listOf("password"),
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE)
+        val result = analyze(container(user, pwd))
+        assertSame(user, result.usernameNode)
+        assertSame(pwd, result.passwordNode)
+        assertSame(pwd, result.savePasswordNode)
+    }
+
+    @Test
+    fun `web autocomplete tokens outrank misleading names and nearby search text`() {
+        val user = Node(htmlTag = "input", htmlAttributes = listOf(
+            "name" to "search_user", "autocomplete" to "section-signin username"))
+        val pwd = Node(htmlTag = "input", htmlAttributes = listOf(
+            "name" to "message", "autocomplete" to "section-signin current-password"))
+        val result = analyze(container(label("搜尋"), user, pwd, webDomain = "shop.example"),
+            pkg = "com.android.chrome")
+        assertSame(user, result.usernameNode)
+        assertSame(pwd, result.passwordNode)
+        assertSame(pwd, result.savePasswordNode)
+        assertTrue(result.canDelaySaveUsername)
+    }
+
+    @Test
+    fun `html password type survives an inherited search caption`() {
+        val pwd = Node(htmlTag = "input", htmlAttributes = listOf("type" to "password"))
+        val result = analyze(container(label("搜尋"), pwd, webDomain = "shop.example"),
+            pkg = "com.android.chrome")
+        assertSame(pwd, result.passwordNode)
+        assertSame(pwd, result.savePasswordNode)
+    }
+
+    @Test
+    fun `html placeholder and aria label identify unmasked credentials`() {
+        val user = Node(htmlTag = "input", htmlAttributes = listOf("placeholder" to "帳號"))
+        val pwd = Node(htmlTag = "input", htmlAttributes = listOf("aria-label" to "密碼"))
+        val result = analyze(container(user, pwd, webDomain = "shop.example"))
+        assertSame(user, result.usernameNode)
+        assertSame(pwd, result.passwordNode)
+        assertSame(pwd, result.savePasswordNode)
+    }
+
+    @Test
+    fun `native and tokenized web OTP fields never become passwords`() {
+        val native = Node(inputType = textPassword, autofillHints = listOf("smsOTPCode"))
+        val web = Node(htmlTag = "input", htmlAttributes = listOf(
+            "type" to "password", "autocomplete" to "section-login one-time-code"))
+        for (node in listOf(native, web)) {
+            val result = analyze(container(node))
+            assertTrue(result.editableNodes.isEmpty())
+            assertNull(result.savePasswordNode)
+        }
+    }
+
+    @Test
+    fun `HTML chat search and coupon metadata is excluded even when a login label is nearby`() {
+        for (name in listOf("message", "search", "coupon", "comment", "otp")) {
+            val input = Node(htmlTag = "input", htmlAttributes = listOf("name" to name))
+            val result = analyze(container(label("忘記密碼"), input, webDomain = "shop.example"))
+            assertTrue(name, result.editableNodes.isEmpty())
+            assertNull(result.savePasswordNode)
+        }
+    }
+
+    @Test
+    fun `a nearby forgot-password label permits filling but never authorizes saving`() {
+        val field = Node(isFocused = true, autofillText = "ordinary text")
+        val result = analyze(container(field, label("忘記密碼？")))
+        assertSame(field, result.passwordNode)
+        assertNull(result.savePasswordNode)
+    }
+
+    @Test
+    fun `unlabelled revealed password supports matched filling without saving`() {
+        val field = Node(inputType = InputType.TYPE_CLASS_TEXT or
+            InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD, isFocused = true)
+        val result = analyze(container(field))
+        assertSame(field, result.passwordNode)
+        assertTrue(result.requiresSavedMatch)
+        assertNull(result.savePasswordNode)
+    }
+
+    @Test
+    fun `visible-password keyboard after username alone is insufficient evidence for saving`() {
+        val user = Node(autofillHints = listOf("username"))
+        val field = Node(inputType = InputType.TYPE_CLASS_TEXT or
+            InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD)
+        val result = analyze(container(user, field))
+        assertSame(field, result.passwordNode)
+        assertNull(result.savePasswordNode)
+    }
+
+    @Test
+    fun `explicit username step can be retained but newsletter email cannot`() {
+        val username = analyze(container(Node(autofillHints = listOf("username"))))
+        val email = analyze(container(Node(inputType = textEmail)))
+        assertTrue(username.canDelaySaveUsername)
+        assertFalse(email.canDelaySaveUsername)
+        assertNull(username.savePasswordNode)
+        assertNull(email.savePasswordNode)
+    }
+
+    @Test
+    fun `phone login hint is an identifier and never a masked password`() {
+        val phone = Node(inputType = textPassword, autofillHints = listOf("phoneNumber"))
+        val pwd = Node(inputType = textPassword)
+        val result = analyze(container(phone, pwd))
+        assertSame(phone, result.usernameNode)
+        assertSame(pwd, result.passwordNode)
+        assertSame(pwd, result.savePasswordNode)
+    }
+
+    @Test
+    fun `browser toolbar is excluded even if annotated as username`() {
+        val toolbar = Node(autofillHints = listOf("username"), idEntry = "url_bar")
+        assertTrue(analyze(container(toolbar), pkg = "com.android.chrome").editableNodes.isEmpty())
+    }
+
+    @Test
+    fun `autocomplete off does not suppress a real login`() {
+        val user = Node(htmlTag = "input", htmlAttributes = listOf(
+            "name" to "username", "autocomplete" to "off"))
+        val pwd = Node(htmlTag = "input", htmlAttributes = listOf(
+            "type" to "password", "autocomplete" to "off"))
+        val result = analyze(container(user, pwd, webDomain = "shop.example"))
+        assertSame(user, result.usernameNode)
+        assertSame(pwd, result.savePasswordNode)
+    }
+
+    @Test
+    fun `search textarea and payment semantics stay excluded despite password hints`() {
+        val nodes = listOf(
+            Node(htmlTag = "textarea", autofillHints = listOf("password")),
+            Node(htmlTag = "input", autofillHints = listOf("password"),
+                htmlAttributes = listOf("type" to "search")),
+            Node(inputType = textPassword, autofillHints = listOf("creditCardSecurityCode"))
+        )
+        nodes.forEach { assertTrue(analyze(container(it)).editableNodes.isEmpty()) }
+    }
+
 }
