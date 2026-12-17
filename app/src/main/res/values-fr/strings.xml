@@ -1,0 +1,463 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App & System Services -->
+    <string name="autofill_service_label">BiometricPass</string>
+    <string name="tile_service_label">BiometricPass</string>
+    <string name="tile_service_subtitle">Générer ou copier des mots de passe</string>
+    <string name="process_text_label">Saisie automatique BiometricPass</string>
+    <string name="open_backup_label">BiometricPass (Restaurer une sauvegarde)</string>
+
+    <!-- Biometric Unlock & Key Recovery -->
+    <string name="unlock_vault_title">Déverrouiller BiometricPass</string>
+    <string name="unlock_vault_subtitle">Utilisez votre empreinte digitale ou le verrouillage de l\'écran pour ouvrir votre coffre</string>
+    <string name="biometric_default_title">Déverrouillage biométrique</string>
+    <string name="biometric_default_subtitle">Authentifiez-vous par empreinte digitale ou verrouillage de l\'écran</string>
+    <string name="biometric_key_unreadable">Impossible de lire la clé du coffre depuis le matériel sécurisé. Veuillez scanner votre Clé de sauvegarde.</string>
+    <string name="biometric_unlock_retry_error">Déverrouillage impossible pour le moment. Veuillez réessayer.</string>
+    <string name="biometric_keystore_init_error">Impossible d\'initialiser la clé matérielle Android Keystore</string>
+    <string name="biometric_recovery_title">Vérifier pour restaurer le coffre</string>
+    <string name="biometric_recovery_subtitle">Associer la Clé de sauvegarde restaurée à cet appareil</string>
+    <string name="biometric_recovery_wrong_passphrase">Phrase secrète de sauvegarde incorrecte</string>
+    <string name="biometric_recovery_failed">Échec de la restauration. Vérifiez que vous avez scanné la bonne Clé de sauvegarde.</string>
+    <string name="key_corrupted_title">Impossible d\'ouvrir le coffre</string>
+    <string name="key_corrupted_body">Votre clé matérielle n\'a pas pu être lue (cela peut arriver après une réinitialisation d\'usine ou un changement du verrouillage d\'écran). Scannez votre Clé de sauvegarde enregistrée pour restaurer votre coffre.</string>
+    <string name="scan_backup_unlock_key">Scanner la Clé de sauvegarde</string>
+    <string name="retry_biometric_unlock">Réessayer l\'empreinte digitale</string>
+    <string name="vault_restored_toast">Coffre restauré et lié à cet appareil</string>
+    <string name="scan_recovery_qr_prompt_toast">Veuillez scanner un code QR de Clé de sauvegarde BiometricPass</string>
+    <string name="passphrase_wrong_retry">Phrase secrète de sauvegarde incorrecte. Veuillez réessayer.</string>
+    <string name="recovery_qr_invalid_error">Code QR invalide. Vérifiez qu\'il s\'agit bien d\'une Clé de sauvegarde BiometricPass.</string>
+    <string name="recovery_key_mismatch_error">Cette Clé de sauvegarde appartient à un autre coffre. Veuillez scanner la clé enregistrée pour cet appareil.</string>
+
+    <!-- Main Top Bar & Vault List -->
+    <string name="vault_subtitle_count">%1$d enregistrés · Stockés sur l\'appareil uniquement</string>
+    <string name="more_options_desc">Plus d\'options</string>
+    <string name="menu_item_info_desc">À propos de %1$s</string>
+    <string name="fab_add_password">Ajouter un mot de passe</string>
+    <string name="search_placeholder">Rechercher un nom ou identifiant</string>
+    <string name="clear_search_desc">Effacer la recherche</string>
+    <string name="sort_recent">Récents</string>
+    <string name="sort_title">A–Z</string>
+    <string name="empty_vault_message">Aucun mot de passe enregistré.\nAppuyez sur \"Ajouter un mot de passe\" ci-dessous pour commencer.</string>
+    <string name="empty_search_message">Aucun résultat pour \"%1$s\"</string>
+    <string name="deleted_snackbar_msg">\"%1$s\" supprimé</string>
+    <string name="undo_action">Annuler</string>
+    <string name="decrypt_failed_msg">Impossible de déchiffrer ce mot de passe. Veuillez le modifier et l\'enregistrer à nouveau.</string>
+
+    <!-- Banners & Credential Card -->
+    <string name="autofill_banner_title">Saisie automatique désactivée</string>
+    <string name="autofill_banner_body">Activez la saisie automatique pour afficher vos identifiants au-dessus du clavier et les remplir avec votre empreinte.</string>
+    <string name="autofill_banner_action">Activer dans les paramètres</string>
+    <string name="autofill_settings_fallback_toast">Veuillez activer BiometricPass dans les paramètres système de saisie automatique</string>
+    <string name="backup_key_banner_title">Enregistrez votre Clé de sauvegarde</string>
+    <string name="backup_key_banner_body">Indispensable pour récupérer vos mots de passe si vous changez ou réinitialisez votre téléphone</string>
+    <string name="backup_key_banner_action">Enregistrer maintenant</string>
+    <string name="field_username">Identifiant</string>
+    <string name="field_username_empty">(Aucun identifiant)</string>
+    <string name="field_password">Mot de passe</string>
+    <string name="action_copy_username">Copier l\'identifiant</string>
+    <string name="action_copy_password">Copier le mot de passe</string>
+    <string name="action_edit">Modifier</string>
+    <string name="action_delete">Supprimer</string>
+    <string name="action_update">Mettre à jour</string>
+    <string name="action_save">Enregistrer</string>
+    <string name="card_collapse_desc">Réduire les détails</string>
+    <string name="card_expand_desc">Afficher les détails</string>
+    <string name="toggle_password_visibility_desc">Afficher ou masquer le mot de passe</string>
+    <string name="clipboard_copied_toast">%1$s copié (effacé dans 30 s)</string>
+    <string name="clipboard_label_item_password">Mot de passe %1$s</string>
+    <string name="default_untitled_item">Sans titre</string>
+    <string name="default_custom_password_title">Mot de passe personnalisé</string>
+    <string name="default_imported_title">Élément importé</string>
+
+    <!-- Overflow Menu Sections, Items & Help Dialogs -->
+    <string name="menu_section_migration">Changer de téléphone</string>
+    <string name="menu_send_to_new_phone">Envoyer vers un nouveau téléphone</string>
+    <string name="menu_send_to_new_phone_help">Transfère tous vos mots de passe de ce téléphone vers un nouveau.\n\n• Jusqu\'à 30 éléments : affiche un code QR de transfert et un code à 8 caractères à scanner sur le nouveau téléphone.\n• Plus de 30 éléments (actuellement %1$d) : envoie un fichier de transfert chiffré via Quick Share, protégé par un code à 8 caractères.</string>
+    <string name="menu_scan_qr">Scanner un code QR</string>
+    <string name="menu_scan_qr_help">Scannez un code QR avec votre appareil photo ou depuis une image enregistrée :\n\n• Sur un nouveau téléphone : scannez le code QR de transfert affiché sur votre ancien téléphone.\n• Restaurer une sauvegarde : scannez votre Clé de sauvegarde enregistrée.</string>
+    <string name="menu_section_backup">Sauvegarde &amp; Restauration</string>
+    <string name="menu_backup_unlock_key">Clé de sauvegarde</string>
+    <string name="menu_backup_unlock_key_help">Cette clé est nécessaire pour déverrouiller vos fichiers de sauvegarde ou récupérer vos mots de passe après un changement ou une réinitialisation de téléphone. Vous pouvez ajouter une phrase secrète facultative pour plus de sécurité.\n\nEnregistrez-la sur une clé USB, un ordinateur ou imprimez-la. Évitez les albums photo synchronisés dans le cloud.</string>
+    <string name="menu_export_backup">Exporter une sauvegarde</string>
+    <string name="menu_export_backup_help">Exporte tous vos identifiants dans un fichier de sauvegarde chiffré (.bpass) à stocker sur votre téléphone, ordinateur ou disque cloud.\n\nPersonne ne peut ouvrir ce fichier sans votre Clé de sauvegarde.</string>
+    <string name="menu_import_backup">Restaurer une sauvegarde</string>
+    <string name="menu_import_backup_help">Sélectionnez un fichier de sauvegarde (.bpass) précédemment exporté pour fusionner les identifiants sur ce téléphone. Les éléments locaux plus récents sont conservés et rien n\'est supprimé.\n\nVous devrez scanner la Clé de sauvegarde correspondant à ce fichier.</string>
+    <string name="menu_import_csv">Importer un CSV</string>
+    <string name="menu_import_csv_help">Importez des mots de passe exportés au format CSV depuis Chrome, Gestionnaire de mots de passe Google, Edge, Firefox ou Bitwarden.\n\nPensez à supprimer ensuite le fichier CSV non chiffré.</string>
+    <string name="menu_section_tools">Outils &amp; Paramètres</string>
+    <string name="menu_password_health">Vérification des mots de passe</string>
+    <string name="menu_password_health_help">Recherche hors ligne, uniquement dans la mémoire de l\'appareil, les mots de passe réutilisés, faibles ou anciens (&gt; 1 an).</string>
+    <string name="menu_notification_helper">Raccourci de notification</string>
+    <string name="menu_notification_helper_help">Épingle un raccourci rapide dans votre volet des notifications.\n\nSi une application bloque la saisie automatique, abaissez le volet des notifications pour choisir ou générer un mot de passe en un geste.</string>
+    <string name="notification_helper_added_toast">Raccourci ajouté au volet des notifications</string>
+    <string name="menu_settings">Paramètres</string>
+    <string name="menu_settings_help">Délai de verrouillage auto, couleurs dynamiques du thème, état de la saisie automatique, guide et confidentialité.</string>
+    <string name="action_got_it">Compris</string>
+    <string name="action_cancel">Annuler</string>
+    <string name="action_close">Fermer</string>
+    <string name="action_done">Terminé</string>
+
+    <!-- Password Checkup Dialog -->
+    <string name="health_empty">Aucun mot de passe enregistré</string>
+    <string name="health_all_good">Tous vos %1$d mots de passe semblent robustes !</string>
+    <string name="health_summary_counts">%1$d vérifiés · %2$d sûrs</string>
+    <string name="health_local_privacy_note" formatted="false">Vérification 100 % hors ligne en mémoire. Rien n\'est envoyé ni stocké en clair.</string>
+    <string name="health_section_reused">Mots de passe réutilisés (%1$d)</string>
+    <string name="health_section_weak">Mots de passe faibles (%1$d)</string>
+    <string name="health_section_outdated">Inchangés depuis plus d\'un an (%1$d)</string>
+    <string name="health_item_title_with_user">%1$s (%2$s)</string>
+    <string name="health_reason_too_short">Seulement %1$d caractères (%2$d+ recommandés)</string>
+    <string name="health_reason_single_class">N\'utilise qu\'un seul type de caractères (mélangez lettres, chiffres et symboles)</string>
+    <string name="health_reason_outdated_months">Non mis à jour depuis plus de %1$d mois</string>
+    <string name="health_reason_reused_single">Même mot de passe que \"%1$s\"</string>
+    <string name="health_reason_reused_multiple">Partagé avec \"%1$s\" et %2$d autres éléments</string>
+
+    <!-- Backup, Migration, QR & CSV Dialogs -->
+    <string name="need_key_dialog_title">Clé de sauvegarde requise</string>
+    <string name="need_key_dialog_body">Veuillez scanner la Clé de sauvegarde enregistrée lors de la création de cette sauvegarde (sa phrase secrète vous sera demandée si vous en avez défini une).</string>
+    <string name="need_key_dialog_scan_btn">Scanner la clé</string>
+    <string name="share_backup_chooser_title">Envoyer la sauvegarde vers le nouveau téléphone</string>
+    <string name="transfer_code_dialog_title">Saisir le code de transfert</string>
+    <string name="transfer_code_dialog_body">Saisissez le code à 8 caractères affiché sous le code QR sur votre ancien téléphone.</string>
+    <string name="transfer_code_importing">Importation…</string>
+    <string name="transfer_code_confirm">Importer</string>
+    <string name="backup_key_dialog_title">Créer une Clé de sauvegarde</string>
+    <string name="backup_key_dialog_body">Vous pouvez ajouter une phrase secrète facultative pour renforcer la sécurité. Elle sera demandée lorsque vous scannerez cette clé ultérieurement, ou laissez le champ vide pour créer une clé sans phrase secrète.</string>
+    <string name="backup_key_passphrase_label">Phrase secrète facultative (8+ caractères)</string>
+    <string name="backup_key_passphrase_too_short">Saisissez au moins 8 caractères ou laissez vide</string>
+    <string name="toggle_passphrase_visibility_desc">Afficher ou masquer la phrase secrète</string>
+    <string name="backup_key_btn_no_passphrase">Sans phrase secrète</string>
+    <string name="backup_key_btn_with_passphrase">Avec phrase secrète</string>
+    <string name="recovery_passphrase_dialog_title">Saisir la phrase secrète</string>
+    <string name="recovery_passphrase_dialog_body">Cette Clé de sauvegarde est protégée par une phrase secrète. Saisissez celle définie lors de sa création.</string>
+    <string name="recovery_passphrase_label">Phrase secrète de sauvegarde</string>
+    <string name="recovery_passphrase_verifying">Vérification…</string>
+    <string name="recovery_passphrase_confirm">Déverrouiller</string>
+    <string name="csv_reminder_dialog_title">CSV importé — Supprimez le fichier d\'origine</string>
+    <string name="csv_reminder_dialog_body">%1$s\n\nImportant : les fichiers CSV exportés depuis un navigateur ne sont pas chiffrés. Quiconque ouvre ce fichier peut voir vos mots de passe. Veuillez supprimer immédiatement le fichier CSV de votre dossier Fichiers ou Téléchargements.</string>
+    <string name="csv_reminder_dialog_confirm">Je vais le supprimer</string>
+
+    <!-- Settings, Privacy Policy & Onboarding Guide -->
+    <string name="settings_auto_lock_title">Verrouillage automatique</string>
+    <string name="settings_auto_lock_subtitle">Exiger à nouveau l\'empreinte après avoir quitté l\'application. Verrouille toujours immédiatement à l\'extinction de l\'écran.</string>
+    <string name="auto_lock_immediate">Immédiatement en quittant l\'app</string>
+    <string name="auto_lock_seconds">Après %1$d secondes</string>
+    <string name="auto_lock_minutes">Après %1$d minutes</string>
+    <string name="settings_dynamic_color_title">Couleurs dynamiques du fond d\'écran</string>
+    <string name="settings_dynamic_color_subtitle">S\'applique à la prochaine ouverture de l\'application</string>
+    <string name="settings_autofill_title">Service de saisie automatique</string>
+    <string name="settings_status_enabled">Activé</string>
+    <string name="settings_status_disabled">Désactivé</string>
+    <string name="settings_action_change">Modifier</string>
+    <string name="settings_action_enable">Activer</string>
+    <string name="settings_view_guide">Voir le guide d\'utilisation</string>
+    <string name="settings_privacy_security">Confidentialité &amp; Sécurité</string>
+    <string name="privacy_policy_body" formatted="false">1. Zéro accès réseau · 100 % sur l\'appareil\nBiometricPass ne demande aucune autorisation Internet, n\'inclut ni analyse ni publicité et désactive la sauvegarde cloud automatique. Vos données ne quittent jamais ce téléphone.\n\n2. Chiffrement matériel\nTous les mots de passe sont chiffrés à l\'aide de clés protégées par la puce matérielle Android Keystore de votre téléphone et exigent une vérification biométrique ou le verrouillage de l\'écran.\n\n3. Autorisations transparentes\n• Appareil photo : utilisé uniquement hors ligne pour scanner les codes QR de transfert et de Clé de sauvegarde.\n• Appareils à proximité (Bluetooth, facultatif) : demandé uniquement si vous activez \"Saisie clavier Bluetooth vers ordinateur\" dans les Paramètres avancés, afin de saisir les mots de passe directement sur un ordinateur appairé.\n• Protection du presse-papiers : les mots de passe copiés sont marqués comme sensibles pour masquer l\'aperçu et effacés automatiquement après 30 secondes.</string>
+    <string name="onboarding_p1_title">Bienvenue dans BiometricPass</string>
+    <string name="onboarding_p1_body" formatted="false">Vos mots de passe sont stockés 100 % hors ligne sur ce téléphone (sans aucun accès Internet) et protégés par la puce de sécurité de votre appareil.\n\nAucun mot de passe maître à retenir : déverrouillez à tout moment par empreinte digitale ou verrouillage de l\'écran.</string>
+    <string name="onboarding_p2_title">Saisie auto &amp; Génération</string>
+    <string name="onboarding_p2_body_inline">① Suggestions sur le clavier (Recommandé) :\nUne fois la saisie automatique activée, touchez un champ de connexion dans une app ou un navigateur pour voir les puces \"🔐 Identifiant\" et \"✨ Nouveau mot de passe\" juste au-dessus du clavier.\n\n• Vous utilisez Chrome ? Ouvrez Paramètres de Chrome → Services de saisie automatique → sélectionnez \"Saisie automatique via un autre service\" et redémarrez Chrome.\n\n② Si une application bloque la saisie automatique :\n• Appui long sur le champ → touchez \"Saisie automatique BiometricPass\"\n• Ou abaissez les Paramètres rapides et touchez la tuile \"BiometricPass\" pour copier &amp; coller (effacé automatiquement après 30 s).</string>
+    <string name="onboarding_p2_body_legacy">① Menu contextuel de saisie automatique :\nUne fois la saisie automatique activée, touchez un champ de connexion dans une app ou un navigateur pour voir \"🔐 Identifiant\" et \"✨ Nouveau mot de passe\" à côté du champ.\n\n• Vous utilisez Chrome ? Ouvrez Paramètres de Chrome → Services de saisie automatique → sélectionnez \"Saisie automatique via un autre service\" et redémarrez Chrome.\n\n② Si une application bloque la saisie automatique :\n• Abaissez le volet des notifications et touchez le raccourci \"BiometricPass\"\n• Ou appui long sur le champ → touchez \"Saisie automatique BiometricPass\" pour remplir ou copier (effacé après 30 s).</string>
+    <string name="onboarding_p3_title">Enregistrez votre Clé de sauvegarde</string>
+    <string name="onboarding_p3_body">Si vous changez ou réinitialisez votre téléphone, vous aurez besoin de votre Clé de sauvegarde pour récupérer vos mots de passe.\n\nAprès avoir ajouté des mots de passe, ouvrez le menu en haut à droite, touchez \"Clé de sauvegarde\" (avec phrase secrète facultative), puis enregistrez-la sur une clé USB, un ordinateur ou imprimez-la.</string>
+    <string name="onboarding_btn_start">Commencer</string>
+    <string name="onboarding_btn_next">Suivant</string>
+    <string name="onboarding_btn_skip">Ignorer</string>
+
+    <!-- QR Display, QR Scanner & App Picker Dialogs -->
+    <string name="qr_image_saved_toast">Image enregistrée</string>
+    <string name="qr_image_save_failed_toast">Échec de l\'enregistrement. Veuillez essayer un autre emplacement.</string>
+    <string name="qr_save_warning_title">Avant d\'enregistrer</string>
+    <string name="qr_save_warning_body">Toute personne disposant de cette image et de votre fichier de sauvegarde peut déverrouiller vos mots de passe.\n\n• Enregistrez-la sur une clé USB, un ordinateur ou imprimez une copie papier\n• Ne l\'enregistrez pas dans des albums photo synchronisés dans le cloud (comme Google Photos ou Samsung Cloud)</string>
+    <string name="qr_save_warning_confirm">Compris, choisir l\'emplacement</string>
+    <string name="qr_payload_too_large_error">Trop d\'éléments pour un seul code QR. Veuillez utiliser Quick Share à la place.</string>
+    <string name="qr_transfer_code_label">Code de transfert</string>
+    <string name="qr_transfer_code_hint">Saisissez ce code sur votre nouveau téléphone après le scan</string>
+    <string name="qr_save_image_btn">Enregistrer l\'image</string>
+    <string name="qr_scanner_default_title">Scanner un code QR (Clé de sauvegarde / Transfert)</string>
+    <string name="qr_no_valid_code_in_image">Aucun code QR valide trouvé dans l\'image</string>
+    <string name="qr_read_image_failed">Impossible de lire l\'image : %1$s</string>
+    <string name="qr_camera_permission_msg">L\'accès à l\'appareil photo est nécessaire pour scanner des codes QR, ou vous pouvez choisir une image QR depuis votre galerie.</string>
+    <string name="qr_grant_camera_btn">Autoriser l\'appareil photo</string>
+    <string name="qr_scanner_bottom_hint">Pointez l\'appareil photo vers un code QR de Clé de sauvegarde ou de transfert, ou choisissez une image enregistrée :</string>
+    <string name="qr_pick_from_gallery_btn">Choisir une image QR dans la galerie</string>
+    <string name="app_picker_title">Sélectionner une application installée</string>
+    <string name="app_picker_search_placeholder">Rechercher un nom d\'app ou un paquet…</string>
+    <string name="app_picker_loading">Chargement des applications installées…</string>
+    <string name="app_picker_empty">Aucune application correspondante</string>
+
+    <!-- Backup & Migration ViewModel Messages -->
+    <string name="import_result_added">%1$d ajoutés</string>
+    <string name="import_result_updated">, %1$d mis à jour</string>
+    <string name="import_result_skipped">, %1$d ignorés (plus récents sur l\'appareil)</string>
+    <string name="backup_key_desc_with_passphrase">Cette Clé de sauvegarde est protégée par votre phrase secrète. Enregistrez l\'image QR sur une clé USB, un ordinateur ou imprimez-la, et conservez votre phrase secrète en lieu sûr.</string>
+    <string name="backup_key_desc_no_passphrase">Vous avez besoin de cette clé pour déverrouiller les fichiers de sauvegarde ou récupérer vos mots de passe après un changement ou une réinitialisation du téléphone. Enregistrez-la sur une clé USB, un ordinateur ou imprimez-la — évitez les albums photo dans le cloud.</string>
+    <string name="backup_key_default_filename">BiometricPass_Backup_Key.png</string>
+    <string name="backup_key_generate_error">Impossible de générer la Clé de sauvegarde. Veuillez rouvrir l\'application et réessayer.</string>
+    <string name="migration_empty_vault_toast">Votre coffre est vide — rien à transférer</string>
+    <string name="migration_qr_dialog_desc">Ouvrez BiometricPass sur votre nouveau téléphone, touchez \"Scanner un code QR\" dans le menu en haut à droite et saisissez le code ci-dessous.</string>
+    <string name="migration_switch_to_quick_share">Utiliser Quick Share à la place</string>
+    <string name="backup_file_prefix">BiometricPass_Backup</string>
+    <string name="quick_share_dialog_title">Transférer via Quick Share</string>
+    <string name="quick_share_dialog_desc">① Sélectionnez \"Quick Share\" dans le menu de partage pour envoyer le fichier de transfert vers votre nouveau téléphone\n② Sur le nouveau téléphone, touchez \"Ouvrir\" et choisissez BiometricPass\n③ Saisissez le code ci-dessous lorsqu\'il est demandé</string>
+    <string name="quick_share_resend_btn">Renvoyer le fichier de transfert</string>
+    <string name="quick_share_failed_toast">Impossible de lancer Quick Share. Veuillez réessayer.</string>
+    <string name="export_empty_vault_toast">Votre coffre est vide — ajoutez un mot de passe avant d\'exporter</string>
+    <string name="export_success_toast">Sauvegarde exportée</string>
+    <string name="export_success_remind_key_toast">Sauvegarde exportée. N\'oubliez pas d\'enregistrer aussi votre Clé de sauvegarde !</string>
+    <string name="export_failed_toast">Échec de l\'exportation. Veuillez essayer un autre emplacement.</string>
+    <string name="import_read_file_error">Impossible de lire ce fichier</string>
+    <string name="import_not_bpass_error">Fichier de sauvegarde BiometricPass invalide (.bpass)</string>
+    <string name="import_empty_backup_toast">Ce fichier de sauvegarde ne contient aucun mot de passe (0 élément)</string>
+    <string name="import_restore_complete_toast">Restauration terminée : %1$s</string>
+    <string name="import_wrong_key_toast">La clé scannée ne permet pas de déverrouiller cette sauvegarde. Veuillez scanner la Clé de sauvegarde créée pour ce fichier.</string>
+    <string name="csv_read_file_error">Impossible de lire ce fichier CSV</string>
+    <string name="csv_import_result_prefix">Importé : %1$s</string>
+    <string name="csv_missing_password_col_error">Aucune colonne \"password\" trouvée. Vérifiez que ce CSV a bien été exporté depuis un navigateur ou un gestionnaire de mots de passe.</string>
+    <string name="csv_invalid_format_error">Format CSV invalide</string>
+    <string name="csv_import_failed_error">Échec de l\'importation CSV. Vérifiez qu\'il s\'agit d\'un fichier CSV de mots de passe standard.</string>
+    <string name="qr_unrecognized_toast">Code QR non reconnu. Veuillez scanner un code QR de transfert ou une Clé de sauvegarde BiometricPass.</string>
+    <string name="migration_complete_toast">Transfert terminé : %1$s</string>
+    <string name="migration_wrong_code_error">Code de transfert incorrect. Vérifiez le code sur votre ancien téléphone.</string>
+    <string name="migration_qr_read_error">Impossible de lire le code QR de transfert. Veuillez en générer un nouveau sur votre ancien téléphone.</string>
+    <string name="recovery_key_read_error">Impossible de lire cette Clé de sauvegarde</string>
+    <string name="recovery_key_verified_pick_file_toast">Clé vérifiée ! Sélectionnez maintenant le fichier de sauvegarde (.bpass) à restaurer.</string>
+
+    <!-- Autofill Service & Notification Helper -->
+    <string name="autofill_chip_fill_user">🔐 Remplir : %1$s</string>
+    <string name="autofill_chip_fill_pass">🔐 Remplir le mot de passe : %1$s</string>
+    <string name="autofill_chip_fill_subtitle">%1$s (Appuyer pour déverrouiller &amp; remplir)</string>
+    <string name="autofill_chip_pick_vault">🔍 Choisir dans BiometricPass</string>
+    <string name="autofill_chip_pick_subtitle">%1$d identifiants enregistrés — appuyer pour choisir</string>
+    <string name="autofill_chip_generate_new">✨ Nouveau mot de passe</string>
+    <string name="autofill_chip_generate_subtitle">Générer un mot de passe fort ou saisir le vôtre</string>
+    <string name="notif_channel_name">Accès rapide BiometricPass</string>
+    <string name="notif_channel_desc">Raccourci en un appui dans le volet des notifications pour choisir ou générer des mots de passe</string>
+    <string name="notif_title">🔐 BiometricPass (Appuyer pour choisir un mot de passe)</string>
+    <string name="notif_body">Appuyez à tout moment pour chercher/copier un mot de passe, en générer un ou fermer</string>
+    <string name="notif_action_pick">🔍 Coffre</string>
+    <string name="notif_action_generate">✨ Générer</string>
+
+    <!-- AuthAndPickActivity (Vault Picker & Autofill Auth) -->
+    <string name="auth_autofill_title">Déverrouiller pour remplir</string>
+    <string name="auth_autofill_subtitle">Vérifiez votre empreinte digitale pour déchiffrer et remplir l\'identifiant</string>
+    <string name="auth_credential_not_found">Élément introuvable</string>
+    <string name="auth_picker_title">Déverrouiller le sélecteur</string>
+    <string name="auth_picker_subtitle">Vérifiez votre empreinte digitale pour rechercher, remplir ou générer des mots de passe</string>
+    <string name="decrypt_error_with_reason">Échec du déchiffrement : %1$s</string>
+    <string name="autofill_slot_tap_to_fill">%1$s (Appuyer pour remplir)</string>
+    <string name="autofill_slot_selected">Sélectionné : %1$s</string>
+    <string name="toast_autofilled_item">✅ \"%1$s\" rempli automatiquement</string>
+    <string name="toast_filled_password_item">✅ Mot de passe rempli pour \"%1$s\"</string>
+    <string name="toast_copied_password_paste">✅ Mot de passe de \"%1$s\" copié (effacé dans 30 s) — collez-le maintenant</string>
+    <string name="webview_warning_dialog_title">Remplir cet identifiant web dans cette application ?</string>
+    <string name="webview_warning_dialog_body">Vous êtes dans un navigateur intégré à \"%1$s\", et non dans votre navigateur principal.\n\nVoulez-vous vraiment remplir votre identifiant \"%2$s\" ici ?</string>
+    <string name="webview_warning_confirm_fill">Remplir quand même</string>
+    <string name="picker_sheet_title">🔐 Sélecteur BiometricPass</string>
+    <string name="picker_current_app_prefix">App : %1$s</string>
+    <string name="picker_webview_banner_warning">Il s\'agit d\'une vue intégrée à l\'application, pas d\'un navigateur. Vérifiez \"%1$s\" avant de remplir.</string>
+    <string name="picker_btn_open_generator">✨ Générer ou ajouter un mot de passe</string>
+    <string name="picker_locked_prompt">Vérifiez votre empreinte digitale pour déverrouiller et choisir un mot de passe</string>
+    <string name="picker_btn_unlock">Déverrouiller par empreinte</string>
+    <string name="picker_search_placeholder">Rechercher nom, identifiant ou domaine…</string>
+    <string name="picker_empty_message">Aucun identifiant correspondant. Appuyez sur \"✨ Générer ou ajouter un mot de passe\" ci-dessus pour en créer un.</string>
+    <string name="picker_card_hint_direct_fill">Appuyer sur la carte pour remplir</string>
+    <string name="picker_card_hint_copy">Appuyer sur la carte pour copier &amp; revenir</string>
+
+    <!-- GenerateAndSaveActivity (Password Generator & Vault Editor) -->
+    <string name="gen_biometric_title_save">Vérifier &amp; enregistrer dans BiometricPass</string>
+    <string name="gen_biometric_title_update">Vérifier &amp; mettre à jour dans BiometricPass</string>
+    <string name="gen_biometric_subtitle_compact_save">Remplir le mot de passe et l\'enregistrer dans BiometricPass</string>
+    <string name="gen_biometric_subtitle_compact_update">Remplir le mot de passe et le mettre à jour dans BiometricPass</string>
+    <string name="gen_biometric_subtitle_full_save">Vérifiez votre empreinte pour chiffrer et enregistrer dans votre coffre</string>
+    <string name="gen_biometric_subtitle_full_update">Vérifiez votre empreinte pour chiffrer et mettre à jour dans votre coffre</string>
+    <string name="gen_toast_autofilled_saved">✅ Rempli et enregistré dans BiometricPass</string>
+    <string name="gen_toast_autofilled_updated">✅ Rempli et mis à jour dans BiometricPass</string>
+    <string name="gen_toast_filled_saved">✅ Saisi et enregistré dans BiometricPass</string>
+    <string name="gen_toast_filled_updated">✅ Saisi et mis à jour dans BiometricPass</string>
+    <string name="gen_toast_copied_saved">✅ Enregistré &amp; mot de passe copié (effacé dans 30 s)</string>
+    <string name="gen_toast_copied_updated">✅ Mis à jour &amp; mot de passe copié (effacé dans 30 s)</string>
+    <string name="gen_toast_saved">✅ Enregistré dans BiometricPass</string>
+    <string name="gen_toast_updated">✅ Mis à jour dans BiometricPass</string>
+    <string name="gen_error_with_reason">Erreur : %1$s</string>
+    <string name="gen_sheet_title_compact">✨ Générer / Définir un mot de passe</string>
+    <string name="gen_sheet_title_autofill_save">🔐 Enregistrer l\'identifiant dans BiometricPass</string>
+    <string name="gen_sheet_title_autofill_update">🔐 Mettre à jour l\'identifiant dans BiometricPass</string>
+    <string name="gen_sheet_title_edit">✏️ Modifier l\'identifiant</string>
+    <string name="gen_sheet_title_new">✨ Ajouter / Générer un mot de passe</string>
+    <string name="gen_sheet_subtitle_compact_save">Appuyez sur \"Remplir &amp; enregistrer\" pour remplir et sauvegarder dans BiometricPass</string>
+    <string name="gen_sheet_subtitle_compact_save_target">Appuyez sur \"Remplir &amp; enregistrer\" pour remplir et sauvegarder dans BiometricPass : %1$s</string>
+    <string name="gen_sheet_subtitle_compact_update">Appuyez sur \"Remplir &amp; mettre à jour\" pour remplir et actualiser dans BiometricPass</string>
+    <string name="gen_sheet_subtitle_compact_update_target">Appuyez sur \"Remplir &amp; mettre à jour\" pour remplir et actualiser dans BiometricPass : %1$s</string>
+    <string name="gen_sheet_subtitle_full_save">Vérifiez avec votre empreinte pour chiffrer et enregistrer dans votre coffre local.</string>
+    <string name="gen_sheet_subtitle_full_update">Vérifiez avec votre empreinte pour chiffrer et mettre à jour dans votre coffre local.</string>
+    <string name="gen_username_label">Identifiant / E-mail</string>
+    <string name="gen_username_placeholder">ex. : utilisateur@exemple.com</string>
+    <string name="gen_password_label_random">Mot de passe (modifiable ou icône pour copier)</string>
+    <string name="gen_password_label_custom">Saisir un mot de passe personnalisé</string>
+    <string name="gen_mode_random">Générateur aléatoire</string>
+    <string name="gen_mode_custom">Mot de passe personnalisé</string>
+    <string name="gen_length_label">Longueur : %1$d caractères</string>
+    <string name="gen_btn_regenerate">Régénérer</string>
+    <string name="gen_chip_upper">A-Z</string>
+    <string name="gen_chip_lower">a-z</string>
+    <string name="gen_chip_digits">0-9</string>
+    <string name="gen_chip_symbols">!@#</string>
+    <string name="gen_app_section_title">Infos application / site web</string>
+    <string name="gen_btn_pick_app">Choisir l\'app</string>
+    <string name="gen_title_label">Nom (ex. : Google, LINE, Banque)</string>
+    <string name="gen_package_label">App associée (ou appuyez sur \"Choisir l\'app\" ci-dessus)</string>
+    <string name="gen_optional_placeholder">Facultatif</string>
+    <string name="gen_domain_label">Domaine web (facultatif, pour navigateur)</string>
+    <string name="gen_domain_placeholder">ex. : accounts.google.com</string>
+    <string name="gen_empty_password_toast">Le mot de passe ne peut pas être vide</string>
+    <string name="gen_btn_fill_and_save">Remplir &amp; enregistrer</string>
+    <string name="gen_btn_fill_and_update">Remplir &amp; mettre à jour</string>
+    <string name="gen_btn_confirm_save">Enregistrer</string>
+    <string name="gen_btn_confirm_update">Mettre à jour</string>
+    <string name="import_file_too_large_error">Ce fichier est trop volumineux pour être importé.</string>
+    <string name="menu_rotate_key">Réinitialiser la Clé de sauvegarde</string>
+    <string name="menu_rotate_key_help">À utiliser si votre Clé de sauvegarde a pu être vue, photographiée ou perdue.\n\nVos mots de passe sont rechiffrés avec une nouvelle clé, et l\'ancienne Clé de sauvegarde cesse de fonctionner pour ce coffre et toutes les futures sauvegardes.</string>
+    <string name="rotate_key_dialog_title">Réinitialiser la Clé de sauvegarde ?</string>
+    <string name="rotate_key_dialog_body">Vos mots de passe seront rechiffrés avec une nouvelle clé. Votre ancienne Clé de sauvegarde ne fonctionnera plus pour ce coffre ni pour aucune future sauvegarde.\n\nLes fichiers de sauvegarde exportés précédemment peuvent encore être ouverts avec l\'ancienne clé : supprimez-les.\n\nVous créerez une nouvelle Clé de sauvegarde juste après.</string>
+    <string name="rotate_key_confirm">Réinitialiser la clé</string>
+    <string name="rotate_key_biometric_title">Vérifier pour réinitialiser la clé</string>
+    <string name="rotate_key_biometric_subtitle">Vos mots de passe seront rechiffrés avec une nouvelle clé</string>
+    <string name="rotate_key_working_title">Réinitialisation de la clé</string>
+    <string name="rotate_key_working_body">Rechiffrement de vos mots de passe…</string>
+    <string name="rotate_key_success_toast">✅ Clé réinitialisée. Créez et enregistrez votre nouvelle Clé de sauvegarde maintenant.</string>
+    <string name="rotate_key_failed_toast">Impossible de réinitialiser la clé. Vos mots de passe restent inchangés.</string>
+    <string name="process_text_confirm_title">Envoyer le mot de passe à cette app ?</string>
+    <string name="process_text_confirm_body">\"%1$s\" demande un mot de passe, mais \"%2$s\" n\'a pas été enregistré pour cette application.\n\nNe continuez que si vous faites confiance à cette application.</string>
+    <string name="process_text_unknown_app">Application inconnue</string>
+    <string name="import_corrupted_bpass_error">Ce fichier de sauvegarde est endommagé et n\'a pas pu être restauré.</string>
+    <string name="picker_section_suggested">Suggérés</string>
+    <string name="picker_section_others">Autres identifiants enregistrés</string>
+    <string name="locked_vault_subtitle">Votre coffre est verrouillé. Utilisez votre empreinte digitale ou le verrouillage de l\'écran pour l\'ouvrir.</string>
+    <string name="locked_vault_unlock_btn">Déverrouiller le coffre</string>
+    <string name="biometric_no_screen_lock_error">Veuillez d\'abord configurer un verrouillage d\'écran (code PIN, schéma, mot de passe ou empreinte) dans les paramètres système.</string>
+    <string name="picker_signature_mismatch_banner">Attention : \"%1$s\" possède une signature de développeur différente de celle enregistrée lors de la sauvegarde. Vérifiez qu\'il ne s\'agit pas d\'une fausse application.</string>
+    <string name="signature_mismatch_dialog_title">Signature de l\'application modifiée</string>
+    <string name="signature_mismatch_dialog_body">L\'application installée \"%1$s\" a été signée par un autre développeur que lors de l\'enregistrement de \"%2$s\".\n\nSi vous l\'avez installée hors de Google Play, il pourrait s\'agir d\'une contrefaçon. Remplir quand même ?</string>
+    <string name="settings_chrome_autofill_tip">Astuce Chrome : dans Paramètres de Chrome → Services de saisie automatique, choisissez \"Saisie automatique via un autre service\" et redémarrez Chrome.</string>
+    <string name="gen_sheet_subtitle_autofill_save_target">Cible : %1$s · Vérifiez par empreinte pour chiffrer et enregistrer dans votre coffre.</string>
+    <string name="gen_sheet_subtitle_autofill_update_target">Cible : %1$s · Vérifiez par empreinte pour chiffrer et mettre à jour dans votre coffre.</string>
+    <string name="autofill_chip_pick_extra_fields_subtitle">Appuyer pour remplir User ID, code PIN ou un champ isolé</string>
+    <string name="overwrite_dialog_title">Écraser le mot de passe ou créer un nouvel élément ?</string>
+    <string name="overwrite_dialog_body">\"%1$s\" possède déjà un mot de passe enregistré.\n\n⚠️ Attention : l\'écrasement remplace définitivement le mot de passe précédent (tel qu\'un mot de passe fort généré) et est irréversible !\n\nSi vous venez de saisir un code PIN, un code de transaction ou un identifiant secondaire, choisissez \"Enregistrer comme nouvel élément\".</string>
+    <string name="overwrite_dialog_save_as_new">Enregistrer comme nouvel élément (conserver l\'original)</string>
+    <string name="overwrite_dialog_confirm_overwrite">Écraser le mot de passe existant</string>
+    <string name="masked_username_warning_banner">L\'identifiant contient des caractères de masquage (comme *). L\'application l\'a peut-être masqué lors de l\'envoi : saisissez votre identifiant complet avant d\'enregistrer pour que la saisie automatique fonctionne.</string>
+    <string name="save_mode_separate_item">Enregistrer comme élément distinct</string>
+    <string name="save_mode_append_to_existing">Ajouter à un élément existant</string>
+    <string name="save_mode_append_target_label">Ajouter dans : %1$s (conserve l\'identifiant &amp; le mot de passe)</string>
+    <string name="save_mode_append_field_label">Nom du champ (ex. : code PIN, code de transaction)</string>
+    <string name="gen_btn_append_extra_field">Enregistrer en champ supplémentaire</string>
+    <string name="gen_toast_appended_extra_field">✅ Chiffré et ajouté à \"%1$s\" (mot de passe d\'origine inchangé)</string>
+    <string name="pin_title_suffix">%1$s - PIN</string>
+    <string name="tag_user_id">User ID</string>
+    <string name="tag_pin_code">Code PIN</string>
+    <string name="tag_tx_password">Mot de passe de transaction</string>
+    <string name="tag_id_number">Numéro d\'identité</string>
+    <string name="tag_secret_note">Note chiffrée</string>
+    <string name="captured_inputs_title">Champs détectés à l\'écran (Appuyer pour assigner)</string>
+    <string name="captured_inputs_hint">Si cette app comporte plusieurs champs (ex. : identifiant + User ID) ou des champs sans libellé, appuyez pour définir comme Identifiant ou ajouter comme champ supplémentaire chiffré :</string>
+    <string name="captured_action_set_username">Définir comme identifiant</string>
+    <string name="captured_action_add_extra">+ Champ suppl.</string>
+    <string name="extra_fields_section_title">Champs supplémentaires chiffrés (User ID / PIN / Notes)</string>
+    <string name="extra_field_label_hint">Nom du champ</string>
+    <string name="extra_field_value_hint">Valeur du champ (chiffrée AES-256)</string>
+    <string name="extra_field_remove_desc">Supprimer le champ supplémentaire</string>
+    <string name="action_fill_this_field">Remplir ici</string>
+    <string name="toast_filled_single_field">\"%1$s\" rempli</string>
+    <string name="toast_copied_field_paste">📋 \"%1$s\" copié (effacé auto dans 30 s)</string>
+    <string name="card_extra_fields_badge">Champs suppl.</string>
+    <string name="unsaved_exit_dialog_title">Quitter sans enregistrer ?</string>
+    <string name="unsaved_exit_dialog_body_autofill">L\'identifiant que vous venez de saisir n\'a pas encore été chiffré ni enregistré dans BiometricPass. Quitter maintenant l\'abandonnera.</string>
+    <string name="unsaved_exit_dialog_body_edit">Vos modifications n\'ont pas encore été enregistrées. Abandonner les modifications et quitter ?</string>
+    <string name="unsaved_exit_keep_editing">Continuer la modification</string>
+    <string name="unsaved_exit_discard">Abandonner</string>
+
+    <!-- PC / Mac Login Assistant & Easy-to-Type Generator -->
+    <string name="gen_style_standard">Aléatoire standard</string>
+    <string name="gen_style_grouped">Blocs faciles (xxxx-xxxx)</string>
+    <string name="gen_style_passphrase">Phrase de mots</string>
+    <string name="gen_groups_label">Blocs : %1$d groupes (4 car. chacun)</string>
+    <string name="gen_words_label">Phrase : %1$d mots aléatoires</string>
+
+    <string name="pc_assistant_section_label">Assistant de connexion ordinateur (Windows / Mac)</string>
+    <string name="pc_action_magnifier">Grand affichage</string>
+    <string name="pc_action_send_password">Envoyer le mot de passe</string>
+    <string name="pc_tools_help_btn_desc">Outils compagnons pour Windows et Mac</string>
+    <string name="pc_action_bt_type">Clavier BT</string>
+
+    <string name="pc_cross_clipboard_copied_toast">Copié (vérifiez que le copier-coller multi-appareils est activé dans Mobile connecté sur PC ; effacé dans 30 s)</string>
+    <string name="pc_share_chooser_title">Envoyer le mot de passe en clair vers l\'ordinateur</string>
+    <string name="pc_share_failed_toast">Impossible d\'ouvrir le menu de partage système</string>
+
+    <string name="pc_magnifier_title">Vue de saisie ordinateur : %1$s</string>
+    <string name="pc_magnifier_hint">%1$d caractères · Touchez un bloc ou \"Suivant\" pour suivre votre progression :</string>
+    <string name="pc_magnifier_prev_chunk">← Préc.</string>
+    <string name="pc_magnifier_next_chunk">Suivant →</string>
+    <string name="pc_magnifier_color_legend">Souligné = A-Z Maj · Normal = a-z Min · Bleu = 0-9 Chiffre · Orange = Symbole</string>
+    <string name="pc_ambiguous_zero">0 = Chiffre zéro</string>
+    <string name="pc_ambiguous_upper_o">O = O majuscule</string>
+    <string name="pc_ambiguous_one">1 = Chiffre un</string>
+    <string name="pc_ambiguous_lower_l">l = L minuscule</string>
+    <string name="pc_ambiguous_upper_i">I = i majuscule</string>
+    <string name="pc_ambiguous_pipe">| = Barre verticale</string>
+
+    <string name="pc_send_dialog_title">Envoyer le mot de passe vers l\'ordinateur</string>
+    <string name="pc_send_dialog_subtitle">Envoie UNIQUEMENT le mot de passe en clair pour \"%1$s\" (sans identifiant ni nom de site) :</string>
+    <string name="pc_send_opt_share_title">Quick Share / LocalSend (Mac &amp; Windows)</string>
+    <string name="pc_send_opt_share_desc">Envoyer via LocalSend / KDE Connect (presse-papiers direct, aucun fichier), ou Quick Share / NearDrop (Note : Samsung Quick Share enregistre un fichier .txt dans Téléchargements — supprimez-le après avoir collé !).</string>
+    <string name="pc_send_opt_clipboard_title">Presse-papiers multi-appareils (Lien avec Windows)</string>
+    <string name="pc_send_opt_clipboard_desc">Active la synchro Microsoft \"Lien avec Windows\" pour Ctrl + V sur PC (⚠️ \"Copier-coller multi-appareils\" est DÉSACTIVÉ par défaut dans Mobile connecté sur PC → Paramètres → Fonctionnalités — activez-le d\'abord sinon rien ne se synchronise sans erreur ; effacé sur téléphone après 30 s).</string>
+    <string name="pc_send_view_tools_link">Quelle application open source installer sur Mac / Windows ?</string>
+
+    <string name="pc_tools_help_title">Outils compagnons pour ordinateur</string>
+    <string name="pc_tools_mac_header">🍎 macOS (Outils open source gratuits)</string>
+    <string name="pc_tools_mac_body">• LocalSend (localsend.org) ou KDE Connect : connectez téléphone &amp; Mac au même Wi-Fi pour envoyer du texte brut directement dans le presse-papiers du Mac sans aucun fichier.\n• NearDrop (github.com/grishka/NearDrop) : reçoit Android Quick Share sur Mac. Note : Samsung Quick Share place le texte partagé dans un fichier .txt dans le dossier Téléchargements de votre Mac — pensez à le supprimer après avoir collé !\n\n💡 Meilleure option sans fichier ni logiciel sur Mac : activez \"Saisie clavier Bluetooth\" dans Paramètres → Paramètres avancés !</string>
+    <string name="pc_tools_win_header">🪟 PC Windows</string>
+    <string name="pc_tools_win_body">• Fonction intégrée \"Lien avec Windows (Mobile connecté)\" : ⚠️ \"Copier-coller multi-appareils\" est DÉSACTIVÉ par défaut ! Activez-le d\'abord dans Mobile connecté sur PC → Paramètres → Fonctionnalités (sinon rien ne se synchronise sans erreur), puis touchez \"Presse-papiers multi-appareils\" et faites Ctrl + V sur PC.\n• LocalSend (open source, localsend.org), KDE Connect ou Google Quick Share pour Windows : recevez le texte partagé (si Quick Share crée un fichier .txt dans Téléchargements, supprimez-le après connexion).</string>
+    <string name="pc_tools_security_note">🛡️ Conseil sécurité : seule la chaîne du mot de passe est envoyée (jamais associée à votre identifiant ou site web). Supprimez toujours tout fichier .txt reçu et écrasez ensuite le presse-papiers de votre ordinateur.</string>
+
+    <string name="settings_advanced_section_title">Paramètres avancés</string>
+    <string name="settings_bt_keyboard_title">Saisie clavier Bluetooth vers ordinateur</string>
+    <string name="settings_bt_keyboard_subtitle">Émuler un clavier Bluetooth standard pour saisir des mots de passe complexes directement sur un Mac ou PC Windows appairé (aucun logiciel requis sur l\'ordinateur)</string>
+    <string name="bt_permission_denied_toast">L\'autorisation Appareils à proximité (Bluetooth) est requise pour émuler un clavier Bluetooth.</string>
+    <string name="bt_open_pairing_guide_btn">Guide d\'appairage &amp; connexion ordinateur</string>
+
+    <string name="bt_guide_title">Appairer le téléphone comme clavier Bluetooth</string>
+    <string name="bt_status_unsupported">L\'émulation de clavier Bluetooth n\'est pas prise en charge sur cet appareil</string>
+    <string name="bt_status_bt_off">Le Bluetooth est désactivé</string>
+    <string name="bt_status_connected_to">Connecté à : %1$s</string>
+    <string name="bt_status_standby">Clavier en veille — sélectionnez ou appairez un ordinateur</string>
+    <string name="bt_status_initializing">Démarrage du service clavier Bluetooth…</string>
+    <string name="bt_guide_steps_body">1. Touchez \"Rendre le téléphone détectable\" ci-dessous pour que votre ordinateur voie ce téléphone comme un clavier Bluetooth.\n2. Sur Mac (Réglages Système → Bluetooth) ou Windows (Paramètres → Bluetooth et appareils → Ajouter un appareil), sélectionnez votre téléphone pour l\'appairer.\n3. Configuration Mac : si l\'Assistant réglages clavier macOS s\'ouvre, touchez le bouton de touche adjacente à Maj indiqué ci-dessous, puis choisissez ANSI (États-Unis).\n4. Une fois appairé, touchez \"Clavier BT\" sur n\'importe quelle carte d\'identifiant pendant que le curseur de votre ordinateur est dans le champ mot de passe !</string>
+    <string name="bt_guide_btn_discoverable">Rendre le téléphone détectable (Appairer)</string>
+    <string name="bt_mac_identify_section_label">🍎 Assistant réglages clavier macOS :</string>
+    <string name="bt_guide_btn_mac_left_z">À droite de Maj G (Z)</string>
+    <string name="bt_guide_btn_mac_right_slash">À gauche de Maj D (/)</string>
+    <string name="bt_mac_identify_z_sent_toast">\"Z\" envoyé (touche à droite de Maj gauche)</string>
+    <string name="bt_mac_identify_slash_sent_toast">\"/\" envoyé (touche à gauche de Maj droite)</string>
+    <string name="bt_paired_hosts_header">Ordinateurs / Appareils appairés</string>
+    <string name="bt_action_connect">Connecter</string>
+    <string name="bt_action_disconnect">Déconnecter</string>
+
+    <string name="bt_type_dialog_title">Saisir sur l\'ordinateur : %1$s</string>
+    <string name="bt_type_not_connected_hint">Pas encore connecté à un ordinateur. Touchez \"Connecter\" ci-dessous ou appairez d\'abord un ordinateur.</string>
+    <string name="bt_type_unsupported_chars_msg">Ce mot de passe contient des caractères non-US-ASCII (%1$s) impossibles à saisir via un clavier Bluetooth US standard. Veuillez utiliser \"Envoyer le mot de passe\" ou \"Grand affichage\" à la place.</string>
+    <string name="bt_type_cursor_reminder">1. Cliquez d\'abord dans le champ du mot de passe sur votre ordinateur.\n2. Sur Windows, passez votre clavier/IME en mode Anglais/ASCII (les champs de mot de passe macOS basculent automatiquement en anglais).</string>
+    <string name="bt_type_append_enter_label">Appuyer automatiquement sur Entrée après la saisie</string>
+    <string name="bt_type_username_btn">Saisir d\'abord l\'identifiant</string>
+    <string name="bt_typed_username_toast">✅ Identifiant saisi sur l\'ordinateur</string>
+    <string name="bt_type_password_now_btn">Saisir le mot de passe</string>
+    <string name="bt_typing_in_progress">Saisie en cours…</string>
+    <string name="bt_typed_password_toast">✅ Mot de passe saisi sur %1$s</string>
+    <string name="bt_type_failed_toast">Impossible d\'envoyer les frappes. Vérifiez que votre ordinateur est connecté en Bluetooth.</string>
+    <string name="richart_missing_field">Vérifiez le compte et le champ supplémentaire User ID enregistrés pour Richart.</string>
+    <string name="richart_add_login">Ajouter un identifiant Richart</string>
+    <string name="richart_add_login_hint">Saisissez votre identifiant, mot de passe et numéro d\'identité (User ID)</string>
+</resources>

@@ -1,0 +1,463 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App & System Services -->
+    <string name="autofill_service_label">BiometricPass</string>
+    <string name="tile_service_label">BiometricPass</string>
+    <string name="tile_service_subtitle">비밀번호 생성 또는 복사</string>
+    <string name="process_text_label">BiometricPass 자동 완성</string>
+    <string name="open_backup_label">BiometricPass (백업 복원)</string>
+
+    <!-- Biometric Unlock & Key Recovery -->
+    <string name="unlock_vault_title">BiometricPass 잠금 해제</string>
+    <string name="unlock_vault_subtitle">지문 또는 화면 잠금으로 보관함 잠금을 해제하세요</string>
+    <string name="biometric_default_title">생체 인증으로 잠금 해제</string>
+    <string name="biometric_default_subtitle">지문 또는 화면 잠금으로 인증하세요</string>
+    <string name="biometric_key_unreadable">보안 하드웨어에서 보관함 키를 읽을 수 없습니다. 백업 키를 스캔해 주세요.</string>
+    <string name="biometric_unlock_retry_error">지금은 잠금을 해제할 수 없습니다. 다시 시도해 주세요.</string>
+    <string name="biometric_keystore_init_error">Android Keystore 하드웨어 키를 초기화할 수 없습니다</string>
+    <string name="biometric_recovery_title">보관함 복원을 위해 인증</string>
+    <string name="biometric_recovery_subtitle">복원된 백업 키를 이 기기에 연결합니다</string>
+    <string name="biometric_recovery_wrong_passphrase">백업 암호문이 올바르지 않습니다</string>
+    <string name="biometric_recovery_failed">복원에 실패했습니다. 올바른 백업 키를 스캔했는지 확인해 주세요.</string>
+    <string name="key_corrupted_title">보관함을 열 수 없음</string>
+    <string name="key_corrupted_body">하드웨어 키를 읽을 수 없습니다(기기 초기화 또는 화면 잠금 변경 후 발생할 수 있습니다). 저장해 둔 백업 키를 스캔하여 보관함을 복원하세요.</string>
+    <string name="scan_backup_unlock_key">백업 키 스캔</string>
+    <string name="retry_biometric_unlock">지문 잠금 해제 다시 시도</string>
+    <string name="vault_restored_toast">보관함이 복원되어 이 기기에 연결되었습니다</string>
+    <string name="scan_recovery_qr_prompt_toast">BiometricPass 백업 키 QR 코드를 스캔해 주세요</string>
+    <string name="passphrase_wrong_retry">백업 암호문이 올바르지 않습니다. 다시 시도해 주세요.</string>
+    <string name="recovery_qr_invalid_error">잘못된 QR 코드입니다. BiometricPass 백업 키인지 확인해 주세요.</string>
+    <string name="recovery_key_mismatch_error">이 백업 키는 다른 보관함의 키입니다. 이 기기에 맞게 저장한 키를 스캔해 주세요.</string>
+
+    <!-- Main Top Bar & Vault List -->
+    <string name="vault_subtitle_count">%1$d개 저장됨 · 기기에만 저장</string>
+    <string name="more_options_desc">옵션 더보기</string>
+    <string name="menu_item_info_desc">%1$s 정보</string>
+    <string name="fab_add_password">비밀번호 추가</string>
+    <string name="search_placeholder">이름 또는 사용자 이름 검색</string>
+    <string name="clear_search_desc">검색 지우기</string>
+    <string name="sort_recent">최신순</string>
+    <string name="sort_title">가나다 / A–Z</string>
+    <string name="empty_vault_message">아직 저장된 비밀번호가 없습니다.\n아래 \"비밀번호 추가\"를 눌러 시작하세요.</string>
+    <string name="empty_search_message">\"%1$s\"에 대한 검색 결과가 없습니다</string>
+    <string name="deleted_snackbar_msg">\"%1$s\" 삭제됨</string>
+    <string name="undo_action">실행 취소</string>
+    <string name="decrypt_failed_msg">이 비밀번호를 복호화할 수 없습니다. 편집 후 다시 저장해 주세요.</string>
+
+    <!-- Banners & Credential Card -->
+    <string name="autofill_banner_title">자동 완성이 꺼져 있습니다</string>
+    <string name="autofill_banner_body">자동 완성을 켜면 키보드 위에 저장된 로그인 정보가 표시되어 지문 인증으로 바로 입력할 수 있습니다.</string>
+    <string name="autofill_banner_action">설정에서 사용</string>
+    <string name="autofill_settings_fallback_toast">시스템 자동 완성 설정에서 BiometricPass를 사용 설정해 주세요</string>
+    <string name="backup_key_banner_title">백업 키 저장</string>
+    <string name="backup_key_banner_body">휴대전화를 교체하거나 초기화할 때 비밀번호를 복구하려면 필요합니다</string>
+    <string name="backup_key_banner_action">지금 저장</string>
+    <string name="field_username">사용자 이름</string>
+    <string name="field_username_empty">(사용자 이름 없음)</string>
+    <string name="field_password">비밀번호</string>
+    <string name="action_copy_username">사용자 이름 복사</string>
+    <string name="action_copy_password">비밀번호 복사</string>
+    <string name="action_edit">편집</string>
+    <string name="action_delete">삭제</string>
+    <string name="action_update">업데이트</string>
+    <string name="action_save">저장</string>
+    <string name="card_collapse_desc">세부 정보 접기</string>
+    <string name="card_expand_desc">세부 정보 펼치기</string>
+    <string name="toggle_password_visibility_desc">비밀번호 표시 또는 숨기기</string>
+    <string name="clipboard_copied_toast">%1$s 복사됨 (30초 후 자동 삭제)</string>
+    <string name="clipboard_label_item_password">%1$s 비밀번호</string>
+    <string name="default_untitled_item">제목 없음</string>
+    <string name="default_custom_password_title">사용자 지정 비밀번호</string>
+    <string name="default_imported_title">가져온 항목</string>
+
+    <!-- Overflow Menu Sections, Items & Help Dialogs -->
+    <string name="menu_section_migration">기기 변경</string>
+    <string name="menu_send_to_new_phone">새 휴대전화로 보내기</string>
+    <string name="menu_send_to_new_phone_help">이 휴대전화의 모든 비밀번호를 새 휴대전화로 전송합니다.\n\n• 30개 이하: 새 휴대전화에서 스캔할 수 있는 전송용 QR 코드와 8자리 코드를 표시합니다.\n• 30개 초과(현재 %1$d개): 8자리 코드로 보호된 암호화 전송 파일을 Quick Share로 보냅니다.</string>
+    <string name="menu_scan_qr">QR 코드 스캔</string>
+    <string name="menu_scan_qr_help">카메라 또는 저장된 이미지에서 QR 코드를 스캔합니다:\n\n• 새 휴대전화에서: 기존 휴대전화에 표시된 전송용 QR 코드를 스캔하세요.\n• 백업 복원: 저장해 둔 백업 키를 스캔하세요.</string>
+    <string name="menu_section_backup">백업 및 복원</string>
+    <string name="menu_backup_unlock_key">백업 키</string>
+    <string name="menu_backup_unlock_key_help">백업 파일을 열거나 휴대전화 교체 또는 초기화 후 비밀번호를 복구할 때 이 키가 필요합니다. 원할 경우 추가 보안을 위해 사용자 지정 암호문을 설정할 수 있습니다.\n\nUSB 드라이브나 컴퓨터에 저장하거나 인쇄하여 보관하세요. 클라우드 동기화 사진 앨범에는 저장하지 마세요.</string>
+    <string name="menu_export_backup">백업 내보내기</string>
+    <string name="menu_export_backup_help">모든 로그인 정보를 암호화된 백업 파일(.bpass)로 내보내 휴대전화, 컴퓨터 또는 클라우드 드라이브에 보관할 수 있습니다.\n\n백업 키 없이는 누구도 이 파일을 열 수 없습니다.</string>
+    <string name="menu_import_backup">백업 복원</string>
+    <string name="menu_import_backup_help">이전에 내보낸 백업 파일(.bpass)을 선택해 이 휴대전화의 로그인 정보와 병합합니다. 기기의 최신 항목은 유지되며 아무것도 삭제되지 않습니다.\n\n해당 백업 파일의 백업 키를 스캔해야 합니다.</string>
+    <string name="menu_import_csv">CSV 가져오기</string>
+    <string name="menu_import_csv_help">Chrome, Google 비밀번호 관리자, Edge, Firefox 또는 Bitwarden에서 CSV로 내보낸 비밀번호를 가져옵니다.\n\n가져온 후에는 암호화되지 않은 CSV 파일을 반드시 삭제하세요.</string>
+    <string name="menu_section_tools">도구 및 설정</string>
+    <string name="menu_password_health">비밀번호 점검</string>
+    <string name="menu_password_health_help">중복 사용, 취약한 비밀번호, 또는 1년 넘게 변경되지 않은 오래된 비밀번호를 기기 메모리 내에서만 오프라인으로 점검합니다.</string>
+    <string name="menu_notification_helper">알림 바로가기</string>
+    <string name="menu_notification_helper_help">알림창에 빠른 바로가기를 고정합니다.\n\n앱이 자동 완성을 차단하는 경우 알림창을 내려 한 번의 탭으로 비밀번호를 선택하거나 생성하세요.</string>
+    <string name="notification_helper_added_toast">알림창에 바로가기가 추가되었습니다</string>
+    <string name="menu_settings">설정</string>
+    <string name="menu_settings_help">자동 잠금 타이머, 다이내믹 테마 색상, 자동 완성 상태, 사용 안내 및 개인정보 보호 정보.</string>
+    <string name="action_got_it">확인</string>
+    <string name="action_cancel">취소</string>
+    <string name="action_close">닫기</string>
+    <string name="action_done">완료</string>
+
+    <!-- Password Checkup Dialog -->
+    <string name="health_empty">아직 저장된 비밀번호가 없습니다</string>
+    <string name="health_all_good">비밀번호 %1$d개가 모두 안전합니다!</string>
+    <string name="health_summary_counts">%1$d개 점검됨 · %2$d개 양호</string>
+    <string name="health_local_privacy_note" formatted="false">메모리 내에서 100% 오프라인으로 점검됩니다. 어떤 정보도 외부로 전송되거나 평문으로 저장되지 않습니다.</string>
+    <string name="health_section_reused">중복된 비밀번호 (%1$d)</string>
+    <string name="health_section_weak">취약한 비밀번호 (%1$d)</string>
+    <string name="health_section_outdated">1년 이상 미변경 (%1$d)</string>
+    <string name="health_item_title_with_user">%1$s (%2$s)</string>
+    <string name="health_reason_too_short">%1$d자에 불과합니다 (%2$d자 이상 권장)</string>
+    <string name="health_reason_single_class">한 종류의 문자만 사용함 (영문, 숫자, 기호를 조합하세요)</string>
+    <string name="health_reason_outdated_months">%1$d개월 이상 업데이트되지 않음</string>
+    <string name="health_reason_reused_single">\"%1$s\" 항목과 동일한 비밀번호</string>
+    <string name="health_reason_reused_multiple">\"%1$s\" 외 %2$d개 항목과 공유됨</string>
+
+    <!-- Backup, Migration, QR & CSV Dialogs -->
+    <string name="need_key_dialog_title">백업 키 필요</string>
+    <string name="need_key_dialog_body">이 백업을 생성할 때 저장한 백업 키를 스캔해 주세요 (암호문을 설정한 경우 입력창이 표시됩니다).</string>
+    <string name="need_key_dialog_scan_btn">키 스캔</string>
+    <string name="share_backup_chooser_title">새 휴대전화로 백업 보내기</string>
+    <string name="transfer_code_dialog_title">전송 코드 입력</string>
+    <string name="transfer_code_dialog_body">기존 휴대전화의 QR 코드 아래에 표시된 8자리 코드를 입력하세요.</string>
+    <string name="transfer_code_importing">가져오는 중…</string>
+    <string name="transfer_code_confirm">가져오기</string>
+    <string name="backup_key_dialog_title">백업 키 만들기</string>
+    <string name="backup_key_dialog_body">추가 보안을 위해 선택 사항으로 암호문을 지정할 수 있습니다. 나중에 이 키를 스캔할 때 필요하며, 비워 두면 암호문 없이 생성됩니다.</string>
+    <string name="backup_key_passphrase_label">선택 암호문 (8자 이상)</string>
+    <string name="backup_key_passphrase_too_short">8자 이상 입력하거나 비워 두세요</string>
+    <string name="toggle_passphrase_visibility_desc">암호문 표시 또는 숨기기</string>
+    <string name="backup_key_btn_no_passphrase">암호문 없음</string>
+    <string name="backup_key_btn_with_passphrase">암호문 포함</string>
+    <string name="recovery_passphrase_dialog_title">백업 암호문 입력</string>
+    <string name="recovery_passphrase_dialog_body">이 백업 키는 암호문으로 보호되어 있습니다. 키를 생성할 때 설정한 암호문을 입력하세요.</string>
+    <string name="recovery_passphrase_label">백업 암호문</string>
+    <string name="recovery_passphrase_verifying">확인 중…</string>
+    <string name="recovery_passphrase_confirm">잠금 해제</string>
+    <string name="csv_reminder_dialog_title">CSV 가져오기 완료 — 원본 파일 삭제 필요</string>
+    <string name="csv_reminder_dialog_body">%1$s\n\n중요: 브라우저에서 내보낸 CSV 파일은 암호화되어 있지 않습니다. 파일을 여는 사람은 누구나 비밀번호를 볼 수 있습니다. 파일 앱이나 다운로드 폴더에서 CSV 파일을 지금 바로 삭제해 주세요.</string>
+    <string name="csv_reminder_dialog_confirm">삭제하겠습니다</string>
+
+    <!-- Settings, Privacy Policy & Onboarding Guide -->
+    <string name="settings_auto_lock_title">자동 잠금</string>
+    <string name="settings_auto_lock_subtitle">앱을 벗어난 후 다시 지문 인증을 요구합니다. 화면이 꺼지면 항상 즉시 잠깁니다.</string>
+    <string name="auto_lock_immediate">앱을 벗어날 때 즉시</string>
+    <string name="auto_lock_seconds">%1$d초 후</string>
+    <string name="auto_lock_minutes">%1$d분 후</string>
+    <string name="settings_dynamic_color_title">배경화면 다이내믹 컬러</string>
+    <string name="settings_dynamic_color_subtitle">다음에 앱을 열 때 적용됩니다</string>
+    <string name="settings_autofill_title">자동 완성 서비스</string>
+    <string name="settings_status_enabled">사용 중</string>
+    <string name="settings_status_disabled">꺼짐</string>
+    <string name="settings_action_change">변경</string>
+    <string name="settings_action_enable">사용</string>
+    <string name="settings_view_guide">사용 안내 보기</string>
+    <string name="settings_privacy_security">개인정보 보호 및 보안</string>
+    <string name="privacy_policy_body" formatted="false">1. 네트워크 연결 없음 · 100% 기기 내 저장\nBiometricPass는 인터넷 권한을 요청하지 않으며 분석 도구나 광고를 포함하지 않고 클라우드 자동 백업도 비활성화합니다. 데이터는 절대 이 휴대전화 밖으로 나가지 않습니다.\n\n2. 하드웨어 기반 암호화\n모든 비밀번호는 휴대전화의 Android Keystore 하드웨어로 보호되는 키를 사용하여 암호화되며 생체 인증 또는 화면 잠금 확인이 필요합니다.\n\n3. 투명한 권한 사용\n• 카메라: 전송 및 백업 키 QR 코드를 오프라인으로 스캔할 때만 사용합니다.\n• 근처 기기(Bluetooth, 선택 사항): 고급 설정에서 \"PC로 Bluetooth 키보드 입력\"을 켠 경우에만 요청되며, 페어링된 컴퓨터에 휴대전화로 직접 비밀번호를 입력할 수 있게 합니다.\n• 클립보드 보호: 복사한 비밀번호는 민감 정보로 표시되어 미리보기가 숨겨지며 30초 후 자동으로 삭제됩니다.</string>
+    <string name="onboarding_p1_title">BiometricPass 시작하기</string>
+    <string name="onboarding_p1_body" formatted="false">비밀번호는 인터넷 접근 없이 이 휴대전화에 100% 오프라인으로 저장되며 기기의 보안 칩으로 보호됩니다.\n\n마스터 비밀번호를 외울 필요 없이 지문이나 화면 잠금으로 언제든 잠금을 해제하세요.</string>
+    <string name="onboarding_p2_title">자동 완성 및 비밀번호 생성</string>
+    <string name="onboarding_p2_body_inline">① 키보드 추천(권장):\n자동 완성이 켜지면 앱이나 브라우저의 로그인 입력란을 탭할 때 키보드 바로 위에 \"🔐 사용자 이름\" 및 \"✨ 새 비밀번호\" 칩이 표시됩니다.\n\n• Chrome을 사용 중인가요? Chrome 설정 → 자동 완성 서비스 → \"다른 서비스를 사용하여 자동 완성\"을 선택한 뒤 Chrome을 다시 시작하세요.\n\n② 앱이 자동 완성을 차단하는 경우:\n• 입력란을 길게 누르기 → \"BiometricPass 자동 완성\" 탭\n• 또는 빠른 설정을 내려 \"BiometricPass\" 타일을 탭해 복사 후 붙여넣으세요(30초 후 자동 삭제).</string>
+    <string name="onboarding_p2_body_legacy">① 자동 완성 팝업 메뉴:\n자동 완성이 켜지면 앱이나 브라우저의 로그인 입력란을 탭할 때 입력란 바로 옆에 \"🔐 사용자 이름\" 및 \"✨ 새 비밀번호\"가 표시됩니다.\n\n• Chrome을 사용 중인가요? Chrome 설정 → 자동 완성 서비스 → \"다른 서비스를 사용하여 자동 완성\"을 선택한 뒤 Chrome을 다시 시작하세요.\n\n② 앱이 자동 완성을 차단하는 경우:\n• 알림창을 내려 \"BiometricPass\" 바로가기를 탭하세요\n• 또는 입력란을 길게 누르기 → \"BiometricPass 자동 완성\"을 탭해 입력하거나 복사하세요(30초 후 자동 삭제).</string>
+    <string name="onboarding_p3_title">백업 키를 저장하세요</string>
+    <string name="onboarding_p3_body">휴대전화를 교체하거나 초기화하면 비밀번호를 복구하기 위해 백업 키가 필요합니다.\n\n비밀번호를 추가한 뒤 오른쪽 상단 메뉴를 열어 \"백업 키\"를 탭하고(선택 사항으로 암호문 설정 가능) USB 드라이브나 컴퓨터에 저장하거나 인쇄해 두세요.</string>
+    <string name="onboarding_btn_start">시작하기</string>
+    <string name="onboarding_btn_next">다음</string>
+    <string name="onboarding_btn_skip">건너뛰기</string>
+
+    <!-- QR Display, QR Scanner & App Picker Dialogs -->
+    <string name="qr_image_saved_toast">이미지가 저장되었습니다</string>
+    <string name="qr_image_save_failed_toast">저장에 실패했습니다. 다른 위치를 선택해 주세요.</string>
+    <string name="qr_save_warning_title">저장 전 확인</string>
+    <string name="qr_save_warning_body">이 이미지와 백업 파일을 모두 가진 사람은 누구나 비밀번호를 잠금 해제할 수 있습니다.\n\n• USB 드라이브나 컴퓨터에 저장하거나 종이로 인쇄해 보관하세요\n• 클라우드 동기화 사진 앨범(Google 포토, Samsung Cloud 등)에는 저장하지 마세요</string>
+    <string name="qr_save_warning_confirm">확인했습니다, 위치 선택</string>
+    <string name="qr_payload_too_large_error">항목이 너무 많아 하나의 QR 코드에 담을 수 없습니다. 대신 Quick Share를 이용해 주세요.</string>
+    <string name="qr_transfer_code_label">전송 코드</string>
+    <string name="qr_transfer_code_hint">스캔 후 새 휴대전화에서 이 코드를 입력하세요</string>
+    <string name="qr_save_image_btn">이미지 저장</string>
+    <string name="qr_scanner_default_title">QR 코드 스캔 (백업 키 / 전송)</string>
+    <string name="qr_no_valid_code_in_image">이미지에서 유효한 QR 코드를 찾을 수 없습니다</string>
+    <string name="qr_read_image_failed">이미지 읽기 실패: %1$s</string>
+    <string name="qr_camera_permission_msg">QR 코드를 스캔하려면 카메라 권한이 필요하며, 갤러리에서 저장된 QR 이미지를 선택할 수도 있습니다.</string>
+    <string name="qr_grant_camera_btn">카메라 권한 허용</string>
+    <string name="qr_scanner_bottom_hint">백업 키 또는 전송 QR 코드에 카메라를 비추거나 저장된 QR 이미지를 선택하세요:</string>
+    <string name="qr_pick_from_gallery_btn">갤러리에서 QR 이미지 선택</string>
+    <string name="app_picker_title">설치된 앱 선택</string>
+    <string name="app_picker_search_placeholder">앱 이름 또는 패키지 검색…</string>
+    <string name="app_picker_loading">설치된 앱 불러오는 중…</string>
+    <string name="app_picker_empty">일치하는 앱을 찾을 수 없습니다</string>
+
+    <!-- Backup & Migration ViewModel Messages -->
+    <string name="import_result_added">%1$d개 추가됨</string>
+    <string name="import_result_updated">, %1$d개 업데이트됨</string>
+    <string name="import_result_skipped">, %1$d개 건너뜀 (기기에 더 최신 항목 있음)</string>
+    <string name="backup_key_desc_with_passphrase">이 백업 키는 암호문으로 보호됩니다. QR 이미지를 USB 드라이브나 컴퓨터에 저장하거나 인쇄하고, 암호문도 안전하게 보관하세요.</string>
+    <string name="backup_key_desc_no_passphrase">백업 파일을 열거나 기기 교체 또는 초기화 후 비밀번호를 복구하려면 이 키가 필요합니다. USB 드라이브나 컴퓨터에 저장하거나 인쇄하세요(클라우드 동기화 사진 앨범은 피하세요).</string>
+    <string name="backup_key_default_filename">BiometricPass_Backup_Key.png</string>
+    <string name="backup_key_generate_error">백업 키를 생성할 수 없습니다. 앱을 다시 연 후 시도해 주세요.</string>
+    <string name="migration_empty_vault_toast">보관함이 비어 있어 전송할 항목이 없습니다</string>
+    <string name="migration_qr_dialog_desc">새 휴대전화에서 BiometricPass를 열고 오른쪽 상단 메뉴의 \"QR 코드 스캔\"을 탭한 뒤 아래 코드를 입력하세요.</string>
+    <string name="migration_switch_to_quick_share">대신 Quick Share 사용</string>
+    <string name="backup_file_prefix">BiometricPass_Backup</string>
+    <string name="quick_share_dialog_title">Quick Share로 전송</string>
+    <string name="quick_share_dialog_desc">① 공유 시트에서 \"Quick Share\"를 선택해 새 휴대전화로 전송 파일을 보냅니다\n② 새 휴대전화에서 \"열기\"를 탭하고 BiometricPass를 선택합니다\n③ 요청 시 아래 코드를 입력합니다</string>
+    <string name="quick_share_resend_btn">전송 파일 다시 보내기</string>
+    <string name="quick_share_failed_toast">Quick Share를 시작할 수 없습니다. 다시 시도해 주세요.</string>
+    <string name="export_empty_vault_toast">보관함이 비어 있습니다. 내보내기 전에 비밀번호를 추가하세요</string>
+    <string name="export_success_toast">백업을 내보냈습니다</string>
+    <string name="export_success_remind_key_toast">백업을 내보냈습니다. 백업 키도 잊지 말고 저장하세요!</string>
+    <string name="export_failed_toast">내보내기에 실패했습니다. 다른 위치를 선택해 주세요.</string>
+    <string name="import_read_file_error">이 파일을 읽을 수 없습니다</string>
+    <string name="import_not_bpass_error">올바른 BiometricPass 백업 파일(.bpass)이 아닙니다</string>
+    <string name="import_empty_backup_toast">이 백업 파일에는 비밀번호가 들어 있지 않습니다 (0개)</string>
+    <string name="import_restore_complete_toast">복원 완료: %1$s</string>
+    <string name="import_wrong_key_toast">스캔한 키로는 이 백업을 열 수 없습니다. 이 파일을 만들 때 생성한 백업 키를 스캔해 주세요.</string>
+    <string name="csv_read_file_error">이 CSV 파일을 읽을 수 없습니다</string>
+    <string name="csv_import_result_prefix">가져오기 완료: %1$s</string>
+    <string name="csv_missing_password_col_error">\"password\" 열을 찾을 수 없습니다. 브라우저나 비밀번호 관리자에서 내보낸 CSV 파일인지 확인하세요.</string>
+    <string name="csv_invalid_format_error">잘못된 CSV 형식입니다</string>
+    <string name="csv_import_failed_error">CSV 가져오기에 실패했습니다. 표준 비밀번호 CSV 파일인지 확인해 주세요.</string>
+    <string name="qr_unrecognized_toast">인식할 수 없는 QR 코드입니다. BiometricPass 전송 QR 또는 백업 키를 스캔해 주세요.</string>
+    <string name="migration_complete_toast">전송 완료: %1$s</string>
+    <string name="migration_wrong_code_error">전송 코드가 올바르지 않습니다. 기존 휴대전화의 코드를 확인해 주세요.</string>
+    <string name="migration_qr_read_error">전송 QR 코드를 읽을 수 없습니다. 기존 휴대전화에서 새로 생성해 주세요.</string>
+    <string name="recovery_key_read_error">이 백업 키를 읽을 수 없습니다</string>
+    <string name="recovery_key_verified_pick_file_toast">키가 확인되었습니다! 이제 복원할 백업 파일(.bpass)을 선택하세요.</string>
+
+    <!-- Autofill Service & Notification Helper -->
+    <string name="autofill_chip_fill_user">🔐 입력: %1$s</string>
+    <string name="autofill_chip_fill_pass">🔐 비밀번호 입력: %1$s</string>
+    <string name="autofill_chip_fill_subtitle">%1$s (탭하여 잠금 해제 후 입력)</string>
+    <string name="autofill_chip_pick_vault">🔍 BiometricPass에서 선택</string>
+    <string name="autofill_chip_pick_subtitle">저장된 로그인 %1$d개 — 탭하여 선택</string>
+    <string name="autofill_chip_generate_new">✨ 새 비밀번호</string>
+    <string name="autofill_chip_generate_subtitle">강력한 비밀번호 생성 또는 직접 입력</string>
+    <string name="notif_channel_name">BiometricPass 빠른 실행</string>
+    <string name="notif_channel_desc">알림창에서 한 번의 탭으로 비밀번호를 선택하거나 생성하는 바로가기</string>
+    <string name="notif_title">🔐 BiometricPass (탭하여 비밀번호 선택)</string>
+    <string name="notif_body">언제든 탭하여 비밀번호 검색/복사, 새 비밀번호 생성 또는 알림 닫기를 실행하세요</string>
+    <string name="notif_action_pick">🔍 보관함</string>
+    <string name="notif_action_generate">✨ 생성</string>
+
+    <!-- AuthAndPickActivity (Vault Picker & Autofill Auth) -->
+    <string name="auth_autofill_title">자동 완성을 위해 잠금 해제</string>
+    <string name="auth_autofill_subtitle">로그인 정보를 복호화하고 입력하려면 지문 인증을 하세요</string>
+    <string name="auth_credential_not_found">로그인 항목을 찾을 수 없습니다</string>
+    <string name="auth_picker_title">비밀번호 선택기 잠금 해제</string>
+    <string name="auth_picker_subtitle">비밀번호를 검색, 입력 또는 생성하려면 지문 인증을 하세요</string>
+    <string name="decrypt_error_with_reason">복호화 실패: %1$s</string>
+    <string name="autofill_slot_tap_to_fill">%1$s (탭하여 입력)</string>
+    <string name="autofill_slot_selected">선택됨: %1$s</string>
+    <string name="toast_autofilled_item">✅ \"%1$s\" 자동 완성됨</string>
+    <string name="toast_filled_password_item">✅ \"%1$s\" 비밀번호 입력됨</string>
+    <string name="toast_copied_password_paste">✅ \"%1$s\" 비밀번호 복사됨 (30초 후 자동 삭제) — 지금 붙여넣으세요</string>
+    <string name="webview_warning_dialog_title">이 앱에서 웹사이트 로그인 정보를 입력할까요?</string>
+    <string name="webview_warning_dialog_body">현재 기본 브라우저가 아닌 \"%1$s\" 앱 내 브라우저를 이용 중입니다.\n\n여기에 \"%2$s\" 로그인 정보를 입력하시겠습니까?</string>
+    <string name="webview_warning_confirm_fill">그래도 입력</string>
+    <string name="picker_sheet_title">🔐 BiometricPass 선택기</string>
+    <string name="picker_current_app_prefix">앱: %1$s</string>
+    <string name="picker_webview_banner_warning">이 화면은 브라우저가 아닌 앱 내 화면입니다. 입력하기 전에 \"%1$s\"을(를) 확인하세요.</string>
+    <string name="picker_btn_open_generator">✨ 비밀번호 생성 또는 추가</string>
+    <string name="picker_locked_prompt">잠금을 해제하고 비밀번호를 선택하려면 지문을 인증하세요</string>
+    <string name="picker_btn_unlock">지문으로 잠금 해제</string>
+    <string name="picker_search_placeholder">제목, 사용자 이름 또는 도메인 검색…</string>
+    <string name="picker_empty_message">일치하는 로그인 정보가 없습니다. 위의 \"✨ 비밀번호 생성 또는 추가\"를 탭해 새로 만드세요.</string>
+    <string name="picker_card_hint_direct_fill">카드를 탭하여 자동 완성</string>
+    <string name="picker_card_hint_copy">카드를 탭하여 비밀번호 복사 후 돌아가기</string>
+
+    <!-- GenerateAndSaveActivity (Password Generator & Vault Editor) -->
+    <string name="gen_biometric_title_save">인증 후 BiometricPass에 저장</string>
+    <string name="gen_biometric_title_update">인증 후 BiometricPass에서 업데이트</string>
+    <string name="gen_biometric_subtitle_compact_save">비밀번호를 자동 완성하고 BiometricPass에 저장합니다</string>
+    <string name="gen_biometric_subtitle_compact_update">비밀번호를 자동 완성하고 BiometricPass에서 업데이트합니다</string>
+    <string name="gen_biometric_subtitle_full_save">암호화하여 보관함에 저장하려면 지문을 인증하세요</string>
+    <string name="gen_biometric_subtitle_full_update">암호화하여 보관함을 업데이트하려면 지문을 인증하세요</string>
+    <string name="gen_toast_autofilled_saved">✅ 자동 완성 및 BiometricPass에 저장됨</string>
+    <string name="gen_toast_autofilled_updated">✅ 자동 완성 및 BiometricPass에서 업데이트됨</string>
+    <string name="gen_toast_filled_saved">✅ 입력 및 BiometricPass에 저장됨</string>
+    <string name="gen_toast_filled_updated">✅ 입력 및 BiometricPass에서 업데이트됨</string>
+    <string name="gen_toast_copied_saved">✅ 저장 및 비밀번호 복사됨 (30초 후 자동 삭제)</string>
+    <string name="gen_toast_copied_updated">✅ 업데이트 및 비밀번호 복사됨 (30초 후 자동 삭제)</string>
+    <string name="gen_toast_saved">✅ BiometricPass에 저장됨</string>
+    <string name="gen_toast_updated">✅ BiometricPass에서 업데이트됨</string>
+    <string name="gen_error_with_reason">오류: %1$s</string>
+    <string name="gen_sheet_title_compact">✨ 비밀번호 생성 / 설정</string>
+    <string name="gen_sheet_title_autofill_save">🔐 BiometricPass에 로그인 정보 저장</string>
+    <string name="gen_sheet_title_autofill_update">🔐 BiometricPass의 로그인 정보 업데이트</string>
+    <string name="gen_sheet_title_edit">✏️ 로그인 정보 편집</string>
+    <string name="gen_sheet_title_new">✨ 비밀번호 추가 / 생성</string>
+    <string name="gen_sheet_subtitle_compact_save">\"입력 후 저장\"을 탭하면 자동 완성하고 BiometricPass에 저장합니다</string>
+    <string name="gen_sheet_subtitle_compact_save_target">\"입력 후 저장\"을 탭하면 자동 완성하고 BiometricPass에 저장합니다: %1$s</string>
+    <string name="gen_sheet_subtitle_compact_update">\"입력 후 업데이트\"를 탭하면 자동 완성하고 BiometricPass에서 업데이트합니다</string>
+    <string name="gen_sheet_subtitle_compact_update_target">\"입력 후 업데이트\"를 탭하면 자동 완성하고 BiometricPass에서 업데이트합니다: %1$s</string>
+    <string name="gen_sheet_subtitle_full_save">지문 인증으로 암호화하여 기기 내 보관함에 저장합니다.</string>
+    <string name="gen_sheet_subtitle_full_update">지문 인증으로 암호화하여 기기 내 보관함을 업데이트합니다.</string>
+    <string name="gen_username_label">사용자 이름 / 이메일</string>
+    <string name="gen_username_placeholder">예: user@example.com</string>
+    <string name="gen_password_label_random">비밀번호 (편집 가능 또는 아이콘을 탭해 복사)</string>
+    <string name="gen_password_label_custom">사용자 지정 비밀번호 입력</string>
+    <string name="gen_mode_random">무작위 생성</string>
+    <string name="gen_mode_custom">직접 입력</string>
+    <string name="gen_length_label">길이: %1$d자</string>
+    <string name="gen_btn_regenerate">다시 생성</string>
+    <string name="gen_chip_upper">A-Z</string>
+    <string name="gen_chip_lower">a-z</string>
+    <string name="gen_chip_digits">0-9</string>
+    <string name="gen_chip_symbols">!@#</string>
+    <string name="gen_app_section_title">앱 / 웹사이트 정보</string>
+    <string name="gen_btn_pick_app">앱 선택</string>
+    <string name="gen_title_label">이름 (예: Google, LINE, 은행)</string>
+    <string name="gen_package_label">연결된 앱 (또는 위의 \"앱 선택\" 탭)</string>
+    <string name="gen_optional_placeholder">선택 사항</string>
+    <string name="gen_domain_label">웹사이트 도메인 (선택 사항, 브라우저 자동 완성용)</string>
+    <string name="gen_domain_placeholder">예: accounts.google.com</string>
+    <string name="gen_empty_password_toast">비밀번호는 비워 둘 수 없습니다</string>
+    <string name="gen_btn_fill_and_save">입력 후 저장</string>
+    <string name="gen_btn_fill_and_update">입력 후 업데이트</string>
+    <string name="gen_btn_confirm_save">저장</string>
+    <string name="gen_btn_confirm_update">업데이트</string>
+    <string name="import_file_too_large_error">파일이 너무 커서 가져올 수 없습니다.</string>
+    <string name="menu_rotate_key">백업 키 재설정</string>
+    <string name="menu_rotate_key_help">백업 키가 타인에게 노출되었거나 촬영되었거나 분실되었을 가능성이 있을 때 사용하세요.\n\n비밀번호가 새 키로 다시 암호화되며, 기존 백업 키는 이 보관함과 앞으로의 모든 백업에서 사용할 수 없게 됩니다.</string>
+    <string name="rotate_key_dialog_title">백업 키를 재설정할까요?</string>
+    <string name="rotate_key_dialog_body">비밀번호가 새 키로 다시 암호화됩니다. 기존 백업 키는 이 보관함이나 향후 백업에서 더 이상 작동하지 않습니다.\n\n이전에 내보낸 백업 파일은 여전히 기존 키로 열 수 있으므로 삭제해 주세요.\n\n재설정 후 바로 새 백업 키를 만들게 됩니다.</string>
+    <string name="rotate_key_confirm">키 재설정</string>
+    <string name="rotate_key_biometric_title">백업 키 재설정을 위해 인증</string>
+    <string name="rotate_key_biometric_subtitle">비밀번호가 새 키로 다시 암호화됩니다</string>
+    <string name="rotate_key_working_title">키 재설정 중</string>
+    <string name="rotate_key_working_body">비밀번호를 다시 암호화하는 중…</string>
+    <string name="rotate_key_success_toast">✅ 키가 재설정되었습니다. 지금 새 백업 키를 만들어 저장하세요.</string>
+    <string name="rotate_key_failed_toast">키를 재설정할 수 없습니다. 비밀번호는 변경되지 않았습니다.</string>
+    <string name="process_text_confirm_title">이 앱으로 비밀번호를 보낼까요?</string>
+    <string name="process_text_confirm_body">\"%1$s\"에서 비밀번호를 요청하고 있지만, \"%2$s\" 항목은 이 앱용으로 저장된 것이 아닙니다.\n\n이 앱을 신뢰하는 경우에만 계속하세요.</string>
+    <string name="process_text_unknown_app">알 수 없는 앱</string>
+    <string name="import_corrupted_bpass_error">이 백업 파일이 손상되어 복원할 수 없습니다.</string>
+    <string name="picker_section_suggested">추천</string>
+    <string name="picker_section_others">기타 저장된 로그인</string>
+    <string name="locked_vault_subtitle">보관함이 잠겨 있습니다. 지문 또는 화면 잠금으로 열어 주세요.</string>
+    <string name="locked_vault_unlock_btn">보관함 잠금 해제</string>
+    <string name="biometric_no_screen_lock_error">먼저 기기 설정에서 화면 잠금(PIN, 패턴, 비밀번호 또는 지문)을 설정해 주세요.</string>
+    <string name="picker_signature_mismatch_banner">경고: \"%1$s\"의 개발자 서명이 로그인 정보를 저장했을 때와 다릅니다. 가짜 앱이 아닌지 확인하세요.</string>
+    <string name="signature_mismatch_dialog_title">앱 서명이 변경됨</string>
+    <string name="signature_mismatch_dialog_body">설치된 \"%1$s\" 앱이 \"%2$s\"을(를) 저장했을 때와 다른 개발자에 의해 서명되었습니다.\n\nGoogle Play 외부에서 설치한 앱이라면 가짜 사본일 수 있습니다. 그래도 입력할까요?</string>
+    <string name="settings_chrome_autofill_tip">Chrome 팁: Chrome 설정 → 자동 완성 서비스에서 \"다른 서비스를 사용하여 자동 완성\"을 선택하고 Chrome을 다시 시작하세요.</string>
+    <string name="gen_sheet_subtitle_autofill_save_target">대상: %1$s · 지문 인증으로 암호화하여 보관함에 저장합니다.</string>
+    <string name="gen_sheet_subtitle_autofill_update_target">대상: %1$s · 지문 인증으로 암호화하여 보관함을 업데이트합니다.</string>
+    <string name="autofill_chip_pick_extra_fields_subtitle">탭하여 User ID, PIN 또는 단일 항목 입력</string>
+    <string name="overwrite_dialog_title">비밀번호를 덮어쓸까요, 새로 저장할까요?</string>
+    <string name="overwrite_dialog_body">\"%1$s\"에 이미 저장된 비밀번호가 있습니다.\n\n⚠️ 경고: 덮어쓰면 이전에 저장된 비밀번호(예: 생성된 강력한 비밀번호)가 영구적으로 교체되며 되돌릴 수 없습니다!\n\n방금 입력한 값이 PIN, 거래 비밀번호 또는 보조 인증 정보라면 \"새 항목으로 저장\"을 선택하세요.</string>
+    <string name="overwrite_dialog_save_as_new">새 항목으로 저장(기존 항목 유지)</string>
+    <string name="overwrite_dialog_confirm_overwrite">기존 비밀번호 덮어쓰기</string>
+    <string name="masked_username_warning_banner">사용자 이름에 마스킹 문자(* 등)가 포함되어 있습니다. 제출 시 대상 앱에서 가렸을 수 있으므로 이후 자동 완성이 정상 작동하도록 저장 전에 전체 사용자 이름을 입력해 주세요.</string>
+    <string name="save_mode_separate_item">별도 항목으로 저장</string>
+    <string name="save_mode_append_to_existing">기존 항목에 추가</string>
+    <string name="save_mode_append_target_label">추가 대상: %1$s (기존 로그인 및 비밀번호 유지)</string>
+    <string name="save_mode_append_field_label">항목 이름 (예: PIN, 거래 비밀번호)</string>
+    <string name="gen_btn_append_extra_field">추가 항목에 저장</string>
+    <string name="gen_toast_appended_extra_field">✅ 암호화하여 \"%1$s\"에 추가됨 (기존 비밀번호는 유지됨)</string>
+    <string name="pin_title_suffix">%1$s - PIN</string>
+    <string name="tag_user_id">User ID</string>
+    <string name="tag_pin_code">PIN</string>
+    <string name="tag_tx_password">거래 비밀번호</string>
+    <string name="tag_id_number">신분증 번호</string>
+    <string name="tag_secret_note">암호화 메모</string>
+    <string name="captured_inputs_title">감지된 화면 입력값 (탭하여 지정)</string>
+    <string name="captured_inputs_hint">이 앱에 여러 입력란(예: 아이디 + User ID)이 있거나 이름 없는 입력란이 있다면, 탭하여 사용자 이름으로 설정하거나 암호화된 추가 항목으로 추가하세요:</string>
+    <string name="captured_action_set_username">사용자 이름으로 설정</string>
+    <string name="captured_action_add_extra">+ 추가 항목</string>
+    <string name="extra_fields_section_title">암호화된 추가 항목 (User ID / PIN / 메모)</string>
+    <string name="extra_field_label_hint">항목 이름</string>
+    <string name="extra_field_value_hint">항목 값 (AES-256 암호화)</string>
+    <string name="extra_field_remove_desc">추가 항목 제거</string>
+    <string name="action_fill_this_field">여기에 입력</string>
+    <string name="toast_filled_single_field">\"%1$s\" 입력됨</string>
+    <string name="toast_copied_field_paste">📋 \"%1$s\" 복사됨 (30초 후 자동 삭제)</string>
+    <string name="card_extra_fields_badge">추가 항목</string>
+    <string name="unsaved_exit_dialog_title">저장하지 않고 나갈까요?</string>
+    <string name="unsaved_exit_dialog_body_autofill">방금 입력한 로그인 정보가 아직 암호화되어 BiometricPass에 저장되지 않았습니다. 지금 나가면 내용이 버려집니다.</string>
+    <string name="unsaved_exit_dialog_body_edit">변경 사항이 아직 저장되지 않았습니다. 변경 사항을 버리고 나갈까요?</string>
+    <string name="unsaved_exit_keep_editing">계속 편집</string>
+    <string name="unsaved_exit_discard">버리기</string>
+
+    <!-- PC / Mac Login Assistant & Easy-to-Type Generator -->
+    <string name="gen_style_standard">표준 무작위</string>
+    <string name="gen_style_grouped">구분 블록 (xxxx-xxxx)</string>
+    <string name="gen_style_passphrase">단어 문구</string>
+    <string name="gen_groups_label">블록: %1$d그룹 (각 4자)</string>
+    <string name="gen_words_label">문구: 무작위 단어 %1$d개</string>
+
+    <string name="pc_assistant_section_label">컴퓨터 로그인 도우미 (Windows / Mac)</string>
+    <string name="pc_action_magnifier">크게 보기</string>
+    <string name="pc_action_send_password">비밀번호 보내기</string>
+    <string name="pc_tools_help_btn_desc">Windows 및 Mac용 연동 도구</string>
+    <string name="pc_action_bt_type">BT 키보드</string>
+
+    <string name="pc_cross_clipboard_copied_toast">복사됨 (PC의 휴대폰과 연결에서 \"기기 간 복사하여 붙여넣기\"가 켜져 있는지 확인하세요. 30초 후 자동 삭제)</string>
+    <string name="pc_share_chooser_title">컴퓨터로 일반 텍스트 비밀번호 보내기</string>
+    <string name="pc_share_failed_toast">시스템 공유 시트를 열 수 없습니다</string>
+
+    <string name="pc_magnifier_title">컴퓨터 입력용 화면: %1$s</string>
+    <string name="pc_magnifier_hint">%1$d자 · 블록 또는 \"다음\"을 탭하여 입력 진행 상황을 확인하세요:</string>
+    <string name="pc_magnifier_prev_chunk">← 이전</string>
+    <string name="pc_magnifier_next_chunk">다음 →</string>
+    <string name="pc_magnifier_color_legend">밑줄 = A-Z 대문자 · 일반 = a-z 소문자 · 파랑 = 0-9 숫자 · 주황 = 기호</string>
+    <string name="pc_ambiguous_zero">0 = 숫자 영(0)</string>
+    <string name="pc_ambiguous_upper_o">O = 대문자 O</string>
+    <string name="pc_ambiguous_one">1 = 숫자 일(1)</string>
+    <string name="pc_ambiguous_lower_l">l = 소문자 L</string>
+    <string name="pc_ambiguous_upper_i">I = 대문자 i</string>
+    <string name="pc_ambiguous_pipe">| = 세로 막대(파이프)</string>
+
+    <string name="pc_send_dialog_title">컴퓨터로 비밀번호 보내기</string>
+    <string name="pc_send_dialog_subtitle">\"%1$s\"의 비밀번호만 전송합니다(사용자 이름 및 사이트 이름 제외):</string>
+    <string name="pc_send_opt_share_title">Quick Share / LocalSend (Mac &amp; Windows)</string>
+    <string name="pc_send_opt_share_desc">LocalSend / KDE Connect(파일 저장 없이 클립보드로 직접 전송) 또는 Quick Share / NearDrop으로 전송합니다(참고: Samsung Quick Share는 다운로드 폴더에 .txt 파일을 저장하므로 붙여넣은 후 삭제하세요!).</string>
+    <string name="pc_send_opt_clipboard_title">기기 간 클립보드 (Windows와 연결)</string>
+    <string name="pc_send_opt_clipboard_desc">Microsoft \"Windows와 연결\" 동기화로 PC에서 Ctrl + V 붙여넣기를 지원합니다(⚠️ PC의 \"휴대폰과 연결\" → 설정 → 기능에서 \"기기 간 복사하여 붙여넣기\"는 기본값이 꺼짐이므로 먼저 켜야 오류 없이 정상 동기화됩니다. 휴대전화에서는 30초 후 삭제됩니다).</string>
+    <string name="pc_send_view_tools_link">Mac / Windows에서 어떤 오픈소스 앱이 필요한가요?</string>
+
+    <string name="pc_tools_help_title">컴퓨터 연동 도구</string>
+    <string name="pc_tools_mac_header">🍎 macOS (무료 오픈소스 도구)</string>
+    <string name="pc_tools_mac_body">• LocalSend (localsend.org) 또는 KDE Connect: 휴대전화와 Mac을 같은 Wi-Fi에 연결하면 파일 저장 없이 Mac 클립보드로 바로 텍스트를 보낼 수 있습니다.\n• NearDrop (github.com/grishka/NearDrop): Mac에서 Android Quick Share를 수신합니다. 참고: Samsung Quick Share는 공유 텍스트를 Mac 다운로드 폴더에 .txt 파일로 저장하므로 붙여넣기 후 반드시 그 .txt 파일을 삭제하세요!\n\n💡 파일도 소프트웨어도 필요 없는 Mac 최고의 방법: 설정 → 고급 설정에서 \"PC로 Bluetooth 키보드 입력\"을 켜세요!</string>
+    <string name="pc_tools_win_header">🪟 Windows PC</string>
+    <string name="pc_tools_win_body">• 기본 내장 \"Windows와 연결(휴대폰과 연결)\": ⚠️ \"기기 간 복사하여 붙여넣기\"는 기본값이 꺼짐입니다! 먼저 PC의 휴대폰과 연결 → 설정 → 기능에서 켠 다음(꺼져 있으면 오류 메시지 없이 동기화되지 않음) \"기기 간 클립보드\"를 탭하고 PC에서 Ctrl + V를 누르세요.\n• LocalSend(오픈소스, localsend.org), KDE Connect 또는 Google Quick Share for Windows: 공유된 텍스트를 수신합니다(Quick Share가 다운로드 폴더에 .txt 파일을 저장하면 로그인 후 삭제하세요).</string>
+    <string name="pc_tools_security_note">🛡️ 보안 팁: 비밀번호 문자열 자체만 전송됩니다(사용자 이름이나 웹사이트 정보와 함께 전송되지 않음). 수신된 .txt 파일은 항상 삭제하고 사용 후 컴퓨터 클립보드를 다른 내용으로 덮어쓰세요.</string>
+
+    <string name="settings_advanced_section_title">고급 설정</string>
+    <string name="settings_bt_keyboard_title">PC로 Bluetooth 키보드 입력</string>
+    <string name="settings_bt_keyboard_subtitle">표준 Bluetooth 키보드로 동작하여 페어링된 Mac 또는 Windows PC에 복잡한 비밀번호를 직접 입력합니다(컴퓨터 소프트웨어 불필요)</string>
+    <string name="bt_permission_denied_toast">Bluetooth 키보드로 동작하려면 근처 기기(Bluetooth) 권한이 필요합니다.</string>
+    <string name="bt_open_pairing_guide_btn">컴퓨터 페어링 및 연결 안내</string>
+
+    <string name="bt_guide_title">휴대전화를 Bluetooth 키보드로 페어링</string>
+    <string name="bt_status_unsupported">이 기기에서는 Bluetooth 키보드 에뮬레이션이 지원되지 않습니다</string>
+    <string name="bt_status_bt_off">Bluetooth가 꺼져 있습니다</string>
+    <string name="bt_status_connected_to">연결됨: %1$s</string>
+    <string name="bt_status_standby">키보드 대기 중 — 컴퓨터를 선택하거나 페어링하세요</string>
+    <string name="bt_status_initializing">Bluetooth 키보드 서비스 시작 중…</string>
+    <string name="bt_guide_steps_body">1. 아래 \"휴대전화를 검색 가능 상태로 전환\"을 탭하여 컴퓨터에서 이 휴대전화를 Bluetooth 키보드로 인식하게 하세요.\n2. Mac(시스템 설정 → Bluetooth) 또는 Windows(설정 → Bluetooth 및 장치 → 장치 추가)에서 휴대전화를 선택해 페어링하세요.\n3. Mac 설정: macOS 키보드 설정 지원이 나타나면 안내에 따라 아래 Shift 옆 키 버튼을 탭한 뒤 ANSI(미국)를 선택하세요.\n4. 페어링이 완료되면 컴퓨터 커서를 비밀번호 입력란에 둔 상태에서 아무 로그인 카드의 \"BT 키보드\"를 탭하세요!</string>
+    <string name="bt_guide_btn_discoverable">휴대전화를 검색 가능 상태로 전환(PC와 페어링)</string>
+    <string name="bt_mac_identify_section_label">🍎 macOS 키보드 설정 지원:</string>
+    <string name="bt_guide_btn_mac_left_z">왼쪽 Shift 오른쪽 (Z)</string>
+    <string name="bt_guide_btn_mac_right_slash">오른쪽 Shift 왼쪽 (/)</string>
+    <string name="bt_mac_identify_z_sent_toast">\"Z\" 전송됨 (왼쪽 Shift 키 바로 오른쪽 키)</string>
+    <string name="bt_mac_identify_slash_sent_toast">\"/\" 전송됨 (오른쪽 Shift 키 바로 왼쪽 키)</string>
+    <string name="bt_paired_hosts_header">페어링된 컴퓨터 / 기기</string>
+    <string name="bt_action_connect">연결</string>
+    <string name="bt_action_disconnect">연결 해제</string>
+
+    <string name="bt_type_dialog_title">컴퓨터에 입력: %1$s</string>
+    <string name="bt_type_not_connected_hint">아직 컴퓨터에 연결되지 않았습니다. 아래 \"연결\"을 탭하거나 먼저 컴퓨터와 페어링하세요.</string>
+    <string name="bt_type_unsupported_chars_msg">이 비밀번호에는 표준 US Bluetooth 키보드로 입력할 수 없는 비 US-ASCII 문자(%1$s)가 포함되어 있습니다. 대신 \"비밀번호 보내기\" 또는 \"크게 보기\"를 이용해 주세요.</string>
+    <string name="bt_type_cursor_reminder">1. 먼저 컴퓨터의 비밀번호 입력란 안쪽을 클릭하세요.\n2. Windows에서는 IME를 영문/ASCII 모드로 전환하세요(macOS 비밀번호 입력란은 자동으로 영문으로 전환됩니다).</string>
+    <string name="bt_type_append_enter_label">입력 후 자동으로 Enter 키 누르기</string>
+    <string name="bt_type_username_btn">사용자 이름 먼저 입력</string>
+    <string name="bt_typed_username_toast">✅ 컴퓨터에 사용자 이름을 입력했습니다</string>
+    <string name="bt_type_password_now_btn">비밀번호 입력</string>
+    <string name="bt_typing_in_progress">입력 중…</string>
+    <string name="bt_typed_password_toast">✅ %1$s에 비밀번호를 입력했습니다</string>
+    <string name="bt_type_failed_toast">키 입력을 전송할 수 없습니다. 컴퓨터가 Bluetooth로 연결되어 있는지 확인해 주세요.</string>
+    <string name="richart_missing_field">Richart에 저장된 계정 및 User ID 추가 항목을 확인하세요.</string>
+    <string name="richart_add_login">Richart 로그인 추가</string>
+    <string name="richart_add_login_hint">로그인 정보, 비밀번호 및 신분증 번호(User ID)를 입력하세요</string>
+</resources>

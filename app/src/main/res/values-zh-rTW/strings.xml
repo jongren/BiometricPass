@@ -102,7 +102,7 @@
     <string name="health_empty">目前還沒有儲存任何密碼</string>
     <string name="health_all_good">全部 %1$d 筆密碼都很健康！</string>
     <string name="health_summary_counts">共檢查 %1$d 筆・健康 %2$d 筆</string>
-    <string name="health_local_privacy_note">檢查全程在本機記憶體完成，不會外傳或儲存明文。</string>
+    <string name="health_local_privacy_note" formatted="false">檢查全程在本機記憶體完成，不會外傳或儲存明文。</string>
     <string name="health_section_reused">重複使用的密碼（%1$d）</string>
     <string name="health_section_weak">強度偏弱的密碼（%1$d）</string>
     <string name="health_section_outdated">超過一年未更新（%1$d）</string>
@@ -153,9 +153,9 @@
     <string name="settings_action_enable">開啟</string>
     <string name="settings_view_guide">重看使用說明</string>
     <string name="settings_privacy_security">隱私權與安全性說明</string>
-    <string name="privacy_policy_body">1. 零網路權限・100% 本機儲存\nBiometricPass 完全沒有申請網路權限（INTERNET），也沒有內建任何分析或廣告元件，所有資料都只儲存在這支手機裡，並關閉系統雲端自動備份。\n\n2. 手機安全晶片加密\n你的密碼皆經過硬體安全晶片（Android Keystore）保護的金鑰加密儲存，每次開啟或自動填入都必須通過本機指紋或螢幕鎖定驗證。\n\n3. 權限用途透明公開\n• 相機權限：僅用於掃描換機條碼與備份解鎖金鑰，不會拍照或上傳。\n• 附近裝置（藍牙，選用）：預設關閉，僅在您於「設定 → 進階設定」主動開啟「藍牙鍵盤輸入至電腦」時請求，將手機模擬為藍牙鍵盤向已配對電腦敲入密碼。\n• 剪貼簿自動保護：複製密碼時會標記為敏感內容隱藏預覽，並在 30 秒後自動清空剪貼簿。</string>
+    <string name="privacy_policy_body" formatted="false">1. 零網路權限・100% 本機儲存\nBiometricPass 完全沒有申請網路權限（INTERNET），也沒有內建任何分析或廣告元件，所有資料都只儲存在這支手機裡，並關閉系統雲端自動備份。\n\n2. 手機安全晶片加密\n你的密碼皆經過硬體安全晶片（Android Keystore）保護的金鑰加密儲存，每次開啟或自動填入都必須通過本機指紋或螢幕鎖定驗證。\n\n3. 權限用途透明公開\n• 相機權限：僅用於掃描換機條碼與備份解鎖金鑰，不會拍照或上傳。\n• 附近裝置（藍牙，選用）：預設關閉，僅在您於「設定 → 進階設定」主動開啟「藍牙鍵盤輸入至電腦」時請求，將手機模擬為藍牙鍵盤向已配對電腦敲入密碼。\n• 剪貼簿自動保護：複製密碼時會標記為敏感內容隱藏預覽，並在 30 秒後自動清空剪貼簿。</string>
     <string name="onboarding_p1_title">歡迎使用 BiometricPass</string>
-    <string name="onboarding_p1_body">你的密碼 100% 儲存在這支手機（無網路權限），並由手機的安全晶片加密保護。\n\n平時不需要記主密碼，用指紋或螢幕鎖定就能解鎖。</string>
+    <string name="onboarding_p1_body" formatted="false">你的密碼 100% 儲存在這支手機（無網路權限），並由手機的安全晶片加密保護。\n\n平時不需要記主密碼，用指紋或螢幕鎖定就能解鎖。</string>
     <string name="onboarding_p2_title">如何自動填入與產生密碼</string>
     <string name="onboarding_p2_body_inline">① 鍵盤上方磁吸泡泡（推薦）：\n開啟自動填入後，點選 App 或網頁的輸入框，鍵盤上方會直接浮現「🔐 帳號」與「✨ 產生/儲存密碼」泡泡，點一下刷指紋即可填入。\n\n• 若使用 Chrome 瀏覽器：請至「Chrome 設定 → 自動填入服務」改選「使用其他服務自動填入」並重啟 Chrome。\n\n② 若個別 App 未顯示泡泡：\n• 長按輸入框 → 在選單點「BiometricPass 填入/產生密碼」\n• 或拉下螢幕頂端「快速設定面板」，加入並點擊「BiometricPass 密碼助手」磁貼即可複製貼上（30 秒自動清除）。</string>
     <string name="onboarding_p2_body_legacy">① 輸入框自動填入選單：\n開啟自動填入後，點選 App 或網頁的輸入框，輸入框旁會跳出「🔐 帳號」與「✨ 產生/儲存密碼」選單，點一下刷指紋即可填入。\n\n• 若使用 Chrome 瀏覽器：請至「Chrome 設定 → 自動填入服務」改選「使用其他服務自動填入」並重啟 Chrome。\n\n② 若個別 App 未顯示選單：\n• 拉下「通知欄」點擊常駐的「BiometricPass 密碼助手」快捷鍵\n• 或長按輸入框 → 在選單點「BiometricPass 填入/產生密碼」即可填入或複製貼上（30 秒自動清除）。</string>

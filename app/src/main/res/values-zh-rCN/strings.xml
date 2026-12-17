@@ -1,0 +1,463 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App & System Services -->
+    <string name="autofill_service_label">BiometricPass 指纹密码库</string>
+    <string name="tile_service_label">BiometricPass 密码助手</string>
+    <string name="tile_service_subtitle">生成或复制密码</string>
+    <string name="process_text_label">BiometricPass 自动填充</string>
+    <string name="open_backup_label">BiometricPass（恢复备份）</string>
+
+    <!-- Biometric Unlock & Key Recovery -->
+    <string name="unlock_vault_title">解锁 BiometricPass</string>
+    <string name="unlock_vault_subtitle">使用指纹或屏幕锁定解锁你的密码库</string>
+    <string name="biometric_default_title">生物识别解锁</string>
+    <string name="biometric_default_subtitle">使用指纹或屏幕锁定进行身份验证</string>
+    <string name="biometric_key_unreadable">无法从安全硬件读取密码库密钥，请扫描你的备份解锁密钥。</string>
+    <string name="biometric_unlock_retry_error">暂时无法解锁，请重试。</string>
+    <string name="biometric_keystore_init_error">无法初始化硬件密钥库密钥</string>
+    <string name="biometric_recovery_title">验证身份以恢复密码库</string>
+    <string name="biometric_recovery_subtitle">将恢复的备份解锁密钥绑定到此设备</string>
+    <string name="biometric_recovery_wrong_passphrase">备份口令不正确</string>
+    <string name="biometric_recovery_failed">恢复失败，请检查是否扫描了正确的备份解锁密钥。</string>
+    <string name="key_corrupted_title">无法打开密码库</string>
+    <string name="key_corrupted_body">无法读取你的硬件密钥（恢复出厂设置或更改屏幕锁定后可能会出现此情况）。请扫描你保存的备份解锁密钥以恢复密码库。</string>
+    <string name="scan_backup_unlock_key">扫描备份解锁密钥</string>
+    <string name="retry_biometric_unlock">重试指纹解锁</string>
+    <string name="vault_restored_toast">密码库已恢复并关联到此设备</string>
+    <string name="scan_recovery_qr_prompt_toast">请扫描 BiometricPass 备份解锁密钥二维码</string>
+    <string name="passphrase_wrong_retry">备份口令不正确，请重试。</string>
+    <string name="recovery_qr_invalid_error">无效二维码，请确保这是 BiometricPass 备份解锁密钥。</string>
+    <string name="recovery_key_mismatch_error">此备份解锁密钥属于另一个密码库，请扫描为此设备保存的密钥。</string>
+
+    <!-- Main Top Bar & Vault List -->
+    <string name="vault_subtitle_count">已保存 %1$d 条・仅存于本机</string>
+    <string name="more_options_desc">更多选项</string>
+    <string name="menu_item_info_desc">关于 %1$s</string>
+    <string name="fab_add_password">添加密码</string>
+    <string name="search_placeholder">搜索名称或用户名</string>
+    <string name="clear_search_desc">清除搜索</string>
+    <string name="sort_recent">最近更新</string>
+    <string name="sort_title">A–Z</string>
+    <string name="empty_vault_message">尚未保存任何密码。\n点击下方“添加密码”即可开始。</string>
+    <string name="empty_search_message">没有与“%1$s”匹配的结果</string>
+    <string name="deleted_snackbar_msg">已删除“%1$s”</string>
+    <string name="undo_action">撤销</string>
+    <string name="decrypt_failed_msg">无法解密此密码，请重新编辑并保存。</string>
+
+    <!-- Banners & Credential Card -->
+    <string name="autofill_banner_title">自动填充未开启</string>
+    <string name="autofill_banner_body">开启自动填充后，即可在键盘上方看到已保存的登录信息，并通过指纹快速填入。</string>
+    <string name="autofill_banner_action">前往设置开启</string>
+    <string name="autofill_settings_fallback_toast">请在系统“自动填充”设置中启用 BiometricPass</string>
+    <string name="backup_key_banner_title">保存你的备份解锁密钥</string>
+    <string name="backup_key_banner_body">换机或重置手机后，需要用它来找回密码</string>
+    <string name="backup_key_banner_action">立即保存</string>
+    <string name="field_username">用户名</string>
+    <string name="field_username_empty">（无用户名）</string>
+    <string name="field_password">密码</string>
+    <string name="action_copy_username">复制用户名</string>
+    <string name="action_copy_password">复制密码</string>
+    <string name="action_edit">编辑</string>
+    <string name="action_delete">删除</string>
+    <string name="action_update">更新</string>
+    <string name="action_save">保存</string>
+    <string name="card_collapse_desc">收起详情</string>
+    <string name="card_expand_desc">展开详情</string>
+    <string name="toggle_password_visibility_desc">显示或隐藏密码</string>
+    <string name="clipboard_copied_toast">已复制%1$s（30 秒后清除）</string>
+    <string name="clipboard_label_item_password">%1$s 密码</string>
+    <string name="default_untitled_item">未命名项目</string>
+    <string name="default_custom_password_title">自定义密码</string>
+    <string name="default_imported_title">导入的项目</string>
+
+    <!-- Overflow Menu Sections, Items & Help Dialogs -->
+    <string name="menu_section_migration">换机</string>
+    <string name="menu_send_to_new_phone">发送至新手机</string>
+    <string name="menu_send_to_new_phone_help">将此手机中的所有密码迁移到新手机。\n\n• 30 条及以内：显示一个换机二维码和 8 位验证码，供新手机扫描。\n• 超过 30 条（当前 %1$d 条）：通过 Quick Share 发送受 8 位验证码保护的加密换机文件。</string>
+    <string name="menu_scan_qr">扫描二维码</string>
+    <string name="menu_scan_qr_help">使用相机或从已保存的图片扫描二维码：\n\n• 在新手机上：扫描旧手机显示的换机二维码。\n• 恢复备份：扫描你保存的备份解锁密钥。</string>
+    <string name="menu_section_backup">备份与恢复</string>
+    <string name="menu_backup_unlock_key">备份解锁密钥</string>
+    <string name="menu_backup_unlock_key_help">换机或重置手机后，需要此密钥才能解锁备份文件或找回密码。你还可以选择添加自定义密语口令以增强保护。\n\n请将其保存到 U 盘、电脑或打印保存，避免存入会自动云同步的相册。</string>
+    <string name="menu_export_backup">导出备份</string>
+    <string name="menu_export_backup_help">将所有登录信息导出为加密备份文件（.bpass），可保存到手机、电脑或网盘。\n\n没有你的备份解锁密钥，任何人都无法打开此文件。</string>
+    <string name="menu_import_backup">恢复备份</string>
+    <string name="menu_import_backup_help">选择之前导出的备份文件（.bpass），将登录信息合并到此手机。较新的本机项目会保留，不会删除任何数据。\n\n系统会要求你扫描该备份对应的备份解锁密钥。</string>
+    <string name="menu_import_csv">导入 CSV</string>
+    <string name="menu_import_csv_help">导入从 Chrome、Google 密码管理器、Edge、Firefox 或 Bitwarden 导出的 CSV 密码文件。\n\n完成后请记得删除未加密的 CSV 原文件。</string>
+    <string name="menu_section_tools">工具与设置</string>
+    <string name="menu_password_health">密码安全检查</string>
+    <string name="menu_password_health_help">严格在设备内存中离线检查重复使用、强度较弱或超过 1 年（&gt; 1 年）未更换的密码。</string>
+    <string name="menu_notification_helper">通知栏快捷方式</string>
+    <string name="menu_notification_helper_help">在通知栏固定一个快捷方式。\n\n如果应用屏蔽了自动填充，下拉通知栏即可一键选择或生成密码。</string>
+    <string name="notification_helper_added_toast">快捷方式已添加到通知栏</string>
+    <string name="menu_settings">设置</string>
+    <string name="menu_settings_help">自动锁定时间、动态主题色彩、自动填充状态、使用指南和隐私说明。</string>
+    <string name="action_got_it">知道了</string>
+    <string name="action_cancel">取消</string>
+    <string name="action_close">关闭</string>
+    <string name="action_done">完成</string>
+
+    <!-- Password Checkup Dialog -->
+    <string name="health_empty">尚未保存任何密码</string>
+    <string name="health_all_good">全部 %1$d 个密码强度都很棒！</string>
+    <string name="health_summary_counts">已检查 %1$d 项・安全 %2$d 项</string>
+    <string name="health_local_privacy_note" formatted="false">100% 在内存中离线检查，不会发送或以明文存储任何内容。</string>
+    <string name="health_section_reused">重复使用的密码（%1$d）</string>
+    <string name="health_section_weak">弱密码（%1$d）</string>
+    <string name="health_section_outdated">超过一年未更改（%1$d）</string>
+    <string name="health_item_title_with_user">%1$s（%2$s）</string>
+    <string name="health_reason_too_short">仅 %1$d 个字符（建议 %2$d 个以上）</string>
+    <string name="health_reason_single_class">仅使用单一字符类型（请混合字母、数字或符号）</string>
+    <string name="health_reason_outdated_months">已超过 %1$d 个月未更新</string>
+    <string name="health_reason_reused_single">与“%1$s”使用相同密码</string>
+    <string name="health_reason_reused_multiple">与“%1$s”及其他 %2$d 个项目共用密码</string>
+
+    <!-- Backup, Migration, QR & CSV Dialogs -->
+    <string name="need_key_dialog_title">需要备份解锁密钥</string>
+    <string name="need_key_dialog_body">请扫描创建此备份时保存的备份解锁密钥（如果当时设置了口令，系统会提示你输入）。</string>
+    <string name="need_key_dialog_scan_btn">扫描密钥</string>
+    <string name="share_backup_chooser_title">将备份发送到新手机</string>
+    <string name="transfer_code_dialog_title">输入换机验证码</string>
+    <string name="transfer_code_dialog_body">请输入旧手机二维码下方显示的 8 位验证码。</string>
+    <string name="transfer_code_importing">正在导入…</string>
+    <string name="transfer_code_confirm">导入</string>
+    <string name="backup_key_dialog_title">创建备份解锁密钥</string>
+    <string name="backup_key_dialog_body">你可以添加可选密语口令以提高安全性，之后扫描此密钥时需要输入；若留空则会创建无口令密钥。</string>
+    <string name="backup_key_passphrase_label">可选口令（至少 8 个字符）</string>
+    <string name="backup_key_passphrase_too_short">请输入至少 8 个字符，或留空</string>
+    <string name="toggle_passphrase_visibility_desc">显示或隐藏口令</string>
+    <string name="backup_key_btn_no_passphrase">无口令</string>
+    <string name="backup_key_btn_with_passphrase">使用口令</string>
+    <string name="recovery_passphrase_dialog_title">输入备份口令</string>
+    <string name="recovery_passphrase_dialog_body">此备份解锁密钥受口令保护，请输入创建时设置的口令。</string>
+    <string name="recovery_passphrase_label">备份口令</string>
+    <string name="recovery_passphrase_verifying">正在验证…</string>
+    <string name="recovery_passphrase_confirm">解锁</string>
+    <string name="csv_reminder_dialog_title">CSV 已导入 — 请删除原文件</string>
+    <string name="csv_reminder_dialog_body">%1$s\n\n重要提示：从浏览器导出的 CSV 文件未经加密，任何打开文件的人都能看到你的密码。请立即前往“文件”或“下载”文件夹删除该 CSV 文件。</string>
+    <string name="csv_reminder_dialog_confirm">我会删除</string>
+
+    <!-- Settings, Privacy Policy & Onboarding Guide -->
+    <string name="settings_auto_lock_title">自动锁定</string>
+    <string name="settings_auto_lock_subtitle">离开应用后需要重新验证指纹。关闭屏幕时始终立即锁定。</string>
+    <string name="auto_lock_immediate">离开应用后立即锁定</string>
+    <string name="auto_lock_seconds">%1$d 秒后</string>
+    <string name="auto_lock_minutes">%1$d 分钟后</string>
+    <string name="settings_dynamic_color_title">动态壁纸色彩</string>
+    <string name="settings_dynamic_color_subtitle">下次打开应用时生效</string>
+    <string name="settings_autofill_title">自动填充服务</string>
+    <string name="settings_status_enabled">已启用</string>
+    <string name="settings_status_disabled">已关闭</string>
+    <string name="settings_action_change">更改</string>
+    <string name="settings_action_enable">启用</string>
+    <string name="settings_view_guide">查看使用指南</string>
+    <string name="settings_privacy_security">隐私与安全</string>
+    <string name="privacy_policy_body" formatted="false">1. 零网络访问・100% 本地存储\nBiometricPass 不申请任何网络权限，不包含任何分析或广告，并禁用云端自动备份。你的数据永远不会离开此手机。\n\n2. 硬件级加密\n所有密码均使用手机 Android Keystore 硬件保护的密钥加密，并且需要生物识别或屏幕锁定验证才能解锁。\n\n3. 权限透明公开\n• 相机：仅用于离线扫描换机和备份解锁密钥二维码。\n• 附近设备（蓝牙，可选）：仅当你在“高级设置”中开启“蓝牙键盘输入到电脑”时才会请求，让你的手机直接向已配对电脑输入密码。\n• 剪贴板保护：复制的密码会标记为敏感内容以隐藏预览，并在 30 秒后自动清除。</string>
+    <string name="onboarding_p1_title">欢迎使用 BiometricPass</string>
+    <string name="onboarding_p1_body" formatted="false">你的密码 100% 离线保存在此手机中（零网络访问），并受设备安全芯片保护。\n\n无需记忆主密码 — 随时使用指纹或屏幕锁定即可解锁。</string>
+    <string name="onboarding_p2_title">自动填充与生成密码</string>
+    <string name="onboarding_p2_body_inline">① 键盘建议（推荐）：\n开启自动填充后，点击应用或浏览器中的任意登录框，键盘上方就会出现“🔐 用户名”和“✨ 新密码”标签。\n\n• 使用 Chrome？打开 Chrome“设置 → 自动填充服务”，选择“使用其他服务自动填充”并重启 Chrome。\n\n② 如果应用屏蔽了自动填充：\n• 长按输入框 → 点击“BiometricPass 自动填充”\n• 或下拉快捷设置面板并点击“BiometricPass”磁贴进行复制粘贴（30 秒后自动清除）。</string>
+    <string name="onboarding_p2_body_legacy">① 自动填充弹出菜单：\n开启自动填充后，点击应用或浏览器中的任意登录框，输入框旁就会显示“🔐 用户名”和“✨ 新密码”。\n\n• 使用 Chrome？打开 Chrome“设置 → 自动填充服务”，选择“使用其他服务自动填充”并重启 Chrome。\n\n② 如果应用屏蔽了自动填充：\n• 下拉通知栏并点击“BiometricPass”快捷方式\n• 或长按输入框 → 点击“BiometricPass 自动填充”进行填充或复制（30 秒后自动清除）。</string>
+    <string name="onboarding_p3_title">保存你的备份解锁密钥</string>
+    <string name="onboarding_p3_body">如果换机或重置手机，你需要使用备份解锁密钥才能恢复密码。\n\n添加密码后，打开右上角菜单并点击“备份解锁密钥”（可添加可选口令），然后保存到 U 盘、电脑或打印出来。</string>
+    <string name="onboarding_btn_start">开始使用</string>
+    <string name="onboarding_btn_next">下一步</string>
+    <string name="onboarding_btn_skip">跳过</string>
+
+    <!-- QR Display, QR Scanner & App Picker Dialogs -->
+    <string name="qr_image_saved_toast">图片已保存</string>
+    <string name="qr_image_save_failed_toast">保存失败，请尝试其他位置。</string>
+    <string name="qr_save_warning_title">保存前请注意</string>
+    <string name="qr_save_warning_body">任何拥有此图片和你的备份文件的人都可以解锁你的密码。\n\n• 请保存到 U 盘、电脑或打印纸质副本\n• 请勿保存到会自动云同步的相册（如 Google 相册或三星云）</string>
+    <string name="qr_save_warning_confirm">知道了，选择位置</string>
+    <string name="qr_payload_too_large_error">项目过多，无法放入单个二维码，请改用 Quick Share。</string>
+    <string name="qr_transfer_code_label">换机验证码</string>
+    <string name="qr_transfer_code_hint">扫描后在新手机上输入此验证码</string>
+    <string name="qr_save_image_btn">保存图片</string>
+    <string name="qr_scanner_default_title">扫描二维码（备份密钥 / 换机）</string>
+    <string name="qr_no_valid_code_in_image">图片中未找到有效二维码</string>
+    <string name="qr_read_image_failed">读取图片失败：%1$s</string>
+    <string name="qr_camera_permission_msg">需要相机权限才能扫描二维码，你也可以从相册中选择已保存的二维码图片。</string>
+    <string name="qr_grant_camera_btn">授予相机权限</string>
+    <string name="qr_scanner_bottom_hint">将相机对准备份解锁密钥或换机二维码，或选择已保存的二维码图片：</string>
+    <string name="qr_pick_from_gallery_btn">从相册选择二维码图片</string>
+    <string name="app_picker_title">选择已安装的应用</string>
+    <string name="app_picker_search_placeholder">搜索应用名称或包名…</string>
+    <string name="app_picker_loading">正在加载已安装的应用…</string>
+    <string name="app_picker_empty">未找到匹配的应用</string>
+
+    <!-- Backup & Migration ViewModel Messages -->
+    <string name="import_result_added">新增 %1$d 条</string>
+    <string name="import_result_updated">，更新 %1$d 条</string>
+    <string name="import_result_skipped">，跳过 %1$d 条（本机版本较新）</string>
+    <string name="backup_key_desc_with_passphrase">此备份解锁密钥受你的口令保护。请将二维码图片保存到 U 盘、电脑或打印保存，并妥善保管你的口令。</string>
+    <string name="backup_key_desc_no_passphrase">换机或重置手机后，需要此密钥才能解锁备份文件或恢复密码。请保存到 U 盘、电脑或打印出来 — 避免存入云同步相册。</string>
+    <string name="backup_key_default_filename">BiometricPass_Backup_Key.png</string>
+    <string name="backup_key_generate_error">无法生成备份解锁密钥，请重新打开应用后再试。</string>
+    <string name="migration_empty_vault_toast">你的密码库为空 — 没有可传输的内容</string>
+    <string name="migration_qr_dialog_desc">在新手机上打开 BiometricPass，点击右上角菜单中的“扫描二维码”，然后输入下方的验证码。</string>
+    <string name="migration_switch_to_quick_share">改用 Quick Share</string>
+    <string name="backup_file_prefix">BiometricPass_Backup</string>
+    <string name="quick_share_dialog_title">通过 Quick Share 传输</string>
+    <string name="quick_share_dialog_desc">① 在分享面板中选择“Quick Share”，将换机文件发送到新手机\n② 在新手机上点击“打开”并选择 BiometricPass\n③ 出现提示时输入下方的验证码</string>
+    <string name="quick_share_resend_btn">重新发送换机文件</string>
+    <string name="quick_share_failed_toast">无法启动 Quick Share，请重试。</string>
+    <string name="export_empty_vault_toast">你的密码库为空 — 请先添加密码再导出</string>
+    <string name="export_success_toast">备份已导出</string>
+    <string name="export_success_remind_key_toast">备份已导出。别忘了也保存你的备份解锁密钥！</string>
+    <string name="export_failed_toast">导出失败，请尝试其他位置。</string>
+    <string name="import_read_file_error">无法读取此文件</string>
+    <string name="import_not_bpass_error">不是有效的 BiometricPass 备份文件（.bpass）</string>
+    <string name="import_empty_backup_toast">此备份文件不包含任何密码（0 条）</string>
+    <string name="import_restore_complete_toast">恢复完成：%1$s</string>
+    <string name="import_wrong_key_toast">扫描的密钥无法解锁此备份，请扫描为此文件创建的备份解锁密钥。</string>
+    <string name="csv_read_file_error">无法读取此 CSV 文件</string>
+    <string name="csv_import_result_prefix">已导入：%1$s</string>
+    <string name="csv_missing_password_col_error">未找到“password”列，请确认此 CSV 是从浏览器或密码管理器导出的。</string>
+    <string name="csv_invalid_format_error">无效的 CSV 格式</string>
+    <string name="csv_import_failed_error">CSV 导入失败，请确认它是标准的密码 CSV 文件。</string>
+    <string name="qr_unrecognized_toast">无法识别的二维码，请扫描 BiometricPass 换机二维码或备份解锁密钥。</string>
+    <string name="migration_complete_toast">迁移完成：%1$s</string>
+    <string name="migration_wrong_code_error">换机验证码不正确，请检查旧手机上的验证码。</string>
+    <string name="migration_qr_read_error">无法读取换机二维码，请在旧手机上重新生成一个。</string>
+    <string name="recovery_key_read_error">无法读取此备份解锁密钥</string>
+    <string name="recovery_key_verified_pick_file_toast">密钥验证成功！现在请选择要恢复的备份文件（.bpass）。</string>
+
+    <!-- Autofill Service & Notification Helper -->
+    <string name="autofill_chip_fill_user">🔐 填充：%1$s</string>
+    <string name="autofill_chip_fill_pass">🔐 填充密码：%1$s</string>
+    <string name="autofill_chip_fill_subtitle">%1$s（点击解锁并填充）</string>
+    <string name="autofill_chip_pick_vault">🔍 从 BiometricPass 选择</string>
+    <string name="autofill_chip_pick_subtitle">已保存 %1$d 个登录信息 — 点击选择</string>
+    <string name="autofill_chip_generate_new">✨ 新密码</string>
+    <string name="autofill_chip_generate_subtitle">生成高强度密码或自行输入</string>
+    <string name="notif_channel_name">BiometricPass 快捷访问</string>
+    <string name="notif_channel_desc">通知栏中的一键快捷方式，用于选择或生成密码</string>
+    <string name="notif_title">🔐 BiometricPass（点击选择密码）</string>
+    <string name="notif_body">随时点击即可搜索/复制密码、生成新密码或关闭</string>
+    <string name="notif_action_pick">🔍 密码库</string>
+    <string name="notif_action_generate">✨ 生成</string>
+
+    <!-- AuthAndPickActivity (Vault Picker & Autofill Auth) -->
+    <string name="auth_autofill_title">解锁以自动填充</string>
+    <string name="auth_autofill_subtitle">验证指纹以解密并填充登录信息</string>
+    <string name="auth_credential_not_found">未找到登录项目</string>
+    <string name="auth_picker_title">解锁密码选择器</string>
+    <string name="auth_picker_subtitle">验证指纹以搜索、填充或生成密码</string>
+    <string name="decrypt_error_with_reason">解密失败：%1$s</string>
+    <string name="autofill_slot_tap_to_fill">%1$s（点击填充）</string>
+    <string name="autofill_slot_selected">已选择：%1$s</string>
+    <string name="toast_autofilled_item">✅ 已自动填充“%1$s”</string>
+    <string name="toast_filled_password_item">✅ 已填充“%1$s”的密码</string>
+    <string name="toast_copied_password_paste">✅ 已复制“%1$s”密码（30 秒后清除）— 请立即粘贴</string>
+    <string name="webview_warning_dialog_title">在此应用中填充网站登录信息？</string>
+    <string name="webview_warning_dialog_body">你当前位于“%1$s”的应用内浏览器中，而非主浏览器。\n\n确定要在此处填充你的“%2$s”登录信息吗？</string>
+    <string name="webview_warning_confirm_fill">仍然填充</string>
+    <string name="picker_sheet_title">🔐 BiometricPass 选择器</string>
+    <string name="picker_current_app_prefix">应用：%1$s</string>
+    <string name="picker_webview_banner_warning">这是应用内视图，而非浏览器。填充前请核实“%1$s”。</string>
+    <string name="picker_btn_open_generator">✨ 生成或添加新密码</string>
+    <string name="picker_locked_prompt">验证指纹以解锁并选择密码</string>
+    <string name="picker_btn_unlock">指纹解锁</string>
+    <string name="picker_search_placeholder">搜索标题、用户名或域名…</string>
+    <string name="picker_empty_message">未找到匹配的登录信息。点击上方的“✨ 生成或添加新密码”即可创建。</string>
+    <string name="picker_card_hint_direct_fill">点击卡片自动填充</string>
+    <string name="picker_card_hint_copy">点击卡片复制密码并返回</string>
+
+    <!-- GenerateAndSaveActivity (Password Generator & Vault Editor) -->
+    <string name="gen_biometric_title_save">验证并保存到 BiometricPass</string>
+    <string name="gen_biometric_title_update">验证并更新到 BiometricPass</string>
+    <string name="gen_biometric_subtitle_compact_save">自动填充密码并保存到 BiometricPass</string>
+    <string name="gen_biometric_subtitle_compact_update">自动填充密码并更新到 BiometricPass</string>
+    <string name="gen_biometric_subtitle_full_save">验证指纹以加密并保存到密码库</string>
+    <string name="gen_biometric_subtitle_full_update">验证指纹以加密并更新到密码库</string>
+    <string name="gen_toast_autofilled_saved">✅ 已自动填充并保存到 BiometricPass</string>
+    <string name="gen_toast_autofilled_updated">✅ 已自动填充并更新到 BiometricPass</string>
+    <string name="gen_toast_filled_saved">✅ 已填充并保存到 BiometricPass</string>
+    <string name="gen_toast_filled_updated">✅ 已填充并更新到 BiometricPass</string>
+    <string name="gen_toast_copied_saved">✅ 已保存并复制密码（30 秒后清除）</string>
+    <string name="gen_toast_copied_updated">✅ 已更新并复制密码（30 秒后清除）</string>
+    <string name="gen_toast_saved">✅ 已保存到 BiometricPass</string>
+    <string name="gen_toast_updated">✅ 已更新到 BiometricPass</string>
+    <string name="gen_error_with_reason">错误：%1$s</string>
+    <string name="gen_sheet_title_compact">✨ 生成 / 设置密码</string>
+    <string name="gen_sheet_title_autofill_save">🔐 保存登录信息到 BiometricPass</string>
+    <string name="gen_sheet_title_autofill_update">🔐 更新 BiometricPass 中的登录信息</string>
+    <string name="gen_sheet_title_edit">✏️ 编辑登录信息</string>
+    <string name="gen_sheet_title_new">✨ 添加 / 生成密码</string>
+    <string name="gen_sheet_subtitle_compact_save">点击“填充并保存”以自动填充并保存到 BiometricPass</string>
+    <string name="gen_sheet_subtitle_compact_save_target">点击“填充并保存”以自动填充并保存到 BiometricPass：%1$s</string>
+    <string name="gen_sheet_subtitle_compact_update">点击“填充并更新”以自动填充并更新到 BiometricPass</string>
+    <string name="gen_sheet_subtitle_compact_update_target">点击“填充并更新”以自动填充并更新到 BiometricPass：%1$s</string>
+    <string name="gen_sheet_subtitle_full_save">使用指纹验证以加密并保存到本机密码库。</string>
+    <string name="gen_sheet_subtitle_full_update">使用指纹验证以加密并更新到本机密码库。</string>
+    <string name="gen_username_label">用户名 / 邮箱</string>
+    <string name="gen_username_placeholder">例如：user@example.com</string>
+    <string name="gen_password_label_random">密码（可编辑或点击图标复制）</string>
+    <string name="gen_password_label_custom">输入自定义密码</string>
+    <string name="gen_mode_random">随机生成器</string>
+    <string name="gen_mode_custom">自定义密码</string>
+    <string name="gen_length_label">长度：%1$d 个字符</string>
+    <string name="gen_btn_regenerate">重新生成</string>
+    <string name="gen_chip_upper">A-Z</string>
+    <string name="gen_chip_lower">a-z</string>
+    <string name="gen_chip_digits">0-9</string>
+    <string name="gen_chip_symbols">!@#</string>
+    <string name="gen_app_section_title">应用 / 网站信息</string>
+    <string name="gen_btn_pick_app">选择应用</string>
+    <string name="gen_title_label">名称（例如：Google、LINE、银行）</string>
+    <string name="gen_package_label">关联应用（或点击上方“选择应用”）</string>
+    <string name="gen_optional_placeholder">可选</string>
+    <string name="gen_domain_label">网站域名（可选，用于浏览器自动填充）</string>
+    <string name="gen_domain_placeholder">例如：accounts.google.com</string>
+    <string name="gen_empty_password_toast">密码不能为空</string>
+    <string name="gen_btn_fill_and_save">填充并保存</string>
+    <string name="gen_btn_fill_and_update">填充并更新</string>
+    <string name="gen_btn_confirm_save">保存</string>
+    <string name="gen_btn_confirm_update">更新</string>
+    <string name="import_file_too_large_error">此文件过大，无法导入。</string>
+    <string name="menu_rotate_key">重置备份解锁密钥</string>
+    <string name="menu_rotate_key_help">如果你的备份解锁密钥可能被他人看到、拍下或丢失，请使用此功能。\n\n你的密码将使用新密钥重新加密，旧的备份解锁密钥将无法再用于此密码库及之后的所有备份。</string>
+    <string name="rotate_key_dialog_title">重置备份解锁密钥？</string>
+    <string name="rotate_key_dialog_body">你的密码将使用新密钥重新加密。旧的备份解锁密钥将无法再用于此密码库或任何后续备份。\n\n之前导出的备份文件仍可用旧密钥打开，请将它们删除。\n\n之后会立即引导你创建新的备份解锁密钥。</string>
+    <string name="rotate_key_confirm">重置密钥</string>
+    <string name="rotate_key_biometric_title">验证以重置备份解锁密钥</string>
+    <string name="rotate_key_biometric_subtitle">你的密码将使用新密钥重新加密</string>
+    <string name="rotate_key_working_title">正在重置密钥</string>
+    <string name="rotate_key_working_body">正在重新加密你的密码…</string>
+    <string name="rotate_key_success_toast">✅ 密钥已重置。请立即创建并保存新的备份解锁密钥。</string>
+    <string name="rotate_key_failed_toast">无法重置密钥，你的密码未更改。</string>
+    <string name="process_text_confirm_title">将密码发送到此应用？</string>
+    <string name="process_text_confirm_body">“%1$s”正在请求密码，但“%2$s”并非为此应用保存的登录信息。\n\n请仅在信任此应用时继续。</string>
+    <string name="process_text_unknown_app">未知应用</string>
+    <string name="import_corrupted_bpass_error">此备份文件已损坏，无法恢复。</string>
+    <string name="picker_section_suggested">推荐</string>
+    <string name="picker_section_others">其他已保存登录信息</string>
+    <string name="locked_vault_subtitle">你的密码库已锁定。请使用指纹或屏幕锁定打开。</string>
+    <string name="locked_vault_unlock_btn">解锁密码库</string>
+    <string name="biometric_no_screen_lock_error">请先在系统“设置”中设置屏幕锁定（PIN 码、图案、密码或指纹）。</string>
+    <string name="picker_signature_mismatch_banner">警告：“%1$s”的开发者签名与你保存其登录信息时不同，请确认它不是仿冒应用。</string>
+    <string name="signature_mismatch_dialog_title">应用签名已更改</string>
+    <string name="signature_mismatch_dialog_body">已安装的“%1$s”应用由不同的开发者签名，与你保存“%2$s”时不一致。\n\n如果你从 Google Play 以外的渠道安装了此应用，它可能是仿冒副本。仍要填充吗？</string>
+    <string name="settings_chrome_autofill_tip">Chrome 提示：在 Chrome“设置 → 自动填充服务”中，选择“使用其他服务自动填充”并重启 Chrome。</string>
+    <string name="gen_sheet_subtitle_autofill_save_target">目标：%1$s・使用指纹验证以加密并保存到密码库。</string>
+    <string name="gen_sheet_subtitle_autofill_update_target">目标：%1$s・使用指纹验证以加密并更新到密码库。</string>
+    <string name="autofill_chip_pick_extra_fields_subtitle">点击以填充 User ID、PIN 或单个字段</string>
+    <string name="overwrite_dialog_title">覆盖密码还是另存为新项目？</string>
+    <string name="overwrite_dialog_body">“%1$s”已有保存的密码。\n\n⚠️ 警告：覆盖将永久替换之前保存的密码（例如生成的强密码），且无法撤销！\n\n如果你刚刚输入的是 PIN 码、交易密码或辅助凭据，请选择“另存为新项目”。</string>
+    <string name="overwrite_dialog_save_as_new">另存为新项目（保留原密码）</string>
+    <string name="overwrite_dialog_confirm_overwrite">覆盖现有密码</string>
+    <string name="masked_username_warning_banner">用户名包含掩码字符（例如 *）。目标应用可能在提交时将其隐藏 — 保存前请输入完整用户名，以便日后自动填充正常工作。</string>
+    <string name="save_mode_separate_item">另存为独立项目</string>
+    <string name="save_mode_append_to_existing">添加到现有项目</string>
+    <string name="save_mode_append_target_label">添加到：%1$s（保留原用户名和密码）</string>
+    <string name="save_mode_append_field_label">字段名称（例如：PIN 码、交易密码）</string>
+    <string name="gen_btn_append_extra_field">保存到附加字段</string>
+    <string name="gen_toast_appended_extra_field">✅ 已加密并添加到“%1$s”（原密码未改变）</string>
+    <string name="pin_title_suffix">%1$s - PIN</string>
+    <string name="tag_user_id">User ID</string>
+    <string name="tag_pin_code">PIN 码</string>
+    <string name="tag_tx_password">交易密码</string>
+    <string name="tag_id_number">身份证号</string>
+    <string name="tag_secret_note">加密备注</string>
+    <string name="captured_inputs_title">检测到的屏幕输入（点击分配）</string>
+    <string name="captured_inputs_hint">如果此应用有多个字段（如身份证号 + User ID）或未标记的输入框，可点击将其设为用户名或添加为加密附加字段：</string>
+    <string name="captured_action_set_username">设为用户名</string>
+    <string name="captured_action_add_extra">+ 附加字段</string>
+    <string name="extra_fields_section_title">加密附加字段（User ID / PIN / 备注）</string>
+    <string name="extra_field_label_hint">字段名称</string>
+    <string name="extra_field_value_hint">字段值（AES-256 加密）</string>
+    <string name="extra_field_remove_desc">移除附加字段</string>
+    <string name="action_fill_this_field">填充此处</string>
+    <string name="toast_filled_single_field">已填充“%1$s”</string>
+    <string name="toast_copied_field_paste">📋 已复制“%1$s”（30 秒后自动清除）</string>
+    <string name="card_extra_fields_badge">附加字段</string>
+    <string name="unsaved_exit_dialog_title">不保存直接离开？</string>
+    <string name="unsaved_exit_dialog_body_autofill">你刚刚输入的登录信息尚未加密保存到 BiometricPass。现在离开将会丢弃它。</string>
+    <string name="unsaved_exit_dialog_body_edit">你的更改尚未保存。放弃更改并离开吗？</string>
+    <string name="unsaved_exit_keep_editing">继续编辑</string>
+    <string name="unsaved_exit_discard">放弃</string>
+
+    <!-- PC / Mac Login Assistant & Easy-to-Type Generator -->
+    <string name="gen_style_standard">标准随机</string>
+    <string name="gen_style_grouped">分组易输（xxxx-xxxx）</string>
+    <string name="gen_style_passphrase">单词短语</string>
+    <string name="gen_groups_label">分段：%1$d 组（每组 4 个字符）</string>
+    <string name="gen_words_label">短语：%1$d 个随机单词</string>
+
+    <string name="pc_assistant_section_label">电脑登录助手（Windows / Mac）</string>
+    <string name="pc_action_magnifier">大图查看</string>
+    <string name="pc_action_send_password">发送密码</string>
+    <string name="pc_tools_help_btn_desc">适用于 Windows 和 Mac 的配套工具</string>
+    <string name="pc_action_bt_type">蓝牙键盘</string>
+
+    <string name="pc_cross_clipboard_copied_toast">已复制（请确保电脑“手机连接”已开启跨设备复制和粘贴；30 秒后清除）</string>
+    <string name="pc_share_chooser_title">将纯密码发送到电脑</string>
+    <string name="pc_share_failed_toast">无法打开系统分享面板</string>
+
+    <string name="pc_magnifier_title">电脑输入视图：%1$s</string>
+    <string name="pc_magnifier_hint">%1$d 个字符・点击色块或“下一组”跟踪输入进度：</string>
+    <string name="pc_magnifier_prev_chunk">← 上一组</string>
+    <string name="pc_magnifier_next_chunk">下一组 →</string>
+    <string name="pc_magnifier_color_legend">下划线 = A-Z 大写・常规 = a-z 小写・蓝色 = 0-9 数字・橙色 = 符号</string>
+    <string name="pc_ambiguous_zero">0 = 数字零</string>
+    <string name="pc_ambiguous_upper_o">O = 大写 O</string>
+    <string name="pc_ambiguous_one">1 = 数字一</string>
+    <string name="pc_ambiguous_lower_l">l = 小写 L</string>
+    <string name="pc_ambiguous_upper_i">I = 大写 i</string>
+    <string name="pc_ambiguous_pipe">| = 竖线</string>
+
+    <string name="pc_send_dialog_title">发送密码到电脑</string>
+    <string name="pc_send_dialog_subtitle">仅发送“%1$s”的纯密码（不包含用户名或网站名称）：</string>
+    <string name="pc_send_opt_share_title">Quick Share / LocalSend（Mac &amp; Windows）</string>
+    <string name="pc_send_opt_share_desc">通过 LocalSend / KDE Connect 发送（直接写入剪贴板，不留文件），或使用 Quick Share / NearDrop（注意：三星 Quick Share 会在“下载”文件夹保存一个 .txt 文件 — 粘贴后请删除！）。</string>
+    <string name="pc_send_opt_clipboard_title">跨设备剪贴板（Windows 连接）</string>
+    <string name="pc_send_opt_clipboard_desc">允许微软“连接至 Windows”同步以便在电脑上 Ctrl + V 粘贴（⚠️ 电脑端“手机连接 → 设置 → 功能 → 跨设备复制和粘贴”默认关闭 — 请先开启，否则不会同步且无错误提示；手机端 30 秒后清除）。</string>
+    <string name="pc_send_view_tools_link">Mac / Windows 上需要哪款开源软件？</string>
+
+    <string name="pc_tools_help_title">电脑配套工具</string>
+    <string name="pc_tools_mac_header">🍎 macOS（免费开源工具）</string>
+    <string name="pc_tools_mac_body">• LocalSend（localsend.org）或 KDE Connect：将手机和 Mac 连接到同一 Wi-Fi，即可将纯文本直接发送到 Mac 剪贴板，不保存任何文件。\n• NearDrop（github.com/grishka/NearDrop）：在 Mac 上接收 Android Quick Share。注意：三星 Quick Share 会将分享的文本打包成 .txt 文件保存在 Mac 的“下载”文件夹中 — 粘贴后请记得删除该 .txt 文件！\n\n💡 Mac 最佳零文件、免软件方案：在“设置 → 高级设置”中启用“蓝牙键盘输入到电脑”！</string>
+    <string name="pc_tools_win_header">🪟 Windows PC</string>
+    <string name="pc_tools_win_body">• 内置“连接至 Windows（手机连接）”：⚠️“跨设备复制和粘贴”默认关闭！请先在电脑“手机连接 → 设置 → 功能 → 跨设备复制和粘贴”中启用（否则不会同步且不显示错误），然后点击“跨设备剪贴板”并在电脑上按 Ctrl + V。\n• LocalSend（开源，localsend.org）、KDE Connect 或 Google Quick Share Windows 版：接收分享的文本（如果 Quick Share 在“下载”中保存了 .txt 文件，登录后请将其删除）。</string>
+    <string name="pc_tools_security_note">🛡️ 安全提示：仅发送密码字符串本身（绝不附带你的用户名或网站）。请务必删除收到的所有 .txt 文件，并在使用后覆盖电脑剪贴板。</string>
+
+    <string name="settings_advanced_section_title">高级设置</string>
+    <string name="settings_bt_keyboard_title">蓝牙键盘输入到电脑</string>
+    <string name="settings_bt_keyboard_subtitle">模拟标准蓝牙键盘，将复杂密码直接键入已配对的 Mac 或 Windows 电脑（无需安装电脑软件）</string>
+    <string name="bt_permission_denied_toast">需要“附近设备（蓝牙）”权限才能模拟蓝牙键盘。</string>
+    <string name="bt_open_pairing_guide_btn">电脑配对与连接指南</string>
+
+    <string name="bt_guide_title">将手机配对为蓝牙键盘</string>
+    <string name="bt_status_unsupported">此设备不支持蓝牙键盘模拟</string>
+    <string name="bt_status_bt_off">蓝牙已关闭</string>
+    <string name="bt_status_connected_to">已连接到：%1$s</string>
+    <string name="bt_status_standby">键盘待命中 — 请选择或配对电脑</string>
+    <string name="bt_status_initializing">正在启动蓝牙键盘服务…</string>
+    <string name="bt_guide_steps_body">1. 点击下方“使手机可被发现”，让电脑将此手机识别为蓝牙键盘。\n2. 在 Mac（系统设置 → 蓝牙）或 Windows（设置 → 蓝牙和其他设备 → 添加设备）中选择你的手机进行配对。\n3. Mac 设置：如果弹出 macOS 键盘设置助理，请按提示点击下方对应的 Shift 相邻按键按钮，然后选择 ANSI（美式）。\n4. 配对完成后，将电脑光标放入密码框内，然后点击任意登录卡片上的“蓝牙键盘”！</string>
+    <string name="bt_guide_btn_discoverable">使手机可被发现（配对电脑）</string>
+    <string name="bt_mac_identify_section_label">🍎 macOS 键盘设置助理：</string>
+    <string name="bt_guide_btn_mac_left_z">左 Shift 右侧 (Z)</string>
+    <string name="bt_guide_btn_mac_right_slash">右 Shift 左侧 (/)</string>
+    <string name="bt_mac_identify_z_sent_toast">已发送“Z”（左 Shift 右侧按键）</string>
+    <string name="bt_mac_identify_slash_sent_toast">已发送“/”（右 Shift 左侧按键）</string>
+    <string name="bt_paired_hosts_header">已配对的电脑 / 设备</string>
+    <string name="bt_action_connect">连接</string>
+    <string name="bt_action_disconnect">断开连接</string>
+
+    <string name="bt_type_dialog_title">键入到电脑：%1$s</string>
+    <string name="bt_type_not_connected_hint">尚未连接到电脑。请点击下方的“连接”或先配对电脑。</string>
+    <string name="bt_type_unsupported_chars_msg">此密码包含非 US-ASCII 字符（%1$s），无法通过标准美式蓝牙键盘输入。请改用“发送密码”或“大图查看”。</string>
+    <string name="bt_type_cursor_reminder">1. 请先点击电脑上的密码输入框。\n2. 在 Windows 上，请将输入法切换为英文/ASCII 模式（macOS 密码框会自动锁定为英文）。</string>
+    <string name="bt_type_append_enter_label">键入后自动按 Enter 键</string>
+    <string name="bt_type_username_btn">先键入用户名</string>
+    <string name="bt_typed_username_toast">✅ 已将用户名键入电脑</string>
+    <string name="bt_type_password_now_btn">键入密码</string>
+    <string name="bt_typing_in_progress">正在键入…</string>
+    <string name="bt_typed_password_toast">✅ 已将密码键入 %1$s</string>
+    <string name="bt_type_failed_toast">无法发送按键。请检查电脑是否已通过蓝牙连接。</string>
+    <string name="richart_missing_field">请检查为 Richart 保存的账号和 User ID 附加字段。</string>
+    <string name="richart_add_login">添加 Richart 登录信息</string>
+    <string name="richart_add_login_hint">请输入你的账号、密码和身份证号（User ID）</string>
+</resources>
