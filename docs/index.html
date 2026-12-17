@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-Hant-TW">
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -8,6 +8,7 @@
         :root {
             --bg: #f6f8fb;
             --card: #ffffff;
+            --card-subtle: #f8fafd;
             --text: #1a2130;
             --muted: #5a6578;
             --primary: #1a56db;
@@ -20,6 +21,7 @@
             :root {
                 --bg: #0f141d;
                 --card: #18202f;
+                --card-subtle: #1e283b;
                 --text: #eef2f8;
                 --muted: #9aa6bc;
                 --primary: #6ea8fe;
@@ -82,26 +84,12 @@
             color: var(--muted);
             font-size: 0.92rem;
         }
-        .lang-switch {
+        .action-bar {
             display: flex;
             flex-wrap: wrap;
-            gap: 8px;
+            align-items: center;
+            gap: 10px;
             margin-top: 16px;
-        }
-        .lang-btn {
-            border: 1px solid var(--border);
-            background: transparent;
-            color: var(--text);
-            padding: 6px 14px;
-            border-radius: 10px;
-            cursor: pointer;
-            font-weight: 600;
-            font-size: 0.9rem;
-        }
-        .lang-btn.active {
-            background: var(--primary-soft);
-            color: var(--primary);
-            border-color: var(--primary);
         }
         a.guide-btn {
             display: inline-flex;
@@ -109,8 +97,8 @@
             gap: 6px;
             background: var(--primary);
             color: #ffffff;
-            padding: 6px 14px;
-            border-radius: 10px;
+            padding: 7px 14px;
+            border-radius: 999px;
             font-weight: 600;
             font-size: 0.9rem;
             text-decoration: none;
@@ -119,6 +107,28 @@
             a.guide-btn { color: #0f141d; }
         }
         a.guide-btn:hover { opacity: 0.92; }
+        .lang-select {
+            appearance: none;
+            -webkit-appearance: none;
+            border: 1px solid var(--border);
+            background-color: var(--card-subtle);
+            color: var(--text);
+            padding: 7px 32px 7px 13px;
+            border-radius: 999px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.88rem;
+            font-family: inherit;
+            max-width: 220px;
+            background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+            background-position: calc(100% - 16px) 50%, calc(100% - 11px) 50%;
+            background-size: 5px 5px, 5px 5px;
+            background-repeat: no-repeat;
+        }
+        .lang-select:hover, .lang-select:focus {
+            border-color: var(--primary);
+            outline: none;
+        }
         code {
             background: var(--primary-soft);
             color: var(--primary);
@@ -135,135 +145,39 @@
         a.email-link:hover {
             text-decoration: underline;
         }
-        .hidden { display: none; }
     </style>
 </head>
 <body>
 <div class="container">
     <div class="header-card">
-        <span class="badge">100% Offline • Zero Network Permission</span>
-        <h1>BiometricPass 隱私權政策 / Privacy Policy</h1>
-        <p class="muted">
-            應用程式套件名稱 / Package Name: <code>com.biometricpass.app</code><br />
-            生效與最後更新日期 / Effective &amp; Last Updated: 2026-12-09
+        <span class="badge" id="privacy-badge">100% Offline • Zero Network Permission</span>
+        <h1 id="privacy-heading">BiometricPass Privacy Policy</h1>
+        <p class="muted" id="privacy-meta">
+            Package Name: <code>com.biometricpass.app</code><br />
+            Effective &amp; Last Updated: 2026-12-17
         </p>
-        <div class="lang-switch">
-            <a class="guide-btn" href="guide.html">📖 新手使用教學 / User Guide</a>
-            <button id="btn-all" class="lang-btn active" onclick="setLang('all')">雙語對照 / Bilingual</button>
-            <button id="btn-zh" class="lang-btn" onclick="setLang('zh')">繁體中文</button>
-            <button id="btn-en" class="lang-btn" onclick="setLang('en')">English</button>
+        <div class="action-bar">
+            <a class="guide-btn" id="guide-link" href="guide.html">📖 User Guide</a>
+            <select id="lang-select" class="lang-select" aria-label="Language"></select>
         </div>
     </div>
 
-    <!-- Traditional Chinese Section -->
-    <div id="lang-zh">
-        <div class="section-card">
-            <h2>1. 核心承諾：零資料收集、零網路連線</h2>
-            <p>
-                <strong>BiometricPass</strong> 是一款 100% 純離線運作的 Android 生物辨識密碼管理工具。
-                本應用程式在系統清單（<code>AndroidManifest.xml</code>）中<strong>完全未申請、並主動移除所有網路權限</strong>（包含 <code>android.permission.INTERNET</code>、<code>ACCESS_NETWORK_STATE</code> 與 <code>ACCESS_WIFI_STATE</code>）。
-            </p>
-            <ul>
-                <li>我們<strong>沒有</strong>任何雲端伺服器，也<strong>不會</strong>收集、傳輸、上傳、分析或與任何第三方分享您的帳號、密碼、個人資訊或使用行為。</li>
-                <li>本應用程式<strong>不含任何第三方廣告 SDK、追蹤器或數據分析工具</strong>。</li>
-            </ul>
-        </div>
-
-        <div class="section-card">
-            <h2>2. 本機資料儲存與硬體加密保護</h2>
-            <ul>
-                <li>您儲存的所有帳號名稱、網站／App 綁定資訊與加密後的密碼，100% 僅存放於您個人手機內部的應用程式專屬私密儲存空間。</li>
-                <li>密碼欄位採用 <strong>AES-256-GCM 信封加密（Envelope Encryption）</strong>，資料加密金鑰（DEK）由 Android 硬體安全晶片（<code>AndroidKeyStore</code> TEE / StrongBox）保護，僅在您通過系統生物辨識（<code>BiometricPrompt</code> 指紋／臉部）或裝置螢幕鎖定驗證時於記憶體內解密。</li>
-                <li>本應用程式已關閉系統自動雲端備份（<code>android:allowBackup="false"</code>），防止加密資料庫在未經您知情下被自動上傳至雲端。</li>
-            </ul>
-        </div>
-
-        <div class="section-card">
-            <h2>3. 系統權限與服務用途說明</h2>
-            <ul>
-                <li><strong>自動填入服務（<code>BIND_AUTOFILL_SERVICE</code>）</strong>：僅在您主動於 Android 系統設定將 BiometricPass 選為慣用自動填入服務時啟用。系統提供的畫面結構（<code>AssistStructure</code>）僅在手機本機記憶體中即時判斷登入帳號／密碼輸入框及對應的 App 套件名稱（連同開發者簽章雜湊比對）或瀏覽器網域，絕不記錄其他無關輸入內容，亦絕不外傳。</li>
-                <li><strong>生物辨識權限（<code>USE_BIOMETRIC</code>）</strong>：僅用於呼叫 Android 原生系統驗證視窗解鎖硬體金鑰；BiometricPass 無法讀取或存取您的原始指紋／臉部生物特徵資料。</li>
-                <li><strong>相機權限（<code>CAMERA</code>，選用）</strong>：僅在您主動點選「掃描備份解鎖金鑰 QR 碼」或「掃描舊機移轉 QR 碼」時於本機即時辨識條碼，絕不拍照存檔、錄影或存取您的相簿。</li>
-                <li><strong>附近裝置／藍牙權限（Android 12+ 之 <code>BLUETOOTH_CONNECT</code>、<code>BLUETOOTH_ADVERTISE</code>，以及 Android 10–11 向下相容之 <code>BLUETOOTH</code>、<code>BLUETOOTH_ADMIN</code>，選用且預設關閉）</strong>：此功能預設為完全關閉且不會在背景運作。僅在您於「設定 → 進階設定」主動開啟「藍牙鍵盤輸入至電腦（Bluetooth HID）」時才會請求授權，用途僅限於：(1) 將手機註冊並模擬為標準藍牙無線鍵盤（<code>BluetoothProfile.HID_DEVICE</code>），在您點擊「藍牙敲入」並通過生物辨識後，將帳號或密碼按鍵直接輸入至您本人已配對的電腦（Windows / Mac）；(2) 在您主動點擊「開放藍牙可被搜尋」配對新電腦時短暫開啟藍牙可見度。相關權限已明確標記 <code>neverForLocation</code>，<strong>絕不用於掃描周邊陌生裝置、推算地理位置、背景追蹤或任何網路通訊</strong>，亦不會收集、儲存或外傳任何藍牙裝置資訊。</li>
-                <li><strong>加密備份與換機移轉</strong>：當您主動匯出加密備份檔（<code>.bpass</code>）或使用離線 QR 碼／Quick Share 換機時，檔案均經 AES-256-GCM 加密並完全由您自行保管。</li>
-            </ul>
-        </div>
-
-        <div class="section-card">
-            <h2>4. 資料控管與刪除方式</h2>
-            <p>
-                您對裝置內的所有資料擁有 100% 完整控制權。您可以隨時在 BiometricPass 內直接編輯或刪除單筆帳密，或透過 Android「設定 → 應用程式 → BiometricPass → 儲存空間 → 清除資料」或直接解除安裝應用程式，即可永久且不可逆地銷毀本機上的所有資料與硬體金鑰。
-            </p>
-        </div>
-
-        <div class="section-card">
-            <h2>5. 聯絡我們</h2>
-            <p>
-                若您對本隱私權政策或應用程式安全性有任何疑問，請透過開發者聯絡信箱與我們聯繫：
-                <a class="email-link" href="mailto:jongren@gmail.com">jongren@gmail.com</a>
-            </p>
-        </div>
-    </div>
-
-    <!-- English Section -->
-    <div id="lang-en">
-        <div class="section-card">
-            <h2>1. Core Commitment: Zero Data Collection &amp; Zero Network Access</h2>
-            <p>
-                <strong>BiometricPass</strong> is a 100% offline biometric password manager for Android.
-                Our app <strong>requests zero network permissions</strong> and explicitly strips <code>android.permission.INTERNET</code>, <code>ACCESS_NETWORK_STATE</code>, and <code>ACCESS_WIFI_STATE</code> in <code>AndroidManifest.xml</code>.
-            </p>
-            <ul>
-                <li>We operate <strong>no servers</strong> and <strong>never collect, transmit, upload, analyze, or share</strong> your usernames, passwords, personal data, or usage telemetry with us or any third party.</li>
-                <li>BiometricPass contains <strong>zero advertising SDKs, analytics trackers, or third-party telemetry libraries</strong>.</li>
-            </ul>
-        </div>
-
-        <div class="section-card">
-            <h2>2. On-Device Storage &amp; Hardware-Backed Encryption</h2>
-            <ul>
-                <li>All saved logins and metadata remain strictly inside your device's private internal app storage.</li>
-                <li>Passwords are encrypted with <strong>256-bit AES-GCM envelope encryption</strong>. Your Data Encryption Key (DEK) is wrapped by a hardware-backed key inside the <code>AndroidKeyStore</code> (TEE / StrongBox) and unlocked exclusively in memory when you authenticate via Android's native <code>BiometricPrompt</code> or device screen lock.</li>
-                <li>Android OS cloud auto-backup is disabled (<code>android:allowBackup="false"</code>) so your vault is never uploaded to cloud storage behind your back.</li>
-            </ul>
-        </div>
-
-        <div class="section-card">
-            <h2>3. Permissions &amp; System Services Explained</h2>
-            <ul>
-                <li><strong>Autofill Service (<code>BIND_AUTOFILL_SERVICE</code>)</strong>: Active only when you explicitly choose BiometricPass as your preferred autofill service in Android Settings. Screen structure data (<code>AssistStructure</code>) is inspected strictly in local memory to detect username/password fields, verify app package names and developer signing certificates, or match website domains—never stored as browsing history and never transmitted anywhere.</li>
-                <li><strong>Biometric Authentication (<code>USE_BIOMETRIC</code>)</strong>: Used solely to invoke the Android OS authentication prompt to unlock your hardware keystore key. BiometricPass never accesses raw fingerprint or facial biometric templates.</li>
-                <li><strong>Camera (<code>CAMERA</code>, Optional)</strong>: Used strictly on-device when you choose to scan an offline Backup Key QR code or Device-to-Device Migration QR code. No photos or videos are saved or transmitted.</li>
-                <li><strong>Nearby Devices / Bluetooth (<code>BLUETOOTH_CONNECT</code> and <code>BLUETOOTH_ADVERTISE</code> on Android 12+, and legacy <code>BLUETOOTH</code> / <code>BLUETOOTH_ADMIN</code> with <code>maxSdkVersion=&quot;30&quot;</code> on Android 10–11; Optional &amp; Off by Default)</strong>: Disabled by default and completely dormant unless enabled. Permission is requested strictly when you manually turn on &quot;Bluetooth Keyboard Input to Computer (Bluetooth HID)&quot; under Settings → Advanced Settings, and is used solely to: (1) register your phone as a standard local Bluetooth HID keyboard (<code>BluetoothProfile.HID_DEVICE</code>) to type usernames or passwords directly into a computer (Windows / Mac) you paired with after biometric verification, and (2) temporarily enable Bluetooth discoverability only when you tap &quot;Make Discoverable&quot; to pair a new computer. Flagged with <code>neverForLocation</code>—<strong>never used to scan or track nearby devices, infer physical location, or perform any network communication</strong>, and no Bluetooth device information is ever collected or transmitted externally.</li>
-                <li><strong>Encrypted Backups &amp; Device Migration</strong>: Any <code>.bpass</code> backup file or migration QR code you choose to create is encrypted locally using AES-256-GCM and remains completely under your control.</li>
-            </ul>
-        </div>
-
-        <div class="section-card">
-            <h2>4. Data Control &amp; Deletion</h2>
-            <p>
-                Because all data resides exclusively on your device, you have complete control at all times. You may edit or delete individual logins inside the app, clear app storage in Android Settings, or uninstall BiometricPass to permanently erase all local vault data and hardware keys.
-            </p>
-        </div>
-
-        <div class="section-card">
-            <h2>5. Contact Us</h2>
-            <p>
-                If you have any questions about this Privacy Policy, please contact us at:
-                <a class="email-link" href="mailto:jongren@gmail.com">jongren@gmail.com</a>
-            </p>
-        </div>
-    </div>
+    <div id="privacy-body"></div>
 </div>
 
+<script src="i18n/common.js"></script>
 <script>
-    function setLang(mode) {
-        document.getElementById('lang-zh').classList.toggle('hidden', mode === 'en');
-        document.getElementById('lang-en').classList.toggle('hidden', mode === 'zh');
-        document.getElementById('btn-all').classList.toggle('active', mode === 'all');
-        document.getElementById('btn-zh').classList.toggle('active', mode === 'zh');
-        document.getElementById('btn-en').classList.toggle('active', mode === 'en');
-    }
+    window.BP_DOCS.initPage("privacy", function (code, data) {
+        if (!data) return;
+        document.title = data.pageTitle;
+        document.getElementById("privacy-badge").textContent = data.badge;
+        document.getElementById("privacy-heading").textContent = data.heading;
+        document.getElementById("privacy-meta").innerHTML = data.metaHtml;
+        var guideLink = document.getElementById("guide-link");
+        guideLink.textContent = data.guideBtn;
+        guideLink.href = "guide.html?lang=" + encodeURIComponent(code);
+        document.getElementById("privacy-body").innerHTML = data.bodyHtml;
+    });
 </script>
 </body>
 </html>
